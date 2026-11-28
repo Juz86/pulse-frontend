@@ -588,7 +588,12 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadConversations(); loadContacts(); loadFriendRequests(); loadBlockedContacts(); }, []);
   useEffect(() => {
-    const handler = () => { loadContacts(); loadConversations(); };
+    const handler = () => {
+      // Een kindaccount kan zojuist uit de database zijn verwijderd. Om geen
+      // verouderde, gethrottlede lijst terug te tonen, laad beide lijsten direct opnieuw.
+      loadContacts({ force: true });
+      loadConversations({ force: true });
+    };
     window.addEventListener('pulse:child-added', handler);
     window.addEventListener('pulse:child-removed', handler);
     return () => { window.removeEventListener('pulse:child-added', handler); window.removeEventListener('pulse:child-removed', handler); };

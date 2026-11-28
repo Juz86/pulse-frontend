@@ -499,6 +499,9 @@ export default function ParentDashboard({
       setChildren(prev => prev.filter(c => c.uid !== childUid));
       setConfirmDelete(null);
       window.dispatchEvent(new CustomEvent('pulse:child-removed'));
+      // Haal de ouderlijst opnieuw op, zodat dropdowns en andere portaalweergaven
+      // uitsluitend de serverbevestigde kindaccounts tonen.
+      await loadChildren();
     } catch (err) { setDeleteError(err.message); }
   }
 

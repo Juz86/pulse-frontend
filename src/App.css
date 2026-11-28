@@ -960,13 +960,16 @@ body {
   scroll-padding-bottom:0;
 }
 
-/* Nieuwe chat gebruikt dezelfde rijen als Contacten, maar zonder de
-   rechterkolom met Meer-acties. */
+/* Nieuwe chat gebruikt dezelfde brede rijen als Contacten, maar zonder de
+   rechterkolom met Meer-acties. Laat de lijst daarom links en rechts buiten
+   de profielpadding doorlopen. */
 .new-chat-page-directory .new-chat-page-contact-list {
+  margin-left:-18px;
   margin-right:-18px;
-  padding-right:18px;
-  padding-bottom:calc(var(--sidebar-footer-clearance, 104px) + 6px);
-  scroll-padding-bottom:calc(var(--sidebar-footer-clearance, 104px) + 6px);
+  padding-left:0;
+  padding-right:0;
+  padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
+  scroll-padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
 }
 .new-chat-page-directory .new-chat-page-contact-list .sidebar-contact-card + .sidebar-contact-card .sidebar-contact-row::before {
   content:"";
@@ -1128,16 +1131,13 @@ body {
 }
 
 /* Nieuwe groep: naamveld en zoekbalk blijven staan; alleen de
-   deelnemerslijst scrolt. De vaste aanmaakknop krijgt eigen ruimte boven de
-   footer-tabbar, zodat geen rij eronder kan verdwijnen. */
+   deelnemerslijst scrolt onder dezelfde zwevende footer als Contacten. */
 .contact-profile-panel.new-group-page-panel {
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  /* De lijst krijgt een echte ondergrens ter hoogte van de vaste tabbar.
-     Daardoor schuiven deelnemers niet visueel onder de balk. */
-  padding-bottom:calc(var(--sidebar-local-sheet-bottom, 96px) + 5px);
-  scroll-padding-bottom:calc(var(--sidebar-local-sheet-bottom, 96px) + 5px);
+  padding-bottom:0;
+  scroll-padding-bottom:0;
 }
 .new-group-page-panel > .contact-profile-topbar,
 .new-group-page-panel > .new-group-page-section:not(.new-group-page-section--members) {
@@ -1161,10 +1161,12 @@ body {
   overflow-y:auto;
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
+  margin-left:-18px;
   margin-right:-18px;
-  padding-right:18px;
-  padding-bottom:6px;
-  scroll-padding-bottom:6px;
+  padding-left:0;
+  padding-right:0;
+  padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
+  scroll-padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
 }
 .new-group-page-list-scroll .new-group-contact-list {
   flex:0 0 auto;
@@ -8392,8 +8394,10 @@ font-family: 'Inter', sans-serif;
   }
 
   .new-group-page-list-scroll {
+    margin-left:-14px;
     margin-right:-14px;
-    padding-right:14px;
+    padding-left:0;
+    padding-right:0;
   }
 
   .contact-profile-quick-actions {
@@ -13272,10 +13276,19 @@ font-family: 'Inter', sans-serif;
   height: 30px !important;
   min-width: 30px !important;
   min-height: 30px !important;
-  color: #8c88ba;
+  color: #ffffff;
+  background: linear-gradient(135deg, #8b5cf6, #a855f7);
+  border: 1px solid rgba(109, 40, 217, 0.45);
+  box-shadow: 0 5px 12px rgba(124, 58, 237, 0.28);
   padding: 0;
   margin: 0;
   flex: 0 0 auto;
+}
+
+.chat-selection-close-btn:hover,
+.chat-selection-close-btn:focus-visible {
+  color: #ffffff;
+  background: linear-gradient(135deg, #7c3aed, #9333ea);
 }
 .chat-selection-bar {
   display: grid !important;
@@ -19257,6 +19270,18 @@ font-family: 'Inter', sans-serif;
   }
 
   html.pulse-platform-android .sidebar > .conv-list {
+    padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
+    scroll-padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
+  }
+
+  /* Nieuwe chat heeft een eigen scrollcontainer. Gebruik hier exact dezelfde
+     Android-onderruimte als de gewone Contacten-lijst onder de vaste footer. */
+  html.pulse-platform-android .new-chat-page-directory .new-chat-page-contact-list {
+    padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
+    scroll-padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
+  }
+
+  html.pulse-platform-android .new-group-page-list-scroll {
     padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
     scroll-padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
   }

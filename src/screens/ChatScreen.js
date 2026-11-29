@@ -244,6 +244,16 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     action?.();
   }
 
+  async function openConversationForMessageSelection(conv) {
+    // Op een telefoon kan een profielpaneel niet naast de chat bestaan.
+    // Grotere schermen behouden dat paneel terwijl het gesprek opent.
+    if (window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-width: 1024px) and (max-height: 520px)').matches) {
+      setShowContactProfile(false);
+      setContactProfileContact(null);
+    }
+    await openConversationAndRun(conv, enterMessageSelection);
+  }
+
   function cancelMessageSelection() {
     setMessageSelectionMode(false);
     setSelectedMessageIds([]);
@@ -940,7 +950,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         markConversationUnreadEnabled={markConversationUnreadEnabled}
         onMarkConversationUnread={markConversationUnread}
         onShowGroupInfo={(conv) => openConversationAndRun(conv, () => setShowGroupInfo(true))}
-        onEnterMessageSelectionForConversation={(conv) => openConversationAndRun(conv, enterMessageSelection)}
+        onEnterMessageSelectionForConversation={openConversationForMessageSelection}
         onShowStarredForConversation={(conv) => openConversationAndRun(conv, openStarredMessages)}
         onLeaveGroup={(conv) => openConversationAndRun(conv, leaveGroup)}
         conversationActionsRequest={headerConversationActions}

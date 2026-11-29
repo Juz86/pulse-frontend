@@ -204,6 +204,12 @@ export default function ChatModals({
   }
 
   function openSelectionFromProfile() {
+    // Op een telefoon kan het profiel niet naast het gesprek staan. Sluit het
+    // paneel daar bewust, zodat de berichtselectie direct bereikbaar is.
+    if (window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-width: 1024px) and (max-height: 520px)').matches) {
+      setShowContactProfile(false);
+      setContactProfileContact?.(null);
+    }
     onEnterMessageSelection?.();
   }
 
@@ -673,12 +679,12 @@ export default function ChatModals({
 
             <div className="add-contact-sheet-body">
               <p id="add-contact-description" className="new-chat-sheet-sub">
-                Voeg familie en vrienden toe via e-mailadres of naam<code>@pulse.internal</code>.
+                Voeg familie en vrienden toe via e-mailadres of kind<code>@pulse.internal</code>.
               </p>
               <div className="new-chat-sheet-section">
-                <div className="new-chat-sheet-kicker">E-mailadres of naam@pulse.internal</div>
+                <div className="new-chat-sheet-kicker">E-mailadres of kind@pulse.internal</div>
                 <div className="sheet-input-wrap">
-                  <input className="form-input sheet-form-input" placeholder="naam@voorbeeld.nl, kind@pulse.internal of gebruikersnaam" value={contactEmail} onChange={e => { setContactEmail(e.target.value); clearPendingFriendRequestState(); }} onKeyDown={e => e.key === 'Enter' && addContact()} />
+                  <input className="form-input sheet-form-input" placeholder="naam@voorbeeld.nl of kind@pulse.internal" value={contactEmail} onChange={e => { setContactEmail(e.target.value); clearPendingFriendRequestState(); }} onKeyDown={e => e.key === 'Enter' && addContact()} />
                 </div>
               </div>
               <div className="new-chat-sheet-section">
@@ -735,7 +741,7 @@ export default function ChatModals({
                 <div className="starred-search-wrap call-log-search-wrap new-chat-search-wrap">
                   <input
                     className="starred-search-input"
-                    placeholder="naam@voorbeeld.nl, kind@pulse.internal of gebruikersnaam"
+                    placeholder="naam@voorbeeld.nl of kind@pulse.internal"
                     value={searchEmail}
                     onChange={e => setSearchEmail(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && searchUser()}

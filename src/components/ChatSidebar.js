@@ -1011,15 +1011,15 @@ export default function ChatSidebar({
       <section className="add-contact-sheet-body add-contact-page-section">
         <div className="contact-profile-field">
           <p id="add-contact-description" className="new-chat-sheet-sub">
-            Voeg familie en vrienden toe via e-mailadres of naam<code>@pulse.internal</code>.
+            Voeg familie en vrienden toe via e-mailadres of kind<code>@pulse.internal</code>.
           </p>
         </div>
         <div className="contact-profile-field">
-          <div className="contact-profile-field-label">E-mailadres of naam@pulse.internal</div>
+          <div className="contact-profile-field-label">E-mailadres of kind@pulse.internal</div>
           <div className="sheet-input-wrap new-group-page-name-field">
             <input
               className="form-input sheet-form-input"
-              placeholder="naam@voorbeeld.nl, kind@pulse.internal of gebruikersnaam"
+              placeholder="naam@voorbeeld.nl of kind@pulse.internal"
               value={contactEmail}
               onChange={(e) => {
                 setContactEmail?.(e.target.value);
@@ -2488,6 +2488,21 @@ export default function ChatSidebar({
     setProfileSheetClosing(true);
   }, [profileSheetClosing, settingsSheetVisible]);
 
+  function closeFooterPanels() {
+    closeMoreActionsSheet();
+    closeAddContactSheet();
+    closeNewChatSheet();
+    closeShareContactPage();
+    closeNewGroupSheet();
+    closeRequestsSheet();
+    closeContactActionsSheet();
+    closeConvActionsSheet();
+    closeProfileOverviewSheet();
+    closeParentPortalSheet();
+    setProfileTab?.('overview');
+    setSearchQuery('');
+  }
+
   useEffect(() => {
     if (!profileSheetClosing) return undefined;
     profileSheetCloseTimeoutRef.current = window.setTimeout(() => {
@@ -2532,19 +2547,7 @@ export default function ChatSidebar({
             setProfileTab?.('overview');
             return;
           }
-          closeAddContactSheet();
-          closeNewChatSheet();
-          closeShareContactPage();
-          closeNewGroupSheet();
-          closeRequestsSheet();
-          closeContactActionsSheet();
-          closeConvActionsSheet();
-          closeParentPortalSheet();
-          if (profileSheetCloseTimeoutRef.current) {
-            window.clearTimeout(profileSheetCloseTimeoutRef.current);
-            profileSheetCloseTimeoutRef.current = null;
-          }
-          setProfileSheetClosing(false);
+          closeFooterPanels();
           onOpenProfile?.();
         }}
         title="Jij"
@@ -2560,20 +2563,7 @@ export default function ChatSidebar({
         className={`sidebar-footer-tab ${chatsFooterActive ? 'active' : ''}`}
         aria-label={chatUnreadCount > 0 ? `Chats, ${chatUnreadCount > 99 ? 'meer dan 99' : chatUnreadCount} ongelezen ${chatUnreadCount === 1 ? 'bericht' : 'berichten'}` : 'Chats'}
         onClick={() => {
-          closeMoreActionsSheet();
-          closeAddContactSheet();
-          closeNewChatSheet();
-          closeShareContactPage();
-          closeNewGroupSheet();
-          closeRequestsSheet();
-          closeContactActionsSheet();
-          closeConvActionsSheet();
-          setProfileSheetClosing(false);
-          setShowProfile?.(false);
-          setProfileTab?.('overview');
-          closeProfileOverviewSheet();
-          closeParentPortalSheet();
-          setSearchQuery('');
+          closeFooterPanels();
           setActiveTab('chats');
           if (contextPanelVisible) onShowChatsFromContextPanel?.();
         }}
@@ -2594,20 +2584,7 @@ export default function ChatSidebar({
         aria-label="Oproepen"
         aria-pressed={callsFooterActive}
         onClick={() => {
-          closeMoreActionsSheet();
-          closeAddContactSheet();
-          closeNewChatSheet();
-          closeShareContactPage();
-          closeNewGroupSheet();
-          closeRequestsSheet();
-          closeContactActionsSheet();
-          closeConvActionsSheet();
-          setProfileSheetClosing(false);
-          setShowProfile?.(false);
-          setProfileTab?.('overview');
-          closeProfileOverviewSheet();
-          closeParentPortalSheet();
-          setSearchQuery('');
+          closeFooterPanels();
           setActiveTab('calls');
           if (contextPanelVisible) onShowChatsFromContextPanel?.();
         }}
@@ -2632,16 +2609,8 @@ export default function ChatSidebar({
               dismissRequestsSheet();
               return;
             }
-            closeProfileOverviewSheet();
-            closeAddContactSheet();
-            closeNewChatSheet();
-            closeShareContactPage();
-            closeNewGroupSheet();
-            closeContactActionsSheet();
-            closeConvActionsSheet();
-            closeParentPortalSheet();
+            closeFooterPanels();
             setMoreActionsMenuClosing(false);
-            setMoreActionsMenuOpen(false);
             setRequestsSheetClosing(false);
             setActiveTab('contacts');
             setShowFriendRequestsPanel?.(true);
@@ -2669,20 +2638,14 @@ export default function ChatSidebar({
               setParentPortalView('menu');
               return;
             }
-            closeProfileOverviewSheet();
-            closeAddContactSheet();
-            closeNewChatSheet();
-            closeShareContactPage();
-            closeNewGroupSheet();
-            closeRequestsSheet();
-            closeContactActionsSheet();
-            closeConvActionsSheet();
+            closeFooterPanels();
             if (parentPortalSheetCloseTimeoutRef.current) {
               window.clearTimeout(parentPortalSheetCloseTimeoutRef.current);
               parentPortalSheetCloseTimeoutRef.current = null;
             }
             setParentPortalSheetClosing(false);
             setParentPortalView('menu');
+            setActiveTab('chats');
             onOpenDashboard?.();
           }}
           title="Ouderportaal"
@@ -2708,15 +2671,7 @@ export default function ChatSidebar({
               dismissMoreActionsSheet();
               return;
             }
-            closeProfileOverviewSheet();
-            closeAddContactSheet();
-            closeNewChatSheet();
-            closeShareContactPage();
-            closeNewGroupSheet();
-            closeRequestsSheet();
-            closeContactActionsSheet();
-            closeConvActionsSheet();
-            closeParentPortalSheet();
+            closeFooterPanels();
             if (moreActionsCloseTimeoutRef.current) {
               window.clearTimeout(moreActionsCloseTimeoutRef.current);
               moreActionsCloseTimeoutRef.current = null;
@@ -2837,18 +2792,18 @@ export default function ChatSidebar({
               <span>Markeren als ongelezen</span>
             </button>
           )}
+          <button
+            type="button"
+            role="menuitem"
+            className="chat-header-menu-item"
+            onClick={() => { onEnterMessageSelectionForConversation?.(conv); onDone?.(); }}
+            title="Berichten selecteren"
+          >
+            <List size={14} aria-hidden="true" />
+            <span>Berichten selecteren</span>
+          </button>
           {conv.isGroup && (
             <>
-              <button
-                type="button"
-                role="menuitem"
-                className="chat-header-menu-item"
-                onClick={() => { onEnterMessageSelectionForConversation?.(conv); onDone?.(); }}
-                title="Berichten selecteren"
-              >
-                <List size={14} aria-hidden="true" />
-                <span>Berichten selecteren</span>
-              </button>
               <button
                 type="button"
                 role="menuitem"
@@ -3906,7 +3861,7 @@ export default function ChatSidebar({
                       <div className="starred-search-wrap call-log-search-wrap new-chat-search-wrap">
                         <input
                           className="starred-search-input"
-                          placeholder="naam@voorbeeld.nl, kind@pulse.internal of gebruikersnaam"
+                          placeholder="naam@voorbeeld.nl of kind@pulse.internal"
                           value={searchEmail}
                           onChange={(e) => setSearchEmail?.(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && searchUser?.()}

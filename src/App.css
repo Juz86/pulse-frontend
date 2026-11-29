@@ -99,10 +99,10 @@ html.pulse-platform-android {
   max-height: min(calc(var(--vvh, 100dvh) - var(--safe-top) - var(--safe-bottom) - 2 * var(--modal-padding)), 42rem);
 }
 
-/* Grote telefoon / kleine tablet portrait */
-@media (min-width: 700px) and (max-width: 1024px) {
+/* Medium vensterklasse: compacte tablets en gevouwen apparaten. */
+@media (min-width: 600px) and (max-width: 839px) {
   .app-screen {
-    --pulse-sidebar-width: 30%;
+    --pulse-sidebar-width: clamp(280px, 42vw, 340px);
   }
   .sidebar-header {
     padding-inline: clamp(14px, 2.2vw, 18px);
@@ -118,8 +118,8 @@ html.pulse-platform-android {
   }
 }
 
-/* Tablet landscape: stabiel split-pane gedrag zoals chat apps */
-@media (min-width: 900px) and (orientation: landscape) {
+/* Ruime vensterklasse: stabiel split-pane gedrag zoals chat apps. */
+@media (min-width: 840px) and (orientation: landscape) {
   .app-screen {
     --pulse-sidebar-width: 30%;
   }
@@ -10278,7 +10278,7 @@ font-family: 'Inter', sans-serif;
 .back-btn:hover { background:var(--surface3); border-color:rgba(108,99,255,.3); }
 
 /* ── RESPONSIVE ── */
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   /* Auth */
   .auth-screen { align-items:center; justify-content:center; min-height:var(--vvh, 100dvh); height:auto; padding:20px 16px; box-sizing:border-box; }
   .auth-flip-wrapper { width:100%; max-width:420px; perspective:none; }
@@ -10726,7 +10726,7 @@ font-family: 'Inter', sans-serif;
   to { opacity:1; transform:translateX(0); }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   :root { --desktop-search-panel-width: clamp(300px, 27vw, 420px); }
   .conversation-search-panel {
     flex:0 0 var(--desktop-search-panel-width);
@@ -10743,7 +10743,7 @@ font-family: 'Inter', sans-serif;
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 839px) {
   .conversation-search-panel {
     position:fixed;
     z-index:3800;
@@ -19175,7 +19175,7 @@ font-family: 'Inter', sans-serif;
 /* Tablet split-pane: de navigatiekolom krijgt genoeg ruimte voor logo,
    drie acties en de filtertabs. Zonder een vaste ondergrens werd hij in
    portrait relatief smaller dan de chat en werden labels samengedrukt. */
-@media (min-width: 768px) and (max-width: 1024px) {
+@media (min-width: 840px) and (max-width: 1024px) {
   .app-screen {
     --pulse-sidebar-width: clamp(340px, 38vw, 400px);
   }

@@ -19231,9 +19231,10 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   }
 }
 
-/* Tablet in liggende stand werkt als een enkel scherm. De navigatie vult de
-   breedte; een geopend gesprek schuift vervolgens als eigen scherm in beeld. */
-@media (min-width: 840px) and (max-width: 1280px) and (orientation: landscape) {
+/* Grote schermen in staande stand gebruiken, net als een telefoon, steeds
+   een volledige weergave. In liggende stand blijft de gewone split-pane
+   opbouw actief: navigatie links, inhoud rechts. */
+@media (min-width: 768px) and (max-width: 1280px) and (orientation: portrait) {
   .app-screen {
     --pulse-sidebar-width: 100%;
     position: relative;

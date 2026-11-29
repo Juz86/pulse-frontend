@@ -803,7 +803,8 @@ export default function useConversations({
 
     const performDelete = async () => {
       try {
-        await authFetch(`${BACKEND_URL}/api/conversations/${convId}`, { method: 'DELETE' });
+        const res = await authFetch(`${BACKEND_URL}/api/conversations/${convId}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('conversation_delete_failed');
         if (isV2QaEnabled) await e2eeV2QaRuntime.clearTextMessages({ conversationId: convId });
       } catch {
         showErrToast('Verwijderen mislukt');
@@ -817,6 +818,7 @@ export default function useConversations({
         setActiveConv(null);
         setMessages([]);
       }
+      showErrToast({ text: 'Chat verwijderd.', tone: 'success' });
     };
 
     if (skipConfirm) {
@@ -836,7 +838,8 @@ export default function useConversations({
 
   async function clearConversationHistoryHard(convId) {
     try {
-      await authFetch(`${BACKEND_URL}/api/conversations/${convId}/clear`, { method: 'DELETE' });
+      const res = await authFetch(`${BACKEND_URL}/api/conversations/${convId}/clear`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('conversation_clear_failed');
       if (isV2QaEnabled) await e2eeV2QaRuntime.clearTextMessages({ conversationId: convId });
       setSessionMessagesForConversation(convId, []);
       msgCache.current[convId] = [];
@@ -850,6 +853,7 @@ export default function useConversations({
             }
           : conversation
       )));
+      showErrToast({ text: 'Chatgeschiedenis verwijderd.', tone: 'success' });
     } catch {
       showErrToast('Chat wissen mislukt');
     }
@@ -857,7 +861,8 @@ export default function useConversations({
 
   async function hardDeleteConversation(convId) {
     try {
-      await authFetch(`${BACKEND_URL}/api/conversations/${convId}/hard?mode=delete`, { method: 'DELETE' });
+      const res = await authFetch(`${BACKEND_URL}/api/conversations/${convId}/hard?mode=delete`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('conversation_delete_failed');
       if (isV2QaEnabled) await e2eeV2QaRuntime.clearTextMessages({ conversationId: convId });
       setSessionMessagesForConversation(convId, []);
       delete msgCache.current[convId];
@@ -866,6 +871,7 @@ export default function useConversations({
         setActiveConv(null);
         setMessages([]);
       }
+      showErrToast({ text: 'Chat verwijderd.', tone: 'success' });
     } catch {
       showErrToast('Chat verwijderen mislukt');
     }

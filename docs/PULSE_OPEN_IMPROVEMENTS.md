@@ -26,27 +26,37 @@ dit document als startpunt voor vervolgwerk totdat alle punten zijn afgerond.
   voordat zij de bedoelde hoofdweergave openen.
 - [x] Ouderportaal opent vanuit Chats, zodat sluiten of teruggaan niet naar
   Oproepen springt.
-- [ ] Controleer de navigatie op mobiel, tablet en desktop voor Profiel,
-  Contacten, Oproepen, Portaal en Meer op echte apparaten.
+- [x] Footerroute gecontroleerd op een echte Android-telefoon: Jij,
+  Chats, Oproepen, Portaal en Meer openen elk de juiste hoofdweergave.
+- [x] Footerroute gecontroleerd op een echte Android-tablet.
+- [ ] Controleer na de volgende AAB op de tablet in liggende stand dat Chats,
+  gesprekken en alle schermen vanuit Oproepen, Portaal en Meer steeds het
+  volledige scherm vullen.
+- [~] Desktopcontrole voor Profiel, Contacten, Oproepen, Portaal en Meer is
+  bewust overgeslagen op verzoek van de gebruiker.
 
 ## 2. Zichtbare actiefeedback
 
 **Status: open**
 
-- [ ] Maak bij berichtselectie altijd direct zichtbaar dat de selectiemodus
-  actief is, inclusief een bereikbare actiebalk.
-- [ ] Geef na verwijderen, pauzeren, blokkeren en vriendschapsverzoeken een
-  duidelijke bevestiging of statusmelding.
-- [ ] Maak fouten en netwerkvertraging zichtbaar, zodat een tik nooit zonder
-  reactie lijkt te blijven.
+- [~] Berichtselectie toont nu direct een instructie, een live geselecteerd-
+  teller en een bereikbare actiebalk. Controleer de weergave nog op een echt
+  apparaat na de volgende AAB.
+- [~] Verwijderen, pauzeren/hervatten, blokkeren/deblokkeren en
+  vriendschapsverzoeken geven na een bevestigde backendreactie een duidelijke
+  succes- of foutmelding. Controleer de weergave nog op een echt apparaat na
+  de volgende AAB.
+- [~] Bevestigingsvensters tonen tijdens netwerkacties `Bezig...`, blokkeren
+  dubbel tikken en blijven open tot de actie is afgerond. Controleer dit nog
+  op een echt apparaat na de volgende AAB.
 
 ## 3. Layout en ruimtegebruik
 
 **Status: bezig**
 
-- [ ] Verwijder resterende loze ruimte onder lijsten en boven de footer.
-- [ ] Houd de zwevende footer op ieder scherm boven de Android-systeemnavigatie.
-- [ ] Voorkom horizontaal scrollen en zichtbare, overbodige scrollbalken.
+- [~] Lijstonderruimte is gedeeld en bewust beperkt tot de ruimte die nodig is om de laatste rij achter de zwevende footer bereikbaar te houden. In tablet-ligstand gebruiken ook onderliggende Portaal- en Meer-schermen nu de volledige breedte. Controleer dit nog op een echt apparaat.
+- [~] De vaste, zwevende en in een paneel ingebedde footer gebruiken nu dezelfde Android-onderruimte. Controleer de positie nog op telefoon en tablet met de systeemnavigatie zichtbaar.
+- [~] De Pulse-appshell blokkeert horizontale overscroll; browser- en WebView-scrollbalken blijven binnen de app verborgen. Bewuste horizontale bedieningslijsten, zoals filters, blijven bruikbaar. Controleer dit nog op telefoon en tablet.
 - [ ] Controleer deze punten op telefoon en tablet, staand en liggend.
 
 ## 4. Invoerervaring

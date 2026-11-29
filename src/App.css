@@ -17,6 +17,7 @@
   --touch-target: 44px;
   --input-height: clamp(44px, 5vw, 50px);
   --safe-bottom: max(12px, env(safe-area-inset-bottom));
+  --pulse-footer-bottom-inset: max(16px, env(safe-area-inset-bottom));
   --safe-top: max(12px, env(safe-area-inset-top));
   --safe-left: max(10px, env(safe-area-inset-left));
   --safe-right: max(10px, env(safe-area-inset-right));
@@ -59,6 +60,7 @@
 html.pulse-platform-android {
   --pulse-android-status-inset: 28px;
   --pulse-android-navigation-gap: 16px;
+  --pulse-footer-bottom-inset: calc(max(16px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
 }
 
 /* Android WebView commonly reports a zero top safe-area on phones. Keep the
@@ -2859,7 +2861,16 @@ font-family: 'Inter', sans-serif;
 }
 
 /* ── APP LAYOUT ── */
-.app-root   { height:100vh; height:100dvh; height:var(--vvh, 100dvh); }
+.app-root {
+  height:100vh;
+  height:100dvh;
+  height:var(--vvh, 100dvh);
+  overflow-x:hidden;
+  overscroll-behavior-x:none;
+}
+@supports (overflow: clip) {
+  .app-root { overflow-x:clip; }
+}
 .app-screen {
   --pulse-sidebar-width:var(--sidebar-width);
   display:flex; width:100%; height:100vh; height:100dvh; height:var(--vvh, 100dvh); animation:overlay-in 0.2s ease;
@@ -3018,6 +3029,9 @@ font-family: 'Inter', sans-serif;
   background:
     linear-gradient(180deg, rgba(12, 9, 28, 0) 0%, rgba(12, 9, 28, 0.05) 12%, rgba(12, 9, 28, 0.16) 46%, rgba(12, 9, 28, 0.28) 100%);
   animation: pulse-navigation-backdrop-in .22s var(--pulse-navigation-ease) both;
+}
+html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
+  padding-bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
 }
 .sidebar-bottom-cluster-backdrop--more {
   top: var(--sidebar-local-sheet-top);
@@ -4444,7 +4458,7 @@ font-family: 'Inter', sans-serif;
   position: relative;
   z-index: 3705;
   padding: 16px var(--sidebar-footer-inline);
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  padding-bottom: var(--pulse-footer-bottom-inset);
   background: linear-gradient(180deg, rgba(28, 20, 60, 0) 0%, rgba(28, 20, 60, 0.18) 100%);
   pointer-events: none;
 }
@@ -4508,7 +4522,7 @@ font-family: 'Inter', sans-serif;
   right:auto;
   bottom:0;
   left:0;
-  width:var(--sidebar-width, 360px);
+  width:var(--pulse-sidebar-width, var(--sidebar-width, 360px));
   box-sizing:border-box;
 }
 .sidebar-footer--group-info-floating {
@@ -5092,13 +5106,16 @@ font-family: 'Inter', sans-serif;
   box-shadow:0 10px 26px rgba(49,37,96,.16);
   color:#281d4a;
   flex-shrink:0;
+  position:relative;
+  z-index:20;
 }
 .chat-message-selection-count {
   flex:1;
-  font-size:17px;
+  font-size:15px;
   font-weight:700;
   color:#281d4a;
   text-align:center;
+  line-height:1.25;
 }
 .chat-message-selection-delete,
 .chat-message-selection-close {
@@ -19214,6 +19231,95 @@ font-family: 'Inter', sans-serif;
   }
 }
 
+/* Tablet in liggende stand werkt als een enkel scherm. De navigatie vult de
+   breedte; een geopend gesprek schuift vervolgens als eigen scherm in beeld. */
+@media (min-width: 840px) and (max-width: 1280px) and (orientation: landscape) {
+  .app-screen {
+    --pulse-sidebar-width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sidebar,
+  .chat-main {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+    position: absolute;
+    inset: 0;
+    height: var(--vvh, 100dvh);
+    transition: transform .25s ease;
+  }
+
+  .sidebar {
+    z-index: 10;
+    transform: translateX(0);
+    border-right: 0;
+  }
+
+  .chat-main {
+    z-index: 10;
+    transform: translateX(100%);
+  }
+
+  .app-screen.chat-open .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .app-screen.chat-open .chat-main {
+    transform: translateX(0);
+  }
+
+  .app-screen.chat-open .sidebar:has(.contact-profile-panel) {
+    z-index: 100;
+    transform: translateX(0);
+  }
+}
+
+/* In tablet-landscape is de instellingenpagina een smalle linkerzijbalk.
+   Houd de profielkaart compact zodat naam, e-mail en avataractie binnen die
+   kolom blijven zonder af te kappen of over meerdere regels te breken. */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  .settings-profile-overview-page .contact-profile-hero--main {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .settings-profile-overview-page .contact-profile-hero--main .contact-profile-avatar-shell,
+  .settings-profile-overview-page .contact-profile-hero--main .contact-profile-avatar {
+    width: 80px;
+    height: 80px;
+  }
+
+  .settings-profile-overview-page .contact-profile-hero--main .contact-profile-hero-copy {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    transform: none;
+  }
+
+  .settings-profile-overview-page .contact-profile-name {
+    font-size: 21px;
+  }
+
+  .settings-profile-overview-page .contact-profile-subtitle {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .settings-profile-overview-page .settings-avatar-builder-btn {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+
 /* Tablet/laptop calls: één compacte WhatsApp-achtige contactavatar voor
    bellen, videobellen-in-opbouw én foutstatussen. Zonder deze regel viel een
    niet-beschikbare oproep terug op de generieke avatar (tot 360px). */
@@ -19265,10 +19371,6 @@ font-family: 'Inter', sans-serif;
   /* Lenovo en enkele andere Android-tablets geven in WebView geen onderste
      safe-area door. Houd de vaste navigatie en berichtinvoer daarom los van
      de systeemknoppen, zonder de browser- of telefoonlayout te verschuiven. */
-  html.pulse-platform-android .sidebar > .sidebar-footer:not(.sidebar-footer--cluster) {
-    padding-bottom:calc(max(16px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
-  }
-
   html.pulse-platform-android .sidebar > .conv-list {
     padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
     scroll-padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));

@@ -1061,7 +1061,11 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
                   >
                     <Delete size={27} aria-hidden="true" />
                   </button>
-                  <div className="chat-message-selection-count">{selectedMessageIds.length} geselecteerd</div>
+                  <div className="chat-message-selection-count" role="status" aria-live="polite">
+                    {selectedMessageIds.length
+                      ? `${selectedMessageIds.length} geselecteerd`
+                      : 'Tik op berichten om te selecteren'}
+                  </div>
                   <button type="button" className="chat-message-selection-close" aria-label="Berichtselectie sluiten" onClick={cancelMessageSelection}>
                     <span aria-hidden="true">✕</span>
                   </button>
@@ -1224,6 +1228,10 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
                   // eslint-disable-next-line no-await-in-loop
                   await deleteMessage(msgId, 'self');
                 }
+                showErrToast({
+                  text: `${deleteConfirm.count} ${deleteConfirm.count === 1 ? 'bericht is' : 'berichten zijn'} voor jezelf verwijderd.`,
+                  tone: 'success',
+                });
                 deleteConfirm.onComplete?.();
                 setDeleteConfirm(null);
               },
@@ -1237,6 +1245,10 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
                     // eslint-disable-next-line no-await-in-loop
                     await deleteMessage(msgId, 'all');
                 }
+                showErrToast({
+                  text: `${deleteConfirm.count} ${deleteConfirm.count === 1 ? 'bericht is' : 'berichten zijn'} voor iedereen verwijderd.`,
+                  tone: 'success',
+                });
                 deleteConfirm.onComplete?.();
                 setDeleteConfirm(null);
               },

@@ -573,11 +573,19 @@ export default function useContacts({
 
   async function declineFriendRequest(requestId) {
     try {
-      await authFetch(`${BACKEND_URL}/api/friend-requests/${requestId}/decline`, { method: 'POST' });
+      const res = await authFetch(`${BACKEND_URL}/api/friend-requests/${requestId}/decline`, { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showErrToast(data.error || 'Kan verzoek niet weigeren.');
+        return;
+      }
       setFriendRequests(prev => prev.filter(r => r.id !== requestId));
       setContactSuccess('Verzoek geweigerd.');
       setTimeout(() => setContactSuccess(''), 4000);
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+    } catch (e) {
+      console.warn('[Pulse] Fout:', e.message);
+      showErrToast('Kan verzoek niet weigeren.');
+    }
   }
 
   function removeContact(targetUid) {
@@ -610,6 +618,7 @@ export default function useContacts({
           setConversations(prev => prev.filter(c => c.id !== conv.id));
           if (activeConv?.id === conv.id) { setActiveConv(null); setMessages([]); }
         }
+        showErrToast({ text: `${contactName} is verwijderd.`, tone: 'success' });
       },
     });
   }
@@ -625,11 +634,15 @@ export default function useContacts({
         const contact = contacts.find(c => c.uid === targetUid);
         if (contact) setBlockedContacts(prev => [...prev.filter(c => c.uid !== targetUid), contact]);
         setBlockingContact(null);
+        showErrToast({ text: 'Contact geblokkeerd.', tone: 'success' });
       } else {
         const data = await res.json().catch(() => ({}));
         showErrToast(data.error || 'Contact kon niet worden geblokkeerd.');
       }
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+    } catch (e) {
+      console.warn('[Pulse] Fout:', e.message);
+      showErrToast('Contact kon niet worden geblokkeerd.');
+    }
   }
 
   async function unblockContact(targetUid) {
@@ -639,8 +652,14 @@ export default function useContacts({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ targetUid }),
       });
-      if (res.ok) setBlockedContacts(prev => prev.filter(c => c.uid !== targetUid));
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+      if (res.ok) {
+        setBlockedContacts(prev => prev.filter(c => c.uid !== targetUid));
+        showErrToast({ text: 'Contact gedeblokkeerd.', tone: 'success' });
+      }
+    } catch (e) {
+      console.warn('[Pulse] Fout:', e.message);
+      showErrToast('Contact kon niet worden gedeblokkeerd.');
+    }
   }
 
   function togglePin(contactUid) {

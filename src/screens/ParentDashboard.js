@@ -76,6 +76,7 @@ export default function ParentDashboard({
 
   // Inline fouten voor pauzeren/hervatten/verwijderen
   const [childError,     setChildError]     = useState(''); // { uid, msg }
+  const [childSuccess,   setChildSuccess]   = useState('');
 
   // Inline editor en submenu voor pauzeren/hervatten
   const [pauseEditorUid, setPauseEditorUid] = useState(null);
@@ -418,6 +419,7 @@ export default function ParentDashboard({
 
   async function pauseChild(childUid, feature) {
     setChildError('');
+    setChildSuccess('');
     try {
       const res = await authFetch(`${BACKEND}/api/parent/pause/${childUid}`, {
         method: 'POST',
@@ -426,11 +428,15 @@ export default function ParentDashboard({
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Pauzeren mislukt.'); }
       const data = await res.json();
       setChildren(prev => prev.map(c => c.uid === childUid ? { ...c, pausedFeatures: data.pausedFeatures } : c));
+      const childName = children.find((child) => child.uid === childUid)?.displayName || 'Dit kind';
+      const featureName = feature === 'chat' ? 'Chatten' : feature === 'call' ? 'Bellen' : 'Video';
+      setChildSuccess(`${featureName} is gepauzeerd voor ${childName}.`);
     } catch (err) { setChildError(err.message); }
   }
 
   async function resumeChild(childUid, feature) {
     setChildError('');
+    setChildSuccess('');
     try {
       const res = await authFetch(`${BACKEND}/api/parent/resume/${childUid}`, {
         method: 'POST',
@@ -439,6 +445,9 @@ export default function ParentDashboard({
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Hervatten mislukt.'); }
       const data = await res.json();
       setChildren(prev => prev.map(c => c.uid === childUid ? { ...c, pausedFeatures: data.pausedFeatures } : c));
+      const childName = children.find((child) => child.uid === childUid)?.displayName || 'Dit kind';
+      const featureName = feature === 'chat' ? 'Chatten' : feature === 'call' ? 'Bellen' : 'Video';
+      setChildSuccess(`${featureName} is hervat voor ${childName}.`);
     } catch (err) { setChildError(err.message); }
   }
 
@@ -783,6 +792,7 @@ export default function ParentDashboard({
             {activeTab === 'children' && (
                 <div className="parent-portal-view parent-portal-view--children">
                 {childError && <div className="parent-error" role="alert" aria-live="assertive"><span aria-hidden="true">⚠️ </span>{childError}</div>}
+                {childSuccess && <div className="parent-success" role="status" aria-live="polite">{childSuccess}</div>}
 
                 {loading ? (
                   <div className="parent-portal-empty-state">Laden…</div>

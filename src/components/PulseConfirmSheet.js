@@ -12,13 +12,14 @@ export default function PulseConfirmSheet({
   tone = 'default',
 }) {
   const [isClosing, setIsClosing] = useState(false);
+  const [pendingActionIndex, setPendingActionIndex] = useState(null);
   const closeTimerRef = useRef(null);
 
   const closeSheet = (event) => {
     // Een bevestigingssheet kan via een portal boven een zijbalkpagina staan.
     // Sluiten mag uitsluitend deze tijdelijke laag sluiten, nooit de pagina eronder.
     event?.stopPropagation();
-    if (isClosing) return;
+    if (isClosing || pendingActionIndex !== null) return;
     setIsClosing(true);
     closeTimerRef.current = window.setTimeout(() => onClose?.(), 180);
   };
@@ -30,11 +31,11 @@ export default function PulseConfirmSheet({
   useEffect(() => {
     if (!dismissible) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.();
+      if (event.key === 'Escape' && pendingActionIndex === null) onClose?.();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [dismissible, onClose]);
+  }, [dismissible, onClose, pendingActionIndex]);
 
   return (
     <div
@@ -42,7 +43,7 @@ export default function PulseConfirmSheet({
       onClick={(event) => {
         // This sheet can be rendered from a nested sidebar page. Keep its
         // close action local so a click never also closes that underlying page.
-        if (dismissible) closeSheet(event);
+        if (dismissible && pendingActionIndex === null) closeSheet(event);
         else event.stopPropagation();
       }}
     >
@@ -66,6 +67,7 @@ export default function PulseConfirmSheet({
               onMouseDown={(event) => event.stopPropagation()}
               onTouchStart={(event) => event.stopPropagation()}
               onClick={closeSheet}
+              disabled={pendingActionIndex !== null}
             >
               <Cancel size={28} aria-hidden="true" />
             </button>
@@ -82,12 +84,25 @@ export default function PulseConfirmSheet({
                 key={`${action.label}-${index}`}
                 type="button"
                 className={`pulse-confirm-action pulse-confirm-action--${action.tone || 'neutral'}`}
-                onClick={action.onSelect}
-                disabled={action.disabled}
+                onClick={async () => {
+                  if (pendingActionIndex !== null || action.disabled) return;
+                  setPendingActionIndex(index);
+                  try {
+                    await action.onSelect?.();
+                  } catch (error) {
+                    console.error('[Pulse] Bevestigingsactie mislukt:', error);
+                  } finally {
+                    setPendingActionIndex(null);
+                  }
+                }}
+                disabled={action.disabled || pendingActionIndex !== null}
+                aria-busy={pendingActionIndex === index ? 'true' : undefined}
               >
                 {Icon && <Icon size={24} aria-hidden="true" />}
                 <span className="pulse-confirm-action-copy">
-                  <span className="pulse-confirm-action-label">{action.label}</span>
+                  <span className="pulse-confirm-action-label">
+                    {pendingActionIndex === index ? (action.pendingLabel || 'Bezig...') : action.label}
+                  </span>
                   {action.description && <span className="pulse-confirm-action-description">{action.description}</span>}
                 </span>
               </button>

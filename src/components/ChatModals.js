@@ -1211,14 +1211,19 @@ export default function ChatModals({
             <ProfilePageShell
               className="chat-side-panel contact-profile-panel group-info-panel group-member-add-page-panel"
               titleId="group-member-add-title"
-              title="Groepsleden toevoegen"
+              title={`Leden toevoegen (${selectedGroupMemberUids.length})`}
               description={`Selecteer contacten om toe te voegen aan ${getConvName(activeConv)}.`}
               onBack={() => setAddingMember(false)}
               backLabel="Terug naar groepsinfo"
               panelProps={{ onClick: (event) => event.stopPropagation() }}
               headerAction={(
-                <button type="button" className="contact-profile-edit-btn contact-profile-close-btn" aria-label="Terug naar groepsinfo" title="Terug naar groepsinfo" onClick={() => setAddingMember(false)}>
-                  <Cancel size={20} aria-hidden="true" />
+                <button
+                  type="button"
+                  className="contact-profile-edit-btn new-group-create-header-btn"
+                  disabled={selectedGroupMemberUids.length === 0}
+                  onClick={addSelectedGroupMembers}
+                >
+                  Voeg toe
                 </button>
               )}
             >
@@ -1268,15 +1273,6 @@ export default function ChatModals({
                     );
                   })}
                 </div>
-                {availableContacts.length > 0 && (
-                  <div className="group-info-add-footer">
-                    <button type="button" className="btn-primary group-info-add-selected-btn" disabled={selectedGroupMemberUids.length === 0} onClick={addSelectedGroupMembers}>
-                      {selectedGroupMemberUids.length === 0
-                        ? 'Selecteer groepsleden'
-                        : `${selectedGroupMemberUids.length} ${selectedGroupMemberUids.length === 1 ? 'lid' : 'leden'} toevoegen`}
-                    </button>
-                  </div>
-                )}
               </section>
             </ProfilePageShell>
           </div>
@@ -1424,7 +1420,7 @@ export default function ChatModals({
                         <span aria-hidden="true">←</span>
                       </button>
                       <div>
-                        <h2 id="group-info-title" className="group-info-subview-title">Groepsleden toevoegen</h2>
+                        <h2 id="group-info-title" className="group-info-subview-title">Leden toevoegen ({selectedGroupMemberUids.length})</h2>
                         <p id="group-info-description" className="group-info-subview-subtitle">Selecteer contacten voor {getConvName(activeConv)}</p>
                       </div>
                     </div>
@@ -1475,9 +1471,7 @@ export default function ChatModals({
                   {availableContacts.length > 0 && (
                     <div className="group-info-add-footer">
                       <button type="button" className="btn-primary group-info-add-selected-btn" disabled={selectedGroupMemberUids.length === 0} onClick={addSelectedGroupMembers}>
-                        {selectedGroupMemberUids.length === 0
-                          ? 'Selecteer groepsleden'
-                          : `${selectedGroupMemberUids.length} ${selectedGroupMemberUids.length === 1 ? 'lid' : 'leden'} toevoegen`}
+                        Voeg toe
                       </button>
                     </div>
                   )}

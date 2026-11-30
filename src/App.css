@@ -760,12 +760,20 @@ body {
   margin-bottom:0;
   overflow:hidden;
 }
-.share-contact-page-panel .share-contact-page-directory .new-chat-contact-list {
+.share-contact-page-panel .share-contact-page-list-scroll {
   flex:1 1 auto;
   min-height:0;
+  margin-left:-18px;
+  margin-right:-18px;
+  padding:0 0 calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
   overflow-y:auto;
+  overflow-x:hidden;
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
+  scroll-padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
+}
+.share-contact-page-panel .share-contact-page-list-scroll .new-chat-contact-list {
+  overflow:visible;
 }
 
 .share-contact-page-selected {
@@ -4262,6 +4270,19 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   display:flex;
   align-items:center;
   gap:12px;
+}
+.calls-history-row.is-callable {
+  cursor:pointer;
+}
+.calls-history-row.is-callable:hover {
+  background:rgba(109, 78, 231, .06);
+}
+.calls-history-row.is-callable:focus-visible {
+  outline:2px solid rgba(109, 78, 231, .72);
+  outline-offset:-2px;
+}
+.calls-history-row.is-disabled {
+  cursor:default;
 }
 .calls-history-row:not(:last-child)::after {
   content:"";
@@ -8417,6 +8438,11 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
     padding-right:0;
   }
 
+  .share-contact-page-panel .share-contact-page-list-scroll {
+    margin-left:-14px;
+    margin-right:-14px;
+  }
+
   .contact-profile-quick-actions {
     gap:10px;
   }
@@ -12177,6 +12203,14 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   background: transparent;
 }
 
+/* Mijn kinderen kan op een brede tablet in een smalle linkerkolom staan.
+   Baseer de kaartopbouw daarom op de paneelbreedte, niet op de volledige
+   schermbreedte. */
+.parent-dashboard-panel {
+  container-type: inline-size;
+  container-name: parent-dashboard;
+}
+
 /* Laat overzichtspagina's direct op de pagina-randen uitlijnen, zonder kaartinspringing. */
 .parent-dashboard-panel .parent-dashboard-content-card--activities .parent-dashboard-content,
 .parent-dashboard-panel .parent-dashboard-content-card--children .parent-dashboard-content,
@@ -12703,6 +12737,32 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   }
   .parent-dashboard-panel .pd-child-top-actions--inline {
     justify-content:center;
+  }
+}
+
+@container parent-dashboard (max-width: 640px) {
+  .parent-child-row {
+    align-items:center;
+  }
+  .pd-child-head {
+    width:100%;
+    justify-content:center;
+    align-items:center !important;
+  }
+  .parent-child-copy,
+  .parent-child-title-group {
+    flex:0 1 auto;
+    align-items:center;
+    text-align:center;
+  }
+  .parent-child-header-row,
+  .pd-child-control-row,
+  .pd-child-top-actions--inline {
+    justify-content:center;
+  }
+  .pd-child-control-row {
+    width:100%;
+    margin-left:0;
   }
 }
 
@@ -19133,7 +19193,7 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   left:18px;
   right:auto;
   bottom:16px;
-  width:calc(var(--sidebar-width, 360px) - 36px);
+  width:calc(var(--pulse-sidebar-width, var(--sidebar-width, 360px)) - 36px);
   padding:0;
   background:transparent;
 }
@@ -19143,7 +19203,10 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
    op de gewone Chats-, Oproepen- en Portaal-tabbar. */
 @media (min-width:768px) {
   html.pulse-platform-android .sidebar-footer--contact-profile-floating {
-    bottom:calc(16px + max(0px, 100vh - var(--vvh, 100dvh)));
+    bottom:calc(
+      8px + var(--pulse-footer-bottom-inset) +
+      max(0px, 100vh - var(--vvh, 100dvh))
+    );
   }
 }
 @media (max-width: 767px) {
@@ -19384,7 +19447,8 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
     scroll-padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
   }
 
-  html.pulse-platform-android .new-group-page-list-scroll {
+  html.pulse-platform-android .new-group-page-list-scroll,
+  html.pulse-platform-android .share-contact-page-list-scroll {
     padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
     scroll-padding-bottom:calc(var(--sidebar-footer-clearance) - 32px + max(6px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
   }

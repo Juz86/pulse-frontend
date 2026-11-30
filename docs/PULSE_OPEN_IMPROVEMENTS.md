@@ -28,7 +28,9 @@ dit document als startpunt voor vervolgwerk totdat alle punten zijn afgerond.
   Oproepen springt.
 - [x] Footerroute gecontroleerd op een echte Android-telefoon: Jij,
   Chats, Oproepen, Portaal en Meer openen elk de juiste hoofdweergave.
-- [x] Footerroute gecontroleerd op een echte Android-tablet.
+- [~] Footerroute gecontroleerd op een echte Android-tablet. De zwevende
+  Profiel-footer gebruikt nu dezelfde Android-onderruimte als Chats en moet
+  nog na de volgende AAB worden gecontroleerd in staande en liggende stand.
 - [ ] Controleer na de volgende AAB op de tablet in liggende stand dat Chats,
   gesprekken en alle schermen vanuit Oproepen, Portaal en Meer steeds het
   volledige scherm vullen.

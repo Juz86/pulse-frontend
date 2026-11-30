@@ -507,7 +507,7 @@ export default function ParentDashboard({
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Verwijderen mislukt.'); }
       setChildren(prev => prev.filter(c => c.uid !== childUid));
       setConfirmDelete(null);
-      window.dispatchEvent(new CustomEvent('pulse:child-removed'));
+      window.dispatchEvent(new CustomEvent('pulse:child-removed', { detail: { childUid } }));
       // Haal de ouderlijst opnieuw op, zodat dropdowns en andere portaalweergaven
       // uitsluitend de serverbevestigde kindaccounts tonen.
       await loadChildren();

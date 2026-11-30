@@ -878,6 +878,19 @@ export default function ChatModals({
         const relationLabel = targetConv?.id ? convLabels[targetConv.id] : targetContact.relation;
         const displayedRelationLabel = pendingProfileRelation === undefined ? relationLabel : pendingProfileRelation;
         const hasPendingProfileChanges = editingContactProfileName || pendingProfileRelation !== undefined;
+        const saveContactProfileChanges = () => {
+          if (editingContactProfileName) {
+            const updatedName = renameValue.trim();
+            if (!updatedName) return;
+            saveContactNickname(uid, updatedName);
+            setContacts(prev => [...prev]);
+          }
+          if (pendingProfileRelation !== undefined && targetConv?.id) {
+            setConvLabel(targetConv.id, pendingProfileRelation);
+          }
+          setEditingContactProfileName(false);
+          setPendingProfileRelation(undefined);
+        };
         return (
             <ProfilePageShell
               scrollContent
@@ -886,24 +899,12 @@ export default function ChatModals({
               description={`Bekijk en bewerk de profielgegevens van ${name}.`}
               onBack={() => { setEditingContactProfileName(false); setShowContactProfile(false); setContactProfileContact?.(null); }}
               backLabel="Profiel sluiten"
-              headerAction={hasPendingProfileChanges ? (
+              headerAction={hasPendingProfileChanges && !editingContactProfileName ? (
                 <button
                   type="button"
                   className="contact-profile-edit-btn contact-profile-name-save-header"
                   aria-label={`Sla ${name} op`}
-                  onClick={() => {
-                    if (editingContactProfileName) {
-                      const updatedName = renameValue.trim();
-                      if (!updatedName) return;
-                      saveContactNickname(uid, updatedName);
-                      setContacts(prev => [...prev]);
-                    }
-                    if (pendingProfileRelation !== undefined && targetConv?.id) {
-                      setConvLabel(targetConv.id, pendingProfileRelation);
-                    }
-                    setEditingContactProfileName(false);
-                    setPendingProfileRelation(undefined);
-                  }}
+                  onClick={saveContactProfileChanges}
                 >
                   Opslaan
                 </button>
@@ -934,19 +935,27 @@ export default function ChatModals({
                     </div>
                   )}
                   nameEditor={editingContactProfileName ? (
-                    <input
-                      className="contact-profile-name contact-profile-name-input contact-profile-name-input--hero contact-profile-name-editor"
-                      value={renameValue}
-                      onChange={e => setRenameValue(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' && renameValue.trim()) {
-                          saveContactNickname(uid, renameValue.trim());
-                          setContacts(prev => [...prev]);
-                          setEditingContactProfileName(false);
-                        }
+                    <form
+                      className="contact-profile-name-editor"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        saveContactProfileChanges();
                       }}
-                      aria-label="Naam contactpersoon"
-                    />
+                    >
+                      <input
+                        className="contact-profile-name contact-profile-name-input contact-profile-name-input--hero"
+                        value={renameValue}
+                        onChange={e => setRenameValue(e.target.value)}
+                        aria-label="Naam contactpersoon"
+                      />
+                      <button
+                        type="submit"
+                        className="contact-profile-name-save"
+                        disabled={!renameValue.trim()}
+                      >
+                        Opslaan
+                      </button>
+                    </form>
                   ) : null}
                   subtitle={email || null}
                   belowSubtitle={(

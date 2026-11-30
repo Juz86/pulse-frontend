@@ -251,10 +251,10 @@ export default function useConversations({
     return sortConversationMessages(merged);
   }
 
-  function persistSessionConversationState(nextState) {
+  const persistSessionConversationState = useCallback((nextState) => {
     sessionConversationStateRef.current = nextState;
     if (!isV2QaEnabled) writeSessionConversations(user.uid, nextState);
-  }
+  }, [isV2QaEnabled, user.uid]);
 
   function getSessionMessagesForConversation(convId) {
     const items = sessionConversationStateRef.current?.[convId];
@@ -279,6 +279,49 @@ export default function useConversations({
     persistSessionConversationState(nextState);
     syncConversationCache(convId);
   }
+
+  const removeDeletedChildConversations = useCallback((childUid) => {
+    if (!childUid) return [];
+
+    const isDeletedChildDirectConversation = (conversation = {}) => {
+      const uniqueMembers = [...new Set((conversation.members || []).filter(Boolean))];
+      return !conversation.isGroup
+        && uniqueMembers.length === 2
+        && uniqueMembers.includes(user.uid)
+        && uniqueMembers.includes(childUid);
+    };
+
+    const removedIds = conversationsRef.current
+      .filter(isDeletedChildDirectConversation)
+      .map((conversation) => conversation.id);
+
+    if (!removedIds.length) return [];
+
+    const removedIdSet = new Set(removedIds);
+    writeCachedConversations(
+      user.uid,
+      readCachedConversations(user.uid).filter((conversation) => !removedIdSet.has(conversation.id)),
+    );
+
+    const nextSessionState = { ...sessionConversationStateRef.current };
+    removedIds.forEach((conversationId) => {
+      delete nextSessionState[conversationId];
+      delete msgCache.current[conversationId];
+      writeCachedMessages(user.uid, conversationId, []);
+    });
+    persistSessionConversationState(nextSessionState);
+
+    setConversations((current) => current.filter((conversation) => !removedIdSet.has(conversation.id)));
+    if (activeConvRef.current && removedIdSet.has(activeConvRef.current.id)) {
+      activeConvRef.current = null;
+      setActiveConv(null);
+      setMessages([]);
+      setMsgOffset(0);
+      setHasMore(false);
+    }
+
+    return removedIds;
+  }, [activeConvRef, conversationsRef, msgCache, persistSessionConversationState, user.uid]);
 
   function storeTransientConversationMessage(convId, message, { replaceMessageId = null } = {}) {
     if (!convId || !message?.transient) return null;
@@ -1657,6 +1700,6 @@ export default function useConversations({
     sendContactCardToConversation,
     forwardToConv, deleteMessage,
     toggleGroupMember, createGroup, renameGroup, promoteGroupAdmin, relinquishGroupAdmin, addMemberToGroup, removeMemberFromGroup, leaveGroup, dissolveGroup,
-    storeTransientConversationMessage,
+    storeTransientConversationMessage, removeDeletedChildConversations,
   };
 }

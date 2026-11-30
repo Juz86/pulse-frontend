@@ -951,33 +951,35 @@ export default function ChatSidebar({
         </div>
 
         <section className="calls-dashboard-section calls-dashboard-section--contacts new-chat-page-directory share-contact-page-directory">
-          <div className="sidebar-call-list calls-dashboard-list calls-dashboard-list--contacts new-chat-contact-list">
-            {filteredShareRecipients.map((contact) => {
-              const selected = shareRecipients.includes(contact.uid);
-              return (
-                <button
-                  key={contact.uid}
-                  type="button"
-                  className={`sidebar-contact-card sidebar-contact-card--call-log share-contact-page-row${selected ? ' selected' : ''}`}
-                  aria-pressed={selected}
-                  onClick={() => setShareRecipients?.((current) => current.includes(contact.uid) ? current.filter((uid) => uid !== contact.uid) : [...current, contact.uid])}
-                >
-                  <div className="sidebar-contact-row sidebar-contact-row--call-log">
-                    <UserAvatar photoURL={contact.photoURL} displayName={contact.displayName} className="sm" decorative />
-                    <div className="conv-info call-log-picker-copy">
-                      <div className="conv-name">{getContactDisplayName(contact)}</div>
-                      <div className="conv-preview">{contact.email}</div>
+          <div className="share-contact-page-list-scroll">
+            <div className="sidebar-call-list calls-dashboard-list calls-dashboard-list--contacts new-chat-contact-list">
+              {filteredShareRecipients.map((contact) => {
+                const selected = shareRecipients.includes(contact.uid);
+                return (
+                  <button
+                    key={contact.uid}
+                    type="button"
+                    className={`sidebar-contact-card sidebar-contact-card--call-log share-contact-page-row${selected ? ' selected' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => setShareRecipients?.((current) => current.includes(contact.uid) ? current.filter((uid) => uid !== contact.uid) : [...current, contact.uid])}
+                  >
+                    <div className="sidebar-contact-row sidebar-contact-row--call-log">
+                      <UserAvatar photoURL={contact.photoURL} displayName={contact.displayName} className="sm" decorative />
+                      <div className="conv-info call-log-picker-copy">
+                        <div className="conv-name">{getContactDisplayName(contact)}</div>
+                        <div className="conv-preview">{contact.email}</div>
+                      </div>
+                      <span className="share-contact-page-selection" aria-hidden="true">
+                        {selected && <Check size={18} className="share-contact-page-check" />}
+                      </span>
                     </div>
-                    <span className="share-contact-page-selection" aria-hidden="true">
-                      {selected && <Check size={18} className="share-contact-page-check" />}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-            {filteredShareRecipients.length === 0 && (
-              <div className="new-chat-sheet-empty">Geen contacten die overeenkomen met je zoekopdracht.</div>
-            )}
+                  </button>
+                );
+              })}
+              {filteredShareRecipients.length === 0 && (
+                <div className="new-chat-sheet-empty">Geen contacten die overeenkomen met je zoekopdracht.</div>
+              )}
+            </div>
           </div>
         </section>
 
@@ -3180,11 +3182,24 @@ export default function ChatSidebar({
                     || (blockedContacts || []).some((blockedContact) => blockedContact.uid === row.peerUid);
                   const callingAvailable = isVideo ? videoCallingAvailable : nativeAudioCallingAvailable;
                   const callDisabled = !callingAvailable || callLaunchPending || blocked;
+                  const startCallFromHistory = () => {
+                    if (callDisabled || !row.target) return;
+                    if (isVideo) onStartVideoCall?.(row.target);
+                    else onStartAudioCall?.(row.target);
+                  };
                   return (
                     <div
                       key={row.call.id || `${row.call.sessionId || row.call.conversationId}-${row.call.callKind}-${row.call.createdAt}-${index}`}
-                      className="calls-history-row"
+                      className={`calls-history-row${callDisabled ? ' is-disabled' : ' is-callable'}`}
                       role="listitem"
+                      tabIndex={callDisabled ? undefined : 0}
+                      onClick={startCallFromHistory}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          startCallFromHistory();
+                        }
+                      }}
                     >
                       <UserAvatar photoURL={row.photoURL} displayName={row.name} decorative />
                       <div className="calls-history-row-copy">
@@ -3203,7 +3218,11 @@ export default function ChatSidebar({
                         aria-label={`${isVideo ? 'Videobel' : 'Bel'} ${row.name}`}
                         title={callingAvailable ? `${isVideo ? 'Videobel' : 'Bel'} ${row.name}` : `${isVideo ? 'Videobellen' : 'Bellen'} is niet beschikbaar op dit apparaat`}
                         disabled={callDisabled}
-                        onClick={() => row.target && (isVideo ? onStartVideoCall?.(row.target) : onStartAudioCall?.(row.target))}
+                        onKeyDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          startCallFromHistory();
+                        }}
                       >
                         {isVideo
                           ? <Video size={19} aria-hidden="true" />

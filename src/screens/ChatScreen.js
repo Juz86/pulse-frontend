@@ -355,7 +355,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     sendContactCardToConversation,
     forwardToConv, deleteMessage,
     toggleGroupMember, createGroup, renameGroup, promoteGroupAdmin, relinquishGroupAdmin, addMemberToGroup, removeMemberFromGroup, leaveGroup, dissolveGroup,
-    storeTransientConversationMessage,
+    storeTransientConversationMessage, removeDeletedChildConversations,
   } = useConversations({
     user, text, setText, setActiveTab, setShowChatSearch, setChatSearch,
     replyTo, setReplyTo, editingMsg, setEditingMsg, editSubmitting, setEditSubmitting,
@@ -598,16 +598,21 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadConversations(); loadContacts(); loadFriendRequests(); loadBlockedContacts(); }, []);
   useEffect(() => {
-    const handler = () => {
+    const handler = (event) => {
       // Een kindaccount kan zojuist uit de database zijn verwijderd. Om geen
-      // verouderde, gethrottlede lijst terug te tonen, laad beide lijsten direct opnieuw.
+      // verouderde lijst terug te tonen, verwijder het ouder-kindgesprek
+      // direct uit de lokale staat en cache. Daarna bevestigt de serverrefresh
+      // de definitieve lijst.
+      if (event?.type === 'pulse:child-removed') {
+        removeDeletedChildConversations(event.detail?.childUid);
+      }
       loadContacts({ force: true });
       loadConversations({ force: true });
     };
     window.addEventListener('pulse:child-added', handler);
     window.addEventListener('pulse:child-removed', handler);
     return () => { window.removeEventListener('pulse:child-added', handler); window.removeEventListener('pulse:child-removed', handler); };
-  }, [loadContacts, loadConversations]);
+  }, [loadContacts, loadConversations, removeDeletedChildConversations]);
   useEffect(() => {
     if (!conversations.length || !contacts.length) return;
     const stored = (() => { try { return JSON.parse(localStorage.getItem(`pulse_labels_${user.uid}`) || '{}'); } catch { return {}; } })();

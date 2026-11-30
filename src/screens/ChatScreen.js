@@ -1184,6 +1184,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         markConversationUnreadEnabled={markConversationUnreadEnabled}
         onMarkConversationUnread={markConversationUnread}
         onEnterMessageSelection={() => messageSelectionMode ? cancelMessageSelection() : enterMessageSelection()}
+        onOpenConversationForMessageSelection={openConversationForMessageSelection}
         onLeaveGroup={leaveGroup}
         onDissolveGroup={dissolveGroup}
         onClearChat={() => activeConv && openClearConversationConfirm(activeConv)}

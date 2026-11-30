@@ -86,6 +86,7 @@ export default function ChatModals({
   markConversationUnreadEnabled = false,
   onMarkConversationUnread,
   onEnterMessageSelection,
+  onOpenConversationForMessageSelection,
   onLeaveGroup,
   onDissolveGroup,
   onClearChat,
@@ -203,13 +204,20 @@ export default function ChatModals({
     startConversationWith?.(contact);
   }
 
-  function openSelectionFromProfile() {
+  function openSelectionFromProfile(contact) {
     // Op een telefoon kan het profiel niet naast het gesprek staan. Sluit het
     // paneel daar bewust, zodat de berichtselectie direct bereikbaar is.
     if (window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-width: 1024px) and (max-height: 520px)').matches) {
       setShowContactProfile(false);
       setContactProfileContact?.(null);
     }
+
+    const conversation = contact?.uid ? findConvWithUid?.(contact.uid) : activeConv;
+    if (conversation) {
+      onOpenConversationForMessageSelection?.(conversation);
+      return;
+    }
+
     onEnterMessageSelection?.();
   }
 
@@ -1026,7 +1034,7 @@ export default function ChatModals({
                     <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
                   </button>
                 )}
-                <button type="button" className="contact-profile-row-button" onClick={openSelectionFromProfile}>
+                <button type="button" className="contact-profile-row-button" onClick={() => openSelectionFromProfile(targetContact)}>
                   <span className="contact-profile-row-icon">
                     <List size={18} aria-hidden="true" />
                   </span>

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { getInitials, timeAgo, toMs } from '../utils';
+import { getInitials, getPulseActionErrorMessage, timeAgo, toMs } from '../utils';
 import { UserCheck, UserPlus2, UserX, PauseCircle, KeyRound, Trash2, Block, Activity, Users, UserPlus, EyeOn, EyeOff, Message, Phone, Video, ChevronDown, Check, Cancel, MagicEdit, Search } from '../components/Icons';
 import { BACKEND_URL as BACKEND } from '../services/socket';
 import { db } from '../firebase';
@@ -77,6 +77,7 @@ export default function ParentDashboard({
   // Inline fouten voor pauzeren/hervatten/verwijderen
   const [childError,     setChildError]     = useState(''); // { uid, msg }
   const [childSuccess,   setChildSuccess]   = useState('');
+  const [childAction,    setChildAction]    = useState(null);
 
   // Inline editor en submenu voor pauzeren/hervatten
   const [pauseEditorUid, setPauseEditorUid] = useState(null);
@@ -220,7 +221,7 @@ export default function ParentDashboard({
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       setChildContacts(prev => prev.map(c => c.uid === targetUid ? { ...c, isBlocked: true, isBlockedByParent: true } : c));
-    } catch (err) { setContactsError(err.message); }
+    } catch (err) { setContactsError(getPulseActionErrorMessage(err, 'Contact blokkeren mislukt.')); }
     setContactActionUid(null);
   }
 
@@ -232,7 +233,7 @@ export default function ParentDashboard({
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       setChildContacts(prev => prev.map(c => c.uid === targetUid ? { ...c, isBlocked: false, isBlockedByParent: false } : c));
-    } catch (err) { setContactsError(err.message); }
+    } catch (err) { setContactsError(getPulseActionErrorMessage(err, 'Contact deblokkeren mislukt.')); }
     setContactActionUid(null);
   }
 
@@ -245,7 +246,7 @@ export default function ParentDashboard({
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       setChildContacts(prev => prev.filter(c => c.uid !== targetUid));
-    } catch (err) { setContactsError(err.message); }
+    } catch (err) { setContactsError(getPulseActionErrorMessage(err, 'Contact verwijderen mislukt.')); }
     setContactActionUid(null);
   }
 
@@ -420,6 +421,7 @@ export default function ParentDashboard({
   async function pauseChild(childUid, feature) {
     setChildError('');
     setChildSuccess('');
+    setChildAction({ childUid, feature });
     try {
       const res = await authFetch(`${BACKEND}/api/parent/pause/${childUid}`, {
         method: 'POST',
@@ -431,12 +433,14 @@ export default function ParentDashboard({
       const childName = children.find((child) => child.uid === childUid)?.displayName || 'Dit kind';
       const featureName = feature === 'chat' ? 'Chatten' : feature === 'call' ? 'Bellen' : 'Video';
       setChildSuccess(`${featureName} is gepauzeerd voor ${childName}.`);
-    } catch (err) { setChildError(err.message); }
+    } catch (err) { setChildError(getPulseActionErrorMessage(err, 'Pauzeren mislukt.')); }
+    finally { setChildAction(null); }
   }
 
   async function resumeChild(childUid, feature) {
     setChildError('');
     setChildSuccess('');
+    setChildAction({ childUid, feature });
     try {
       const res = await authFetch(`${BACKEND}/api/parent/resume/${childUid}`, {
         method: 'POST',
@@ -448,7 +452,8 @@ export default function ParentDashboard({
       const childName = children.find((child) => child.uid === childUid)?.displayName || 'Dit kind';
       const featureName = feature === 'chat' ? 'Chatten' : feature === 'call' ? 'Bellen' : 'Video';
       setChildSuccess(`${featureName} is hervat voor ${childName}.`);
-    } catch (err) { setChildError(err.message); }
+    } catch (err) { setChildError(getPulseActionErrorMessage(err, 'Hervatten mislukt.')); }
+    finally { setChildAction(null); }
   }
 
   async function changePassword(childUid) {
@@ -1004,16 +1009,19 @@ export default function ParentDashboard({
                             { id: 'video', label: 'Video', icon: Video },
                           ].map(({ id, label, icon: Icon }) => {
                             const paused = Boolean(child.pausedFeatures?.[id]);
+                            const isPending = childAction?.childUid === child.uid && childAction.feature === id;
                             return (
                               <button
                                 key={id}
                                 type="button"
                                 className={`parent-child-pause-option${paused ? ' is-paused' : ''}`}
                                 aria-pressed={paused}
+                                aria-busy={isPending || undefined}
+                                disabled={Boolean(childAction)}
                                 onClick={() => (paused ? resumeChild(child.uid, id) : pauseChild(child.uid, id))}
                               >
                                 <Icon size={17} aria-hidden="true" />
-                                {label}
+                                {isPending ? 'Bezig…' : label}
                               </button>
                             );
                           })}
@@ -1564,7 +1572,7 @@ export default function ParentDashboard({
       {confirmDelete && (
         <PulseConfirmSheet
           title="Account verwijderen"
-          description={`Weet u zeker dat u het account van ${confirmDelete.displayName} wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`}
+          description={`Weet u zeker dat u het account van ${confirmDelete.displayName} wilt verwijderen? De privéchats en oproepgeschiedenis met dit kind worden definitief verwijderd. In groepschats blijven berichten van andere deelnemers behouden en wordt ${confirmDelete.displayName} verwijderd. Dit kan niet ongedaan worden gemaakt.`}
           onClose={() => {
             setConfirmDelete(null);
             setDeleteError('');

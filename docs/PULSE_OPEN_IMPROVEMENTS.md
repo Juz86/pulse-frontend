@@ -54,6 +54,11 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
   Lenovo TB330FU bleek de geïnstalleerde app nog de oude route te gebruiken:
   de knop veranderde naar `Bericht selecteren stoppen`, zonder het gesprek te
   tonen. De broncode is gecorrigeerd; controleer dit na een volgende appbuild.
+  Op 1 december 2026 is brede ligstand met versie 1.0.51-e2ee-general
+  gecontroleerd: Profiel bleef links open, het gesprek bleef zichtbaar en de
+  selectiemodus toonde een instructiebalk. Staande tabletstand is eveneens
+  geslaagd: Profiel sloot, het gesprek vulde het scherm en de selectiebalk
+  met teller was bereikbaar. Alleen telefoon staat nog open.
 - [x] Berichtselectie vanuit Contacten en Meer acties volgt dezelfde route.
 - [x] Berichtselectie is beschikbaar voor één-op-één- en groepsgesprekken.
 - [x] Gebruik Android-vensterklassen voor chatnavigatie: compact onder 600px,
@@ -81,15 +86,31 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 
 **Status: open**
 
-- [ ] Berichtselectie moet direct een instructie, een live geselecteerd-teller
-  en een bereikbare actiebalk tonen. De live controle op Lenovo TB330FU is
-  geblokkeerd door de hierboven vastgelegde oude navigatieroute; test opnieuw
-  na een volgende appbuild.
+- [~] Berichtselectie toont op Lenovo TB330FU versie 1.0.51-e2ee-general een
+  live teller en bereikbare actiebalk. De verwijderbevestiging legt het
+  verschil tussen `Voor mezelf` en `Voor iedereen` duidelijk uit. Getest
+  zonder een bericht te verwijderen. Controle op telefoon en de
+  netwerkstatus tijdens een echte actie staat nog open.
 - [~] Verwijderen, pauzeren/hervatten, blokkeren/deblokkeren en
   vriendschapsverzoeken geven na een bevestigde backendreactie een duidelijke
   succes- of foutmelding. Ook netwerk- en serverfouten bij het versturen of
   accepteren van een vriendschapsverzoek krijgen nu feedback. Controleer de
-  weergave nog op een echt apparaat na de volgende appbuild.
+  weergave nog op een echt apparaat na de volgende appbuild. De
+  verwijder- en blokkeringbevestiging zijn op Lenovo TB330FU versie
+  1.0.51-e2ee-general gecontroleerd en duidelijk zichtbaar; de acties zijn
+  bewust geannuleerd. Een echte, omkeerbare pauze/hervat-test voor `Kind1`
+  toonde direct de groene succesmelding en de bijgewerkte knopstatus. Fout-
+  feedback is eveneens op Lenovo gecontroleerd door wifi tijdelijk uit te
+  schakelen: de actie bleef terecht ongewijzigd, maar versie
+  1.0.51-e2ee-general toonde de technische Engelse tekst `Failed to fetch`.
+  De broncode vertaalt dit nu naar een heldere Nederlandse netwerkmelding en
+  toont tijdens de actie `Bezig...`; verifieer dit na een volgende appbuild.
+- [~] Broncode-audit afgerond voor blokkeren/deblokkeren en
+  vriendschapsverzoeken: technische netwerkfouten worden vertaald naar een
+  begrijpelijke Pulse-melding. Accepteren en weigeren van een
+  vriendschapsverzoek blokkeren nu dubbel tikken en tonen op de actieve knop
+  een bezigstatus. Automatische regressietest voor de foutvertaling is groen;
+  controleer de weergave na de volgende appbuild.
 - [~] Bevestigingsvensters tonen tijdens netwerkacties `Bezig...`, blokkeren
   dubbel tikken en blijven open tot de actie is afgerond. Controleer dit nog
   op een echt apparaat na de volgende AAB.
@@ -101,19 +122,28 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 - [~] Lijstonderruimte is gedeeld en bewust beperkt tot de ruimte die nodig is om de laatste rij achter de zwevende footer bereikbaar te houden. In tablet-ligstand gebruiken ook onderliggende Portaal- en Meer-schermen nu de volledige breedte. Controleer dit nog op een echt apparaat.
 - [~] De vaste, zwevende en in een paneel ingebedde footer gebruiken nu dezelfde Android-onderruimte. Controleer de positie nog op telefoon en tablet met de systeemnavigatie zichtbaar.
 - [~] De Pulse-appshell blokkeert horizontale overscroll; browser- en WebView-scrollbalken blijven binnen de app verborgen. Bewuste horizontale bedieningslijsten, zoals filters, blijven bruikbaar. Controleer dit nog op telefoon en tablet.
-- [ ] Controleer deze punten op telefoon en tablet, staand en liggend.
+- [~] Lenovo TB330FU versie 1.0.51-e2ee-general gecontroleerd in staande en
+  liggende stand: de footer bleef boven de systeemnavigatie, lijsten bleven
+  onder de zwevende footer bereikbaar en er was geen onbedoelde horizontale
+  scrollbalk. Telefooncontrole staat nog open.
 
 ## 4. Invoerervaring
 
 **Status: open**
 
 - [x] Invoervelden krijgen niet meer automatisch focus bij het openen van een
-  scherm.
-- [ ] Controleer dit opnieuw op alle formulieren en zoekvelden op echte apparaten.
+  scherm. Gecontroleerd op Lenovo TB330FU versie 1.0.51-e2ee-general: Nieuw
+  contact opent zonder toetsenbord; het toetsenbord verschijnt pas na een tik
+  in het e-mailveld.
+- [~] Nieuw contact en Nieuwe groep op Lenovo TB330FU gecontroleerd: geen
+  veld krijgt focus of opent het toetsenbord bij binnenkomst. Controleer de
+  overige formulieren en zoekvelden, plus telefoon, nog op echte apparaten.
 - [ ] Houd plaatsaanduidingen en labels kort, concreet en volledig zichtbaar.
   Gevonden op Lenovo TB330FU in liggende stand: de plaatsaanduiding van
   `Nieuw contact` werd rechts afgekapt. De liggende-tabletstijl is lokaal
-  compacter gemaakt; controleer dit na een volgende appbuild.
+  compacter gemaakt; controleer dit na een volgende appbuild. Op versie
+  1.0.51-e2ee-general is de invoer nog steeds rechts afgekapt
+  (`naam@voorbeeld.nl of kind@pulse.intern...`); dit is een open layoutfout.
 - [ ] Gebruik voor formulieren dezelfde opbouw en knoppenstijl.
 
 ## 5. Contacten en gesprekken
@@ -122,11 +152,21 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 
 - [x] Nieuwe chat en Nieuwe groep gebruiken dezelfde lijstbreedte en
   footeronderruimte als Contacten.
-- [ ] Controleer het scrollgedrag op telefoon en tablet.
+- [~] Scrollgedrag gecontroleerd op Lenovo TB330FU in staande en liggende
+  stand: Nieuwe chat en Nieuwe groep hebben een even brede lijst, een vaste
+  zoekbalk en een bereikbare laatste rij boven de zwevende footer.
+  Telefooncontrole staat nog open.
 - [x] Vernieuw contacten en gesprekken direct na een kindaccount-verwijdering.
-- [ ] Controleer de volledige kindaccount-verwijdering tegen de live backend.
-- [ ] Maak bij elke verwijderactie duidelijk wat alleen lokaal verdwijnt en wat
-  voor alle deelnemers wordt verwijderd.
+- [x] Volledige kindaccount-verwijdering gecontroleerd tegen de live backend
+  op 1 december 2026 met het expliciet aangewezen testaccount
+  `hassan@pulse.internal`: het account verdween direct uit Mijn kinderen,
+  de chatlijst en de contactenlijst. De groep `broers` bleef bestaan met zes
+  overige deelnemers; Hassan ontbrak uit Alle deelnemers.
+- [~] De berichtdialoog maakt `Voor mezelf` en `Voor iedereen` expliciet
+  onderscheidbaar. De kindaccountdialoog licht nu toe dat privéchats en
+  oproepgeschiedenis met de ouder verdwijnen en dat groepsgesprekken van
+  andere deelnemers behouden blijven. Controleer die nieuwe tekst op een
+  apparaat na een volgende appbuild.
 
 ## 6. Testdekking op echte apparaten
 

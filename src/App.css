@@ -19362,8 +19362,9 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
    kolom blijven zonder af te kappen of over meerdere regels te breken. */
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
   .add-contact-page-panel .form-input.sheet-form-input {
-    padding-inline:14px;
-    font-size:15px;
+    min-width:0;
+    padding-inline:8px;
+    font-size:13px;
   }
 
   .settings-profile-overview-page .contact-profile-hero--main {

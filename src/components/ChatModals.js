@@ -52,6 +52,7 @@ export default function ChatModals({
   friendRequestsSheetInSidebar = false,
   onAcceptFriendRequest,
   onDeclineFriendRequest,
+  friendRequestAction,
   onRemindFriendRequest,
   onCancelFriendRequest,
 
@@ -478,8 +479,8 @@ export default function ChatModals({
                           <div className="friend-request-person-email">{req.fromEmail}</div>
                         </div>
                         <div className="friend-request-actions">
-                          <button type="button" className="friend-request-action friend-request-action--primary" onClick={() => onAcceptFriendRequest(req.id)}><span aria-hidden="true">✓</span></button>
-                          <button type="button" className="friend-request-action friend-request-action--secondary" onClick={() => onDeclineFriendRequest(req.id)}><span aria-hidden="true">✗</span></button>
+                          <button type="button" className="friend-request-action friend-request-action--primary" onClick={() => onAcceptFriendRequest(req.id)} disabled={Boolean(friendRequestAction)} aria-busy={(friendRequestAction?.requestId === req.id && friendRequestAction.type === 'accept') || undefined} aria-label="Vriendschapsverzoek accepteren" title="Vriendschapsverzoek accepteren"><span aria-hidden="true">{friendRequestAction?.requestId === req.id && friendRequestAction.type === 'accept' ? '…' : '✓'}</span></button>
+                          <button type="button" className="friend-request-action friend-request-action--secondary" onClick={() => onDeclineFriendRequest(req.id)} disabled={Boolean(friendRequestAction)} aria-busy={(friendRequestAction?.requestId === req.id && friendRequestAction.type === 'decline') || undefined} aria-label="Vriendschapsverzoek weigeren" title="Vriendschapsverzoek weigeren"><span aria-hidden="true">{friendRequestAction?.requestId === req.id && friendRequestAction.type === 'decline' ? '…' : '✗'}</span></button>
                         </div>
                       </div>
                     ))}

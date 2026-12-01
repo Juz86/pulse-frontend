@@ -87,6 +87,7 @@ export default function useContacts({
   const [searchErr,       setSearchErr]       = useState('');
   const [friendReqSent,   setFriendReqSent]   = useState(false);
   const [friendReqLoading, setFriendReqLoading] = useState(false);
+  const [friendRequestAction, setFriendRequestAction] = useState(null);
   const [pendingFriendRequest, setPendingFriendRequest] = useState(null);
   const [showFriendRequestsPanel, setShowFriendRequestsPanel] = useState(false);
 
@@ -565,6 +566,8 @@ export default function useContacts({
   }
 
   async function acceptFriendRequest(requestId) {
+    if (friendRequestAction) return;
+    setFriendRequestAction({ requestId, type: 'accept' });
     try {
       const res = await authFetch(`${BACKEND_URL}/api/friend-requests/${requestId}/accept`, { method: 'POST' });
       if (!res.ok) {
@@ -579,10 +582,14 @@ export default function useContacts({
     } catch (e) {
       console.warn('[Pulse] Fout:', e.message);
       showErrToast('Kan verzoek niet accepteren.');
+    } finally {
+      setFriendRequestAction(null);
     }
   }
 
   async function declineFriendRequest(requestId) {
+    if (friendRequestAction) return;
+    setFriendRequestAction({ requestId, type: 'decline' });
     try {
       const res = await authFetch(`${BACKEND_URL}/api/friend-requests/${requestId}/decline`, { method: 'POST' });
       if (!res.ok) {
@@ -596,6 +603,8 @@ export default function useContacts({
     } catch (e) {
       console.warn('[Pulse] Fout:', e.message);
       showErrToast('Kan verzoek niet weigeren.');
+    } finally {
+      setFriendRequestAction(null);
     }
   }
 
@@ -744,7 +753,7 @@ export default function useContacts({
     searchEmail, setSearchEmail,
     searchResult, searchErr,
     friendReqSent, setFriendReqSent,
-    friendReqLoading,
+    friendReqLoading, friendRequestAction,
     pendingFriendRequest, setPendingFriendRequest,
     sentFriendRequests, setSentFriendRequests,
     showFriendRequestsPanel, setShowFriendRequestsPanel,

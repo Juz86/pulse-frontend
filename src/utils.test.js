@@ -3,6 +3,7 @@ import {
   clearPulseUserStorage,
   DEFAULT_HISTORY_RETENTION_DAYS,
   formatConversationListTime,
+  getPulseActionErrorMessage,
   getSafeInternalPath,
   normalizeHistoryRules,
   normalizeEmail,
@@ -25,6 +26,17 @@ describe('utils safety helpers', () => {
 
   test('safeJsonParse returns fallback when JSON is invalid', () => {
     expect(safeJsonParse('{broken', { ok: false })).toEqual({ ok: false });
+  });
+
+  test('getPulseActionErrorMessage hides technical network errors', () => {
+    expect(getPulseActionErrorMessage(new Error('Failed to fetch (api.pulse-messenger.com)'), 'Actie mislukt.'))
+      .toBe('Geen verbinding met Pulse. Controleer je internetverbinding en probeer opnieuw.');
+  });
+
+  test('getPulseActionErrorMessage preserves a safe server message or fallback', () => {
+    expect(getPulseActionErrorMessage(new Error('Deze actie is niet toegestaan.'), 'Actie mislukt.'))
+      .toBe('Deze actie is niet toegestaan.');
+    expect(getPulseActionErrorMessage(null, 'Actie mislukt.')).toBe('Actie mislukt.');
   });
 
   test('normalizeUsername strips unsupported characters', () => {

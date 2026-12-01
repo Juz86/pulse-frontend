@@ -496,7 +496,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     contactEmail, setContactEmail, contactNickname, setContactNickname,
     contactRelation, setContactRelation, contactErr, friendRequestActionErr, contactLoading,
     showNewChat, setShowNewChat, searchEmail, setSearchEmail,
-    searchResult, searchErr, friendReqSent, setFriendReqSent, friendReqLoading,
+    searchResult, searchErr, friendReqSent, setFriendReqSent, friendReqLoading, friendRequestAction,
     pendingFriendRequest,
     sentFriendRequests, showFriendRequestsPanel, setShowFriendRequestsPanel,
     renamingContact, setRenamingContact, sharingContact, setSharingContact,
@@ -934,6 +934,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         }}
         onAcceptFriendRequest={acceptFriendRequest}
         onDeclineFriendRequest={declineFriendRequest}
+        friendRequestAction={friendRequestAction}
         onRemindFriendRequest={remindFriendRequestById}
         onCancelFriendRequest={cancelFriendRequestById}
         onTogglePin={togglePin}
@@ -1159,6 +1160,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         friendRequestsSheetInSidebar
         onAcceptFriendRequest={acceptFriendRequest}
         onDeclineFriendRequest={declineFriendRequest}
+        friendRequestAction={friendRequestAction}
         onRemindFriendRequest={remindFriendRequestById}
         onCancelFriendRequest={cancelFriendRequestById}
         showNewChat={showNewChat} setShowNewChat={setShowNewChat}

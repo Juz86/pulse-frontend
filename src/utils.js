@@ -13,6 +13,15 @@ export function safeJsonParse(value, fallback) {
   }
 }
 
+/** Houd technische netwerkfouten buiten de zichtbare Pulse-interface. */
+export function getPulseActionErrorMessage(error, fallback) {
+  const message = String(error?.message || '').trim();
+  if (/failed to fetch|networkerror|network request failed/i.test(message)) {
+    return 'Geen verbinding met Pulse. Controleer je internetverbinding en probeer opnieuw.';
+  }
+  return message || fallback;
+}
+
 export const DEFAULT_HISTORY_RETENTION_DAYS = 30;
 export const HISTORY_RETENTION_OPTIONS = [
   { value: 30, label: '30 dagen (standaard)' },

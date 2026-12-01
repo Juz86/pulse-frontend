@@ -550,8 +550,17 @@ export default function useContacts({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fromUid: user.uid, fromName: user.displayName || user.email, fromEmail: user.email, fromPhoto: user.photoURL || null, toEmail: email }),
       });
-      if (res.ok) setFriendReqSent(true);
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showErrToast(data.error || 'Vriendschapsverzoek versturen mislukt.');
+        return;
+      }
+      setFriendReqSent(true);
+      setContactSuccess('Vriendschapsverzoek verstuurd.');
+    } catch (e) {
+      console.warn('[Pulse] Fout:', e.message);
+      showErrToast('Vriendschapsverzoek versturen mislukt.');
+    }
     finally { setFriendReqLoading(false); }
   }
 
@@ -561,14 +570,16 @@ export default function useContacts({
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         showErrToast(data.error || 'Kan verzoek niet accepteren.');
-        setFriendRequests(prev => prev.filter(r => r.id !== requestId));
         return;
       }
       setFriendRequests(prev => prev.filter(r => r.id !== requestId));
       loadContacts();
       setContactSuccess('Verzoek geaccepteerd!');
       setTimeout(() => setContactSuccess(''), 4000);
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+    } catch (e) {
+      console.warn('[Pulse] Fout:', e.message);
+      showErrToast('Kan verzoek niet accepteren.');
+    }
   }
 
   async function declineFriendRequest(requestId) {
@@ -655,6 +666,9 @@ export default function useContacts({
       if (res.ok) {
         setBlockedContacts(prev => prev.filter(c => c.uid !== targetUid));
         showErrToast({ text: 'Contact gedeblokkeerd.', tone: 'success' });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showErrToast(data.error || 'Contact kon niet worden gedeblokkeerd.');
       }
     } catch (e) {
       console.warn('[Pulse] Fout:', e.message);

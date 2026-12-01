@@ -11,12 +11,49 @@ dit document als startpunt voor vervolgwerk totdat alle punten zijn afgerond.
 - Zet na elke afgeronde verbetering de status bij en benoem vervolgens het
   eerstvolgende openstaande onderdeel.
 
+## Voorbereidingsronde voor de volgende appbuild
+
+Deze ronde wordt volledig in broncode, automatische controles en documentatie
+voorbereid. Een nieuwe AAB wordt pas gemaakt nadat deze zeven stappen klaar
+zijn. De apparaatcontroles blijven daarna bewust openstaan: zij kunnen pas
+worden afgevinkt met die nieuwe appversie op telefoon en tablet.
+
+1. [~] **Navigatie per schermformaat.** De route voor berichtselectie vanuit
+   Profiel sluit nu op telefoon en staande tablet het profiel en opent het
+   gesprek; alleen brede ligstand houdt het profiel naast de chat. Automatische
+   controle is groen; live controle wacht op de volgende appbuild.
+2. [~] **Zichtbare actiefeedback.** Bevestigingsvensters blijven open tijdens
+   netwerkacties, tonen `Bezig...` en voorkomen dubbel tikken. Mislukte
+   berichtverwijderingen, vriendschapsverzoeken en deblokkeren geven feedback;
+   een geweigerd vriendschapsverzoek blijft zichtbaar. Live controle wacht op
+   de volgende appbuild.
+3. [~] **Layout en ruimtegebruik.** Footeronderruimte, lijstonderruimte en
+   verborgen scrollbalken zijn centraal gecontroleerd in de CSS. Controleer
+   nog op telefoon en tablet, staand en liggend.
+4. [~] **Invoerervaring.** Broncodecontrole bevestigt dat invoervelden geen
+   `autoFocus` gebruiken; de liggende-tabletstijl voor Nieuw contact is
+   compacter. Controleer alle formulieren en zoekvelden nog op apparaten.
+5. [~] **Contacten en gesprekken.** Nieuwe chat en Nieuwe groep delen de
+   lijst- en footerregels van Contacten. Verwijderkeuzes maken nu expliciet
+   onderscheid tussen `Voor mezelf` en `Voor iedereen`; controleer de
+   kindaccount-verwijdering nog tegen de live backend.
+6. [ ] **Apparaatchecklist.** Test na de nieuwe appbuild op telefoon en tablet
+   in staande en liggende stand: footer, toetsenbord, profielpanelen,
+   berichtselectie, verwijderen, pauzeren, blokkeren en
+   vriendschapsverzoeken.
+7. [ ] **Registratie en releasebesluit.** Leg iedere afwijking in dit document
+   vast. Maak pas daarna, en alleen met toestemming, een AAB voor verspreiding.
+
 ## 1. Consistente navigatie per schermformaat
 
 **Status: bezig**
 
-- [x] Berichtselectie vanuit Profiel volgt een schermafhankelijke route:
-  mobiel opent het gesprek; tablet/desktop behoudt het zijpaneel naast de chat.
+- [~] Berichtselectie vanuit Profiel volgt een schermafhankelijke route:
+  alleen brede ligstand behoudt het zijpaneel naast de chat; telefoon en
+  staande tablet openen het gesprek volledig. Tijdens de live controle op
+  Lenovo TB330FU bleek de geïnstalleerde app nog de oude route te gebruiken:
+  de knop veranderde naar `Bericht selecteren stoppen`, zonder het gesprek te
+  tonen. De broncode is gecorrigeerd; controleer dit na een volgende appbuild.
 - [x] Berichtselectie vanuit Contacten en Meer acties volgt dezelfde route.
 - [x] Berichtselectie is beschikbaar voor één-op-één- en groepsgesprekken.
 - [x] Gebruik Android-vensterklassen voor chatnavigatie: compact onder 600px,
@@ -28,12 +65,15 @@ dit document als startpunt voor vervolgwerk totdat alle punten zijn afgerond.
   Oproepen springt.
 - [x] Footerroute gecontroleerd op een echte Android-telefoon: Jij,
   Chats, Oproepen, Portaal en Meer openen elk de juiste hoofdweergave.
-- [~] Footerroute gecontroleerd op een echte Android-tablet. De zwevende
-  Profiel-footer gebruikt nu dezelfde Android-onderruimte als Chats en moet
-  nog na de volgende AAB worden gecontroleerd in staande en liggende stand.
-- [ ] Controleer na de volgende AAB op de tablet in liggende stand dat Chats,
-  gesprekken en alle schermen vanuit Oproepen, Portaal en Meer steeds het
-  volledige scherm vullen.
+- [x] Footerroute gecontroleerd op een echte Android-tablet in staande en
+  liggende stand: Jij, Chats, Oproepen, Portaal en Meer openen de juiste
+  hoofdweergave; de footer blijft volledig boven de systeemnavigatie.
+- [x] Onderliggende schermen vanuit Oproepen, Portaal en Meer gecontroleerd
+  op Lenovo TB330FU: `Mijn kinderen`, `Nieuwe oproep`, `Nieuwe groep`,
+  Contacten, Locatie en Activiteiten openen in staande en liggende stand
+  volgens de bedoelde schermverdeling. De afgekapt weergegeven
+  plaatsaanduiding bij `Nieuw contact` blijft afzonderlijk geregistreerd
+  onder Invoerervaring.
 - [~] Desktopcontrole voor Profiel, Contacten, Oproepen, Portaal en Meer is
   bewust overgeslagen op verzoek van de gebruiker.
 
@@ -41,13 +81,15 @@ dit document als startpunt voor vervolgwerk totdat alle punten zijn afgerond.
 
 **Status: open**
 
-- [~] Berichtselectie toont nu direct een instructie, een live geselecteerd-
-  teller en een bereikbare actiebalk. Controleer de weergave nog op een echt
-  apparaat na de volgende AAB.
+- [ ] Berichtselectie moet direct een instructie, een live geselecteerd-teller
+  en een bereikbare actiebalk tonen. De live controle op Lenovo TB330FU is
+  geblokkeerd door de hierboven vastgelegde oude navigatieroute; test opnieuw
+  na een volgende appbuild.
 - [~] Verwijderen, pauzeren/hervatten, blokkeren/deblokkeren en
   vriendschapsverzoeken geven na een bevestigde backendreactie een duidelijke
-  succes- of foutmelding. Controleer de weergave nog op een echt apparaat na
-  de volgende AAB.
+  succes- of foutmelding. Ook netwerk- en serverfouten bij het versturen of
+  accepteren van een vriendschapsverzoek krijgen nu feedback. Controleer de
+  weergave nog op een echt apparaat na de volgende appbuild.
 - [~] Bevestigingsvensters tonen tijdens netwerkacties `Bezig...`, blokkeren
   dubbel tikken en blijven open tot de actie is afgerond. Controleer dit nog
   op een echt apparaat na de volgende AAB.
@@ -69,6 +111,9 @@ dit document als startpunt voor vervolgwerk totdat alle punten zijn afgerond.
   scherm.
 - [ ] Controleer dit opnieuw op alle formulieren en zoekvelden op echte apparaten.
 - [ ] Houd plaatsaanduidingen en labels kort, concreet en volledig zichtbaar.
+  Gevonden op Lenovo TB330FU in liggende stand: de plaatsaanduiding van
+  `Nieuw contact` werd rechts afgekapt. De liggende-tabletstijl is lokaal
+  compacter gemaakt; controleer dit na een volgende appbuild.
 - [ ] Gebruik voor formulieren dezelfde opbouw en knoppenstijl.
 
 ## 5. Contacten en gesprekken

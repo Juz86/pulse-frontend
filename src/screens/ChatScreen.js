@@ -245,9 +245,9 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   }
 
   async function openConversationForMessageSelection(conv) {
-    // Op een telefoon kan een profielpaneel niet naast de chat bestaan.
-    // Grotere schermen behouden dat paneel terwijl het gesprek opent.
-    if (window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-width: 1024px) and (max-height: 520px)').matches) {
+    // Alleen een brede tablet/desktop in ligstand kan een profielpaneel naast
+    // de chat behouden. Staande tablets gebruiken bewust een volledig scherm.
+    if (!window.matchMedia('(min-width: 768px) and (orientation: landscape)').matches) {
       setShowContactProfile(false);
       setContactProfileContact(null);
     }
@@ -1221,7 +1221,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         <PulseConfirmSheet
           title={deleteConfirm.count > 1 ? 'Berichten verwijderen' : 'Bericht verwijderen'}
           description={deleteConfirm.isOwn
-            ? `Kies of je ${deleteConfirm.count > 1 ? 'deze berichten' : 'dit bericht'} alleen voor jezelf of voor iedereen wilt verwijderen.`
+            ? `Voor mezelf verwijdert ${deleteConfirm.count > 1 ? 'deze berichten' : 'dit bericht'} alleen uit jouw chat. Voor iedereen verwijdert ze voor alle deelnemers.`
             : undefined}
           onClose={() => setDeleteConfirm(null)}
           actions={[
@@ -1230,15 +1230,19 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
               tone: 'danger',
               icon: Delete,
               onSelect: async () => {
-                for (const msgId of deleteConfirm.msgIds) {
-                  // eslint-disable-next-line no-await-in-loop
-                  await deleteMessage(msgId, 'self');
+                const outcomes = await Promise.all(
+                  deleteConfirm.msgIds.map((msgId) => deleteMessage(msgId, 'self'))
+                );
+                const deletedCount = outcomes.filter(Boolean).length;
+                const failedIds = deleteConfirm.msgIds.filter((_, index) => !outcomes[index]);
+                if (deletedCount) {
+                  showErrToast({
+                    text: `${deletedCount} ${deletedCount === 1 ? 'bericht is' : 'berichten zijn'} voor jezelf verwijderd.`,
+                    tone: 'success',
+                  });
                 }
-                showErrToast({
-                  text: `${deleteConfirm.count} ${deleteConfirm.count === 1 ? 'bericht is' : 'berichten zijn'} voor jezelf verwijderd.`,
-                  tone: 'success',
-                });
-                deleteConfirm.onComplete?.();
+                if (failedIds.length) setSelectedMessageIds(failedIds);
+                else deleteConfirm.onComplete?.();
                 setDeleteConfirm(null);
               },
             },
@@ -1247,15 +1251,19 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
               tone: 'danger',
               icon: Trash2,
               onSelect: async () => {
-                  for (const msgId of deleteConfirm.msgIds) {
-                    // eslint-disable-next-line no-await-in-loop
-                    await deleteMessage(msgId, 'all');
+                const outcomes = await Promise.all(
+                  deleteConfirm.msgIds.map((msgId) => deleteMessage(msgId, 'all'))
+                );
+                const deletedCount = outcomes.filter(Boolean).length;
+                const failedIds = deleteConfirm.msgIds.filter((_, index) => !outcomes[index]);
+                if (deletedCount) {
+                  showErrToast({
+                    text: `${deletedCount} ${deletedCount === 1 ? 'bericht is' : 'berichten zijn'} voor iedereen verwijderd.`,
+                    tone: 'success',
+                  });
                 }
-                showErrToast({
-                  text: `${deleteConfirm.count} ${deleteConfirm.count === 1 ? 'bericht is' : 'berichten zijn'} voor iedereen verwijderd.`,
-                  tone: 'success',
-                });
-                deleteConfirm.onComplete?.();
+                if (failedIds.length) setSelectedMessageIds(failedIds);
+                else deleteConfirm.onComplete?.();
                 setDeleteConfirm(null);
               },
             },

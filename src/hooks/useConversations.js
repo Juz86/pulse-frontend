@@ -1531,9 +1531,15 @@ export default function useConversations({
 
   async function deleteMessage(msgId, scope) {
     try {
-      await authFetch(`${BACKEND_URL}/api/messages/${activeConv.id}/${msgId}?scope=${scope}`, { method: 'DELETE' });
+      const res = await authFetch(`${BACKEND_URL}/api/messages/${activeConv.id}/${msgId}?scope=${scope}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('message_delete_failed');
       setMessages(prev => prev.filter(m => m.id !== msgId));
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+      return true;
+    } catch (e) {
+      console.warn('[Pulse] Fout:', e.message);
+      showErrToast('Bericht verwijderen mislukt.');
+      return false;
+    }
   }
 
   // ── Groepen ───────────────────────────────────────────────────────────────

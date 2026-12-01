@@ -205,9 +205,10 @@ export default function ChatModals({
   }
 
   function openSelectionFromProfile(contact) {
-    // Op een telefoon kan het profiel niet naast het gesprek staan. Sluit het
-    // paneel daar bewust, zodat de berichtselectie direct bereikbaar is.
-    if (window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-width: 1024px) and (max-height: 520px)').matches) {
+    // Alleen een brede tablet/desktop in ligstand kan het profiel werkelijk
+    // naast het gesprek tonen. In alle schermvullende weergaven moet de chat
+    // direct zichtbaar worden zodra de selectiemodus begint.
+    if (!window.matchMedia('(min-width: 768px) and (orientation: landscape)').matches) {
       setShowContactProfile(false);
       setContactProfileContact?.(null);
     }
@@ -640,8 +641,11 @@ export default function ChatModals({
               label: confirmDialog.confirmLabel || 'Verwijderen',
               tone: confirmDialog.type === 'admin-promotion' ? 'primary' : 'danger',
               icon: confirmDialog.confirmIcon === 'trash' ? Delete : confirmDialog.confirmIcon === 'logout' ? Logout : confirmDialog.confirmIcon === 'check' ? Check : undefined,
-              onSelect: () => {
-                confirmDialog.onConfirm?.({ keepStarred: confirmCheckboxChecked });
+              onSelect: async () => {
+                // Laat de bevestigingssheet open terwijl de achterliggende
+                // netwerkactie loopt. PulseConfirmSheet toont dan "Bezig..."
+                // en voorkomt een tweede tik op dezelfde actie.
+                await confirmDialog.onConfirm?.({ keepStarred: confirmCheckboxChecked });
                 setConfirmDialog(null);
               },
             },
@@ -1296,7 +1300,7 @@ export default function ChatModals({
             <ProfilePageShell
               className="chat-side-panel contact-profile-panel group-member-directory-page-panel"
               titleId="group-member-directory-title"
-              title="Alle deelnemers"
+              title={`Alle deelnemers (${activeConv.members.length})`}
               description={`Overzicht van alle deelnemers in ${getConvName(activeConv)}.`}
               onBack={() => { setShowAllGroupMembers(false); setAllGroupMembersSearch(''); }}
               backLabel="Terug naar groepsinfo"
@@ -1351,6 +1355,7 @@ export default function ChatModals({
                           <div className="conv-name">{name}{isMe ? ' (jij)' : ''}{isMemberAdmin && <span className="admin-badge"><AdminIcon size={11} aria-hidden="true" /> Beheerder</span>}</div>
                           <div className="conv-preview">{email || 'Geen e-mailadres'}</div>
                         </div>
+                        {canOpenMemberActions && <ArrowRight className="group-member-directory-row-arrow" size={20} aria-hidden="true" />}
                       </div>
                     );
                   })}

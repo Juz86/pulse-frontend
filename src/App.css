@@ -10081,8 +10081,9 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 }
 .group-member-directory-search input::placeholder { color: #aaa5cc; opacity: 1; }
 .group-member-directory-list {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
+  max-height: calc(100% - 72px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -10120,6 +10121,11 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   color: #f8f7ff;
 }
 .group-member-directory-row .conv-preview { color: #aaa5cc; }
+.group-member-directory-row-arrow {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: rgba(189, 178, 255, .72);
+}
 .group-member-directory-empty {
   margin: 0;
   padding: 18px;
@@ -19209,6 +19215,16 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
     );
   }
 }
+
+/* Een portal erft de tabletbrede sidebarvariabele niet. In staande
+   tabletstand is de contextfooter daarom schermbreed, net als Chats. */
+@media (min-width:768px) and (max-width:1280px) and (orientation:portrait) {
+  .sidebar-footer--context-panel-floating.sidebar-footer--group-info-floating {
+    left:18px;
+    width:calc(100vw - 36px);
+  }
+}
+
 @media (max-width: 767px) {
   .sidebar-footer--contact-profile-floating {
     left:max(18px, env(safe-area-inset-left));
@@ -19345,6 +19361,11 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
    Houd de profielkaart compact zodat naam, e-mail en avataractie binnen die
    kolom blijven zonder af te kappen of over meerdere regels te breken. */
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+  .add-contact-page-panel .form-input.sheet-form-input {
+    padding-inline:14px;
+    font-size:15px;
+  }
+
   .settings-profile-overview-page .contact-profile-hero--main {
     justify-content: flex-start;
     gap: 12px;

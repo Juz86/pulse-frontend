@@ -4260,6 +4260,99 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   color:inherit;
   font-size:12px;
 }
+.calls-history-heading-actions {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.calls-history-menu-wrap {
+  position:relative;
+}
+.calls-history-menu-trigger {
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:transparent;
+  color:#31264d;
+  cursor:pointer;
+}
+.calls-history-menu-trigger:hover,
+.calls-history-menu-trigger:focus-visible {
+  background:#eee9ff;
+  outline:0;
+}
+.calls-history-menu {
+  position:absolute;
+  top:calc(100% + 6px);
+  right:0;
+  z-index:12;
+  min-width:242px;
+  padding:7px;
+  border:1px solid rgba(76,58,112,.11);
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 12px 30px rgba(35,24,68,.18);
+}
+.calls-history-menu button {
+  width:100%;
+  min-height:42px;
+  padding:0 10px;
+  border:0;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  background:transparent;
+  color:#31264d;
+  font:inherit;
+  font-size:14px;
+  font-weight:650;
+  text-align:left;
+  cursor:pointer;
+}
+.calls-history-menu button:hover,
+.calls-history-menu button:focus-visible {
+  background:#f4f1ff;
+  outline:0;
+}
+.calls-history-menu button.is-danger { color:#c52f4d; }
+.calls-history-selection-bar {
+  width:100%;
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  gap:14px;
+}
+.calls-history-selection-bar strong {
+  flex:1 1 auto;
+  color:#211936;
+  font-size:16px;
+}
+.calls-history-selection-close,
+.calls-history-selection-delete {
+  width:42px;
+  height:42px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:transparent;
+  color:#31264d;
+  cursor:pointer;
+}
+.calls-history-selection-delete { color:#c52f4d; }
+.calls-history-selection-delete:disabled { color:#b7b0c2; cursor:not-allowed; }
+.calls-history-selection-close:hover,
+.calls-history-selection-close:focus-visible,
+.calls-history-selection-delete:not(:disabled):hover,
+.calls-history-selection-delete:not(:disabled):focus-visible {
+  background:#eee9ff;
+  outline:0;
+}
 .calls-history-rows {
   padding:0 12px 12px;
 }
@@ -4295,6 +4388,48 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .calls-history-row .avatar-circle {
   width:48px;
   height:48px;
+}
+.calls-history-select-toggle {
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  padding:0;
+  border:2px solid #827a91;
+  border-radius:6px;
+  display:grid;
+  place-items:center;
+  background:#fff;
+  color:#fff;
+  cursor:pointer;
+}
+.calls-history-select-toggle.is-selected {
+  border-color:#6f56dd;
+  background:#6f56dd;
+}
+.calls-history-row:has(.calls-history-select-toggle) {
+  gap:10px;
+}
+.calls-history-row-main {
+  min-width:0;
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.calls-history-row-main:disabled {
+  cursor:default;
+}
+.calls-history-row-main:focus-visible {
+  outline:2px solid rgba(109, 78, 231, .72);
+  outline-offset:4px;
+  border-radius:10px;
 }
 .calls-history-row-copy {
   flex:1 1 auto;
@@ -4379,6 +4514,13 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 }
 .calls-history-state--error {
   color:#c83a54;
+}
+.calls-history-action-error {
+  margin:0 18px 16px;
+  color:#c52f4d;
+  font-size:13px;
+  font-weight:650;
+  text-align:center;
 }
 .calls-contact-picker-heading {
   justify-content:flex-start;
@@ -7627,8 +7769,9 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   display:none;
 }
 .settings-profile-overview-page .profile-page-scroll-content {
-  padding-bottom:26px;
-  scroll-padding-bottom:26px;
+  /* Keep the destructive account action above the floating footer. */
+  padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 10px);
+  scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 10px);
 }
 .parent-dashboard-panel .profile-page-scroll-content {
   width:100%;
@@ -10957,8 +11100,26 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   transition:background .2s;
 }
 .parent-btn-green:hover { background:rgba(34,197,94,.25); }
-.parent-error   { margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.3); border-radius:8px; color:#dc2626; font-size:13px; }
-.parent-success { margin-top:10px; padding:8px 12px; background:rgba(34,197,94,.1);  border:1px solid rgba(34,197,94,.3);  border-radius:8px; color:#16a34a; font-size:13px; }
+.parent-error {
+  margin-top:10px;
+  padding:8px 12px;
+  background:rgba(239,68,68,.1);
+  border:1px solid rgba(239,68,68,.3);
+  border-radius:8px;
+  color:#dc2626;
+  font-size:13px;
+  text-align:center;
+}
+.parent-success {
+  margin-top:10px;
+  padding:8px 12px;
+  background:rgba(34,197,94,.1);
+  border:1px solid rgba(34,197,94,.3);
+  border-radius:8px;
+  color:#16a34a;
+  font-size:13px;
+  text-align:center;
+}
 .parent-child-row {
   --pd-child-content-indent: 56px;
   display:flex; flex-direction:column;
@@ -13325,6 +13486,78 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   gap: 6px;
 }
 
+.pd-location-map {
+  position: relative;
+  height: 176px;
+  overflow: hidden;
+  border: 1px solid #dce3ef;
+  border-radius: 8px;
+  background: #e8eef3;
+  isolation: isolate;
+}
+
+.pd-location-map-tiles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.pd-location-map-tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  transform: translate(-50%, -50%);
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.pd-location-accuracy-circle {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(107, 70, 193, .72);
+  border-radius: 50%;
+  background: rgba(124, 58, 237, .20);
+  pointer-events: none;
+}
+
+.pd-location-pin {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #6d28d9;
+  box-shadow: 0 1px 5px rgba(49, 20, 114, .55);
+  pointer-events: none;
+}
+
+.pd-location-map-attribution {
+  position: absolute;
+  z-index: 3;
+  right: 5px;
+  bottom: 4px;
+  padding: 2px 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .84);
+  color: #334155;
+  font-size: 10px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.pd-location-map-attribution:focus-visible {
+  outline: 2px solid #6d28d9;
+  outline-offset: 1px;
+}
+
 .pd-location-coords {
   font-size: 14px;
   font-weight: 600;
@@ -13338,6 +13571,24 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 
 .pd-location-actions {
   margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pd-location-refresh:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.pd-location-refresh-status {
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.pd-location-refresh-status.is-error {
+  color: #b91c1c;
 }
 
 .pd-location-open-map {
@@ -19210,7 +19461,7 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 @media (min-width:768px) {
   html.pulse-platform-android .sidebar-footer--contact-profile-floating {
     bottom:calc(
-      8px + var(--pulse-footer-bottom-inset) +
+      var(--pulse-footer-bottom-inset) +
       max(0px, 100vh - var(--vvh, 100dvh))
     );
   }
@@ -19219,6 +19470,12 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 /* Een portal erft de tabletbrede sidebarvariabele niet. In staande
    tabletstand is de contextfooter daarom schermbreed, net als Chats. */
 @media (min-width:768px) and (max-width:1280px) and (orientation:portrait) {
+  .sidebar-footer--contact-profile-floating {
+    left:18px;
+    right:18px;
+    width:auto;
+  }
+
   .sidebar-footer--context-panel-floating.sidebar-footer--group-info-floating {
     left:18px;
     width:calc(100vw - 36px);
@@ -19360,11 +19617,24 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 /* In tablet-landscape is de instellingenpagina een smalle linkerzijbalk.
    Houd de profielkaart compact zodat naam, e-mail en avataractie binnen die
    kolom blijven zonder af te kappen of over meerdere regels te breken. */
-@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+@media (min-width: 768px) and (orientation: landscape) {
   .add-contact-page-panel .form-input.sheet-form-input {
     min-width:0;
     padding-inline:8px;
-    font-size:13px;
+    /* The sidebar on landscape tablets is intentionally compact. Keep the
+       complete contact example visible instead of clipping its domain. */
+    font-size:12px;
+  }
+
+  /* Wide Android tablets can report a viewport beyond 1024 CSS pixels. Keep
+     the full example visible and leave a breathing margin when WebView pans
+     the focused field above the on-screen keyboard. */
+  .add-contact-page-panel .profile-page-scroll-content {
+    scroll-padding-top:24px;
+  }
+
+  .add-contact-page-panel .form-input.sheet-form-input {
+    scroll-margin-top:24px;
   }
 
   .settings-profile-overview-page .contact-profile-hero--main {
@@ -19958,6 +20228,46 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
     background:#2a2630;
     color:#6f6878;
   }
+  .sidebar--light-home .calls-history-menu-trigger,
+  .sidebar--light-home .calls-history-selection-close {
+    color:#f7f3ff;
+  }
+  .sidebar--light-home .calls-history-menu-trigger:hover,
+  .sidebar--light-home .calls-history-menu-trigger:focus-visible,
+  .sidebar--light-home .calls-history-selection-close:hover,
+  .sidebar--light-home .calls-history-selection-close:focus-visible,
+  .sidebar--light-home .calls-history-selection-delete:not(:disabled):hover,
+  .sidebar--light-home .calls-history-selection-delete:not(:disabled):focus-visible {
+    background:#342c45;
+  }
+  .sidebar--light-home .calls-history-menu {
+    border-color:rgba(185,165,255,.18);
+    background:linear-gradient(150deg, #302840, #211c2d);
+    box-shadow:0 16px 34px rgba(7,4,16,.52), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .sidebar--light-home .calls-history-menu button {
+    color:#f3effb;
+  }
+  .sidebar--light-home .calls-history-menu button:hover,
+  .sidebar--light-home .calls-history-menu button:focus-visible {
+    background:#403554;
+  }
+  .sidebar--light-home .calls-history-menu button.is-danger,
+  .sidebar--light-home .calls-history-selection-delete {
+    color:#ff91aa;
+  }
+  .sidebar--light-home .calls-history-selection-bar strong {
+    color:#f7f3ff;
+  }
+  .sidebar--light-home .calls-history-select-toggle {
+    border-color:#8f849f;
+    background:#211d28;
+  }
+  .sidebar--light-home .calls-history-select-toggle.is-selected {
+    border-color:#9b7cff;
+    background:linear-gradient(135deg, #7257e3, #a154e8);
+  }
+  .sidebar--light-home .calls-history-action-error { color:#ff9bb0; }
   .sidebar--light-home .calls-history-state {
     border-color:#3a3344;
     background:#211d28;

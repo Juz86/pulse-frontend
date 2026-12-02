@@ -32,7 +32,8 @@ import {
 import { addNativeChatBackListener, setNativeChatBackEnabled } from '../services/nativeNavigation';
 import { browserCallErrorMessage } from '../services/browserCall';
 import { loadPulseCallHistory } from '../services/callHistory';
-import { clearPulseUserStorage, copyTextToClipboard } from '../utils';
+import { BACKEND_URL } from '../services/socket';
+import { clearPulseUserStorage, copyTextToClipboard, readCachedMessages, writeCachedMessages } from '../utils';
 
 const ChatModals = lazy(() => import('../components/ChatModals'));
 
@@ -802,6 +803,39 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   }
   const handleStartAudioCall = (contact = null) => handleStartCall(contact, 'audio');
   const handleStartVideoCall = (contact = null) => handleStartCall(contact, 'video');
+  const handleDeleteCallHistory = useCallback(async (rows = []) => {
+    const uniqueRows = Array.from(new Map(rows
+      .filter((row) => row?.call?.conversationId && row?.call?.id)
+      .map((row) => [`${row.call.conversationId}:${row.call.id}`, row]))
+      .values());
+    if (!uniqueRows.length) return;
+
+    const token = await user.getIdToken();
+    const results = await Promise.all(uniqueRows.map(async ({ call }) => {
+      const response = await fetch(`${BACKEND_URL}/api/messages/${encodeURIComponent(call.conversationId)}/${encodeURIComponent(call.id)}?scope=self`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('call_history_delete_failed');
+      return call;
+    }));
+
+    const removedByConversation = new Map();
+    results.forEach((call) => {
+      const ids = removedByConversation.get(call.conversationId) || new Set();
+      ids.add(call.id);
+      removedByConversation.set(call.conversationId, ids);
+    });
+    removedByConversation.forEach((ids, conversationId) => {
+      writeCachedMessages(user.uid, conversationId, readCachedMessages(user.uid, conversationId)
+        .filter((message) => !ids.has(message.id)));
+    });
+    const removed = new Set(results.map((call) => `${call.conversationId}:${call.id}`));
+    setCallHistory((current) => current.filter((call) => !removed.has(`${call.conversationId}:${call.id}`)));
+  }, [user]);
+  const handleClearCallHistory = useCallback(async (rows = []) => {
+    await handleDeleteCallHistory(rows);
+  }, [handleDeleteCallHistory]);
 
   // ── Render ────────────────────────────────────────────────────────────────
   const browserCallVisible = browserCall.call?.status === 'call';
@@ -841,6 +875,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         callHistoryLoading={callHistoryLoading}
         callHistoryError={callHistoryError}
         onRefreshCallHistory={() => setCallHistoryRefreshVersion((version) => version + 1)}
+        onDeleteCallHistory={handleDeleteCallHistory}
+        onClearCallHistory={handleClearCallHistory}
         onStartAudioCall={handleStartAudioCall}
         onStartVideoCall={handleStartVideoCall}
         showNewChat={showNewChat}
@@ -1222,9 +1258,6 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       {deleteConfirm && (
         <PulseConfirmSheet
           title={deleteConfirm.count > 1 ? 'Berichten verwijderen' : 'Bericht verwijderen'}
-          description={deleteConfirm.isOwn
-            ? `Voor mezelf verwijdert ${deleteConfirm.count > 1 ? 'deze berichten' : 'dit bericht'} alleen uit jouw chat. Voor iedereen verwijdert ze voor alle deelnemers.`
-            : undefined}
           onClose={() => setDeleteConfirm(null)}
           actions={[
             {

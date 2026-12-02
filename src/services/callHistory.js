@@ -100,7 +100,10 @@ export async function loadPulseCallHistory({
       // De lokale berichtcache houdt de oproepenlijst bruikbaar bij tijdelijk
       // netwerkverlies. De conversatiesamenvatting vangt de laatste oproep op.
     }
-    const fallback = buildConversationCallFallback(conversation, user.uid);
+    // De serverfeed is de bron van waarheid. Alleen bij tijdelijk geen bereik
+    // vullen we de laatste oproep vanuit de gesprekssamenvatting aan.
+    // Zo verschijnt een voor jezelf gewiste oproep niet opnieuw als fallback.
+    const fallback = remoteLoaded ? null : buildConversationCallFallback(conversation, user.uid);
     return {
       remoteLoaded,
       messages: fallback ? [...remoteCalls, ...cachedCalls, fallback] : [...remoteCalls, ...cachedCalls],

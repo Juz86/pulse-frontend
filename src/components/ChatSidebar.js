@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, KeyRound, ArrowLeft, ArrowRight, Block, List, User, MagicEdit } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
+import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import UserAvatar from '../components/UserAvatar';
 import ConversationList from './ConversationList';
@@ -193,6 +194,10 @@ function formatCallDuration(duration) {
   return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+function getCallHistoryRowId(call = {}, index = 0) {
+  return call.id || `${call.sessionId || call.conversationId || 'call'}-${call.callKind || 'unknown'}-${call.createdAt || index}`;
+}
+
 export default function ChatSidebar({
   user,
   onlineUsers,
@@ -361,6 +366,8 @@ export default function ChatSidebar({
   callHistoryLoading = false,
   callHistoryError = '',
   onRefreshCallHistory,
+  onDeleteCallHistory,
+  onClearCallHistory,
   onStartAudioCall,
   onStartVideoCall,
 }) {
@@ -385,6 +392,12 @@ export default function ChatSidebar({
   const [newGroupContactSearch, setNewGroupContactSearch] = useState('');
   const [sidebarSearchOpen, setSidebarSearchOpen] = useState(false);
   const [showCallContacts, setShowCallContacts] = useState(false);
+  const [callHistoryMenuOpen, setCallHistoryMenuOpen] = useState(false);
+  const [callHistorySelectionMode, setCallHistorySelectionMode] = useState(false);
+  const [selectedCallHistoryIds, setSelectedCallHistoryIds] = useState([]);
+  const [callHistoryConfirm, setCallHistoryConfirm] = useState(null);
+  const [callHistoryActionPending, setCallHistoryActionPending] = useState(false);
+  const [callHistoryActionError, setCallHistoryActionError] = useState('');
   const [requestsTab, setRequestsTab] = useState('ontvangen');
   const [selectedHistoryChildUid, setSelectedHistoryChildUid] = useState('');
   const [selectedPrivacyAccountUid, setSelectedPrivacyAccountUid] = useState('parent');
@@ -407,7 +420,13 @@ export default function ChatSidebar({
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
   useEffect(() => {
-    if (activeTab !== 'calls') setShowCallContacts(false);
+    if (activeTab !== 'calls') {
+      setShowCallContacts(false);
+      setCallHistoryMenuOpen(false);
+      setCallHistorySelectionMode(false);
+      setSelectedCallHistoryIds([]);
+      setCallHistoryConfirm(null);
+    }
   }, [activeTab]);
 
   useEffect(() => {
@@ -2899,6 +2918,44 @@ export default function ChatSidebar({
             : footerClusterMode === 'parent-portal'
               ? 'Ouderportaal'
               : 'Meer opties';
+  const selectedCallHistoryRows = callHistoryRows.filter((row, index) => (
+    selectedCallHistoryIds.includes(getCallHistoryRowId(row.call, index))
+  ));
+  const toggleCallHistoryRow = (row, index) => {
+    const rowId = getCallHistoryRowId(row.call, index);
+    setSelectedCallHistoryIds((current) => (
+      current.includes(rowId)
+        ? current.filter((id) => id !== rowId)
+        : [...current, rowId]
+    ));
+  };
+  const closeCallHistorySelection = () => {
+    setCallHistorySelectionMode(false);
+    setSelectedCallHistoryIds([]);
+  };
+  const runCallHistoryDelete = async () => {
+    const rows = callHistoryConfirm === 'all' ? callHistoryRows : selectedCallHistoryRows;
+    if (!rows.length) {
+      setCallHistoryConfirm(null);
+      return;
+    }
+    const action = callHistoryConfirm === 'all' ? onClearCallHistory : onDeleteCallHistory;
+    if (!action) {
+      setCallHistoryActionError('Oproepgeschiedenis kon niet worden verwijderd.');
+      return;
+    }
+    setCallHistoryActionPending(true);
+    setCallHistoryActionError('');
+    try {
+      await action(rows);
+      closeCallHistorySelection();
+      setCallHistoryConfirm(null);
+    } catch {
+      setCallHistoryActionError('Oproepgeschiedenis kon niet worden verwijderd. Probeer het opnieuw.');
+    } finally {
+      setCallHistoryActionPending(false);
+    }
+  };
   const isMoreFooterCluster = footerClusterMode === 'more';
   const isSidebarPageMode = embeddedSettingsActive
     || parentPortalPageVisible
@@ -3144,18 +3201,69 @@ export default function ChatSidebar({
           {activeTab === 'calls' && !showCallContacts && (
             <div className="conv-list calls-history-list" aria-label="Recente oproepen">
               <div className="calls-history-heading">
-                <div>
-                  <h2>Oproepen</h2>
-                  <span>Recent</span>
-                </div>
-                <button
-                  type="button"
-                  className="calls-new-call-btn"
-                  onClick={() => { setSearchQuery(''); setShowCallContacts(true); }}
-                >
-                  <Plus size={20} aria-hidden="true" />
-                  <span>Nieuwe oproep</span>
-                </button>
+                {callHistorySelectionMode ? (
+                  <div className="calls-history-selection-bar" role="status" aria-live="polite">
+                    <button type="button" className="calls-history-selection-close" onClick={closeCallHistorySelection} aria-label="Selecteren stoppen">
+                      <XIcon size={23} aria-hidden="true" />
+                    </button>
+                    <strong>{selectedCallHistoryIds.length} geselecteerd</strong>
+                    <button
+                      type="button"
+                      className="calls-history-selection-delete"
+                      onClick={() => setCallHistoryConfirm('selected')}
+                      disabled={selectedCallHistoryIds.length === 0}
+                      aria-label="Geselecteerde oproepen verwijderen"
+                    >
+                      <Trash2 size={21} aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <h2>Oproepen</h2>
+                      <span>Recent</span>
+                    </div>
+                    <div className="calls-history-heading-actions">
+                      <div className="calls-history-menu-wrap">
+                        <button
+                          type="button"
+                          className="calls-history-menu-trigger"
+                          aria-label="Meer opties voor oproepen"
+                          aria-expanded={callHistoryMenuOpen}
+                          onClick={() => setCallHistoryMenuOpen((open) => !open)}
+                        >
+                          <MoreHoriz size={24} aria-hidden="true" />
+                        </button>
+                        {callHistoryMenuOpen && (
+                          <div className="calls-history-menu" role="menu" aria-label="Oproepopties">
+                            <button type="button" role="menuitem" onClick={() => {
+                              setCallHistoryMenuOpen(false);
+                              setCallHistorySelectionMode(true);
+                            }}>
+                              <Check size={19} aria-hidden="true" />
+                              <span>Gesprekken selecteren</span>
+                            </button>
+                            <button type="button" role="menuitem" className="is-danger" onClick={() => {
+                              setCallHistoryMenuOpen(false);
+                              setCallHistoryConfirm('all');
+                            }}>
+                              <Trash2 size={19} aria-hidden="true" />
+                              <span>Belgeschiedenis wissen</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="calls-new-call-btn"
+                        onClick={() => { setSearchQuery(''); setShowCallContacts(true); }}
+                      >
+                        <Plus size={20} aria-hidden="true" />
+                        <span>Nieuwe oproep</span>
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
 
               {callHistoryLoading && callHistoryRows.length === 0 && (
@@ -3190,49 +3298,74 @@ export default function ChatSidebar({
                   };
                   return (
                     <div
-                      key={row.call.id || `${row.call.sessionId || row.call.conversationId}-${row.call.callKind}-${row.call.createdAt}-${index}`}
+                      key={getCallHistoryRowId(row.call, index)}
                       className={`calls-history-row${callDisabled ? ' is-disabled' : ' is-callable'}`}
                       role="listitem"
-                      tabIndex={callDisabled ? undefined : 0}
-                      onClick={startCallFromHistory}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          startCallFromHistory();
-                        }
-                      }}
                     >
-                      <UserAvatar photoURL={row.photoURL} displayName={row.name} decorative />
-                      <div className="calls-history-row-copy">
-                        <div className="calls-history-row-title">
-                          <span>{row.name}</span>
-                          <time dateTime={row.call.createdAt || undefined}>{row.time}</time>
-                        </div>
-                        <div className={`calls-history-row-meta${row.appearance.negative ? ' calls-history-row-meta--negative' : ''}`}>
-                          <Icon size={17} aria-hidden="true" />
-                          <span>{row.appearance.label}{row.duration ? ` · ${row.duration}` : ''}</span>
-                        </div>
-                      </div>
+                      {callHistorySelectionMode && (
+                        <button
+                          type="button"
+                          className={`calls-history-select-toggle${selectedCallHistoryIds.includes(getCallHistoryRowId(row.call, index)) ? ' is-selected' : ''}`}
+                          aria-label={`${selectedCallHistoryIds.includes(getCallHistoryRowId(row.call, index)) ? 'Deselecteer' : 'Selecteer'} ${row.name}`}
+                          aria-pressed={selectedCallHistoryIds.includes(getCallHistoryRowId(row.call, index))}
+                          onClick={() => toggleCallHistoryRow(row, index)}
+                        >
+                          {selectedCallHistoryIds.includes(getCallHistoryRowId(row.call, index)) && <Check size={16} aria-hidden="true" />}
+                        </button>
+                      )}
                       <button
+                        type="button"
+                        className="calls-history-row-main"
+                        disabled={callDisabled}
+                        onClick={callHistorySelectionMode ? () => toggleCallHistoryRow(row, index) : startCallFromHistory}
+                        aria-label={`${isVideo ? 'Videobel' : 'Bel'} ${row.name}`}
+                      >
+                        <UserAvatar photoURL={row.photoURL} displayName={row.name} decorative />
+                        <div className="calls-history-row-copy">
+                          <div className="calls-history-row-title">
+                            <span>{row.name}</span>
+                            <time dateTime={row.call.createdAt || undefined}>{row.time}</time>
+                          </div>
+                          <div className={`calls-history-row-meta${row.appearance.negative ? ' calls-history-row-meta--negative' : ''}`}>
+                            <Icon size={17} aria-hidden="true" />
+                            <span>{row.appearance.label}{row.duration ? ` · ${row.duration}` : ''}</span>
+                          </div>
+                        </div>
+                      </button>
+                      {!callHistorySelectionMode && <button
                         type="button"
                         className="calls-history-call-btn"
                         aria-label={`${isVideo ? 'Videobel' : 'Bel'} ${row.name}`}
                         title={callingAvailable ? `${isVideo ? 'Videobel' : 'Bel'} ${row.name}` : `${isVideo ? 'Videobellen' : 'Bellen'} is niet beschikbaar op dit apparaat`}
                         disabled={callDisabled}
-                        onKeyDown={(event) => event.stopPropagation()}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          startCallFromHistory();
-                        }}
+                        onClick={startCallFromHistory}
                       >
                         {isVideo
                           ? <Video size={19} aria-hidden="true" />
                           : <Phone size={19} aria-hidden="true" />}
                       </button>
+                      }
                     </div>
                   );
                 })}
               </div>
+              {callHistoryActionError && (
+                <div className="calls-history-action-error" role="alert">{callHistoryActionError}</div>
+              )}
+              {callHistoryConfirm && (
+                <PulseConfirmSheet
+                  title={callHistoryConfirm === 'all' ? 'Belgeschiedenis wissen?' : `${selectedCallHistoryIds.length} gesprekken verwijderen?`}
+                  description={callHistoryConfirm === 'all'
+                    ? 'Je belgeschiedenis wordt definitief verwijderd.'
+                    : 'De geselecteerde gesprekken worden definitief verwijderd.'}
+                  onClose={() => !callHistoryActionPending && setCallHistoryConfirm(null)}
+                  tone="error"
+                  actions={[
+                    { label: 'Wissen', pendingLabel: 'Bezig...', tone: 'danger', onSelect: runCallHistoryDelete, disabled: callHistoryActionPending },
+                    { label: 'Annuleren', tone: 'neutral', onSelect: () => setCallHistoryConfirm(null), disabled: callHistoryActionPending },
+                  ]}
+                />
+              )}
             </div>
           )}
 

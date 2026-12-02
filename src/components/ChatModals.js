@@ -1838,7 +1838,30 @@ export default function ChatModals({
           description={typeof errToast === 'object' ? errToast.text : errToast}
           tone={typeof errToast === 'object' ? (errToast.tone || 'success') : errToast.startsWith('📋') ? 'success' : 'error'}
           onClose={dismissErrToast}
-          actions={[]}
+          actions={getFriendRequestId(errToast?.friendRequest) ? [
+            {
+              label: 'Weigeren',
+              tone: 'neutral',
+              icon: Cancel,
+              disabled: Boolean(friendRequestAction),
+              pendingLabel: 'Weigeren...',
+              onSelect: async () => {
+                const declined = await onDeclineFriendRequest?.(getFriendRequestId(errToast.friendRequest));
+                if (declined) dismissErrToast();
+              },
+            },
+            {
+              label: 'Accepteren',
+              tone: 'primary',
+              icon: Check,
+              disabled: Boolean(friendRequestAction),
+              pendingLabel: 'Accepteren...',
+              onSelect: async () => {
+                const accepted = await onAcceptFriendRequest?.(getFriendRequestId(errToast.friendRequest));
+                if (accepted) dismissErrToast();
+              },
+            },
+          ] : []}
         />
       )}
 

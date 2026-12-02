@@ -90,7 +90,11 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
   live teller en bereikbare actiebalk. De verwijderbevestiging legt het
   verschil tussen `Voor mezelf` en `Voor iedereen` duidelijk uit. Getest
   zonder een bericht te verwijderen. Controle op telefoon en de
-  netwerkstatus tijdens een echte actie staat nog open.
+  netwerkstatus tijdens een echte actie staat nog open. Op 1 december 2026
+  opnieuw bevestigd in versie 1.0.52 op brede tablet-ligstand: Profiel bleef
+  links naast het gesprek, de selectiecirkels waren zichtbaar en de teller
+  `1 geselecteerd` met verwijderactie en sluitknop bleef volledig bereikbaar.
+  Telefoon- en echte-netwerkactiecontrole staan nog open.
 - [~] Verwijderen, pauzeren/hervatten, blokkeren/deblokkeren en
   vriendschapsverzoeken geven na een bevestigde backendreactie een duidelijke
   succes- of foutmelding. Ook netwerk- en serverfouten bij het versturen of
@@ -114,6 +118,23 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 - [~] Bevestigingsvensters tonen tijdens netwerkacties `Bezig...`, blokkeren
   dubbel tikken en blijven open tot de actie is afgerond. Controleer dit nog
   op een echt apparaat na de volgende AAB.
+  Op 2 december 2026 is pauzeren en hervatten live gecontroleerd op Lenovo
+  TB330FU versie 1.0.52 met Tahira: beide acties toonden direct een groene
+  succesmelding en de knopstatus veranderde mee. De actie is na de test
+  hersteld. Blokkeren en deblokkeren zijn daarna met Mehdi gecontroleerd:
+  beide acties werkten en de oorspronkelijke, niet-geblokkeerde status is
+  hersteld. De korte `Bezig...`-status was niet betrouwbaar vast te leggen.
+  Bij een offline blokkeeractie op dezelfde tablet bleek de foutmelding achter
+  de open bevestigingssheet te vallen. De broncode sluit die sheet nu eerst,
+  zodat de foutmelding zichtbaar wordt; controleer dit na een volgende
+  appbuild. Vriendschapsverzoeken en de bezigstatus tijdens een vertraagde
+  netwerkactie blijven open.
+- [~] Bij het inloggen toont een nieuw binnengekomen vriendschapsverzoek nu
+  direct de acties `Weigeren` en `Accepteren` in de Pulse-melding. De melding
+  sluit alleen na een geslaagde actie; tijdens de aanvraag wordt dubbel tikken
+  geblokkeerd. De native Android-push behoudt zijn bestaande acties. Lint en
+  alle 342 tests zijn groen; controleer deze inlogmelding na de volgende
+  appbuild met een afzonderlijk testaccount.
 
 ## 3. Layout en ruimtegebruik
 
@@ -125,7 +146,9 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 - [~] Lenovo TB330FU versie 1.0.51-e2ee-general gecontroleerd in staande en
   liggende stand: de footer bleef boven de systeemnavigatie, lijsten bleven
   onder de zwevende footer bereikbaar en er was geen onbedoelde horizontale
-  scrollbalk. Telefooncontrole staat nog open.
+  scrollbalk. Telefooncontrole staat nog open. Op 2 december 2026 is in de
+  reguliere Pulse-app 1.0.52 opnieuw bevestigd dat Nieuwe chat en Nieuwe
+  groep zonder zichtbare scrollbalk zelfstandig onder de footer scrollen.
 
 ## 4. Invoerervaring
 
@@ -144,6 +167,13 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
   compacter gemaakt; controleer dit na een volgende appbuild. Op versie
   1.0.51-e2ee-general is de invoer nog steeds rechts afgekapt
   (`naam@voorbeeld.nl of kind@pulse.intern...`); dit is een open layoutfout.
+  Op 1 december 2026 opnieuw gecontroleerd op Lenovo TB330FU met versie
+  1.0.52: de placeholder is nog steeds rechts afgekapt in tablet-ligstand.
+  Bij een tik opent het toetsenbord correct, maar schuift het invoerveld te
+  hoog onder de kopbalk. De CSS-correctie is op 2 december 2026 lokaal
+  voorbereid en lint/tests zijn groen. De placeholder gebruikt nu een vaste
+  compactere lettergrootte in de smalle tabletkolom; beide punten wachten op
+  hercontrole in de volgende appbuild.
 - [ ] Gebruik voor formulieren dezelfde opbouw en knoppenstijl.
 
 ## 5. Contacten en gesprekken
@@ -155,7 +185,12 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 - [~] Scrollgedrag gecontroleerd op Lenovo TB330FU in staande en liggende
   stand: Nieuwe chat en Nieuwe groep hebben een even brede lijst, een vaste
   zoekbalk en een bereikbare laatste rij boven de zwevende footer.
-  Telefooncontrole staat nog open.
+  Telefooncontrole staat nog open. Op 1 december 2026 opnieuw bevestigd op
+  versie 1.0.52 in liggende stand: ook de laatste rij van Nieuwe groep blijft
+  volledig bereikbaar boven de footer. Op 2 december 2026 opnieuw bevestigd
+  in de reguliere Pulse-app 1.0.52: beide lijsten scrollen zelfstandig,
+  zonder zichtbare scrollbar of horizontale verschuiving. Telefooncontrole
+  blijft open.
 - [x] Vernieuw contacten en gesprekken direct na een kindaccount-verwijdering.
 - [x] Volledige kindaccount-verwijdering gecontroleerd tegen de live backend
   op 1 december 2026 met het expliciet aangewezen testaccount
@@ -165,8 +200,10 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 - [~] De berichtdialoog maakt `Voor mezelf` en `Voor iedereen` expliciet
   onderscheidbaar. De kindaccountdialoog licht nu toe dat privéchats en
   oproepgeschiedenis met de ouder verdwijnen en dat groepsgesprekken van
-  andere deelnemers behouden blijven. Controleer die nieuwe tekst op een
-  apparaat na een volgende appbuild.
+  andere deelnemers behouden blijven. Op 2 december 2026 is deze uitleg live
+  gecontroleerd op Lenovo TB330FU met Tahira, zonder de verwijdering te
+  bevestigen. De berichtdialoog gebruikt dezelfde tekst in de broncode; de
+  veilige live-opening daarvan staat nog open.
 
 ## 6. Testdekking op echte apparaten
 

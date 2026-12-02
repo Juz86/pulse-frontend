@@ -339,6 +339,7 @@ export default function useContacts({
             ? `${latestRequest.fromName || latestRequest.fromEmail || 'Iemand'} heeft je een vriendschapsverzoek gestuurd.`
             : `Je hebt ${unseenRequests.length} nieuwe vriendschapsverzoeken ontvangen.`,
           tone: 'info',
+          friendRequest: unseenRequests.length === 1 ? latestRequest : null,
         });
       }
     } catch (e) {
@@ -566,43 +567,47 @@ export default function useContacts({
   }
 
   async function acceptFriendRequest(requestId) {
-    if (friendRequestAction) return;
+    if (friendRequestAction) return false;
     setFriendRequestAction({ requestId, type: 'accept' });
     try {
       const res = await authFetch(`${BACKEND_URL}/api/friend-requests/${requestId}/accept`, { method: 'POST' });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         showErrToast(data.error || 'Kan verzoek niet accepteren.');
-        return;
+        return false;
       }
       setFriendRequests(prev => prev.filter(r => r.id !== requestId));
       loadContacts();
       setContactSuccess('Verzoek geaccepteerd!');
       setTimeout(() => setContactSuccess(''), 4000);
+      return true;
     } catch (e) {
       console.warn('[Pulse] Fout:', e.message);
       showErrToast('Kan verzoek niet accepteren.');
+      return false;
     } finally {
       setFriendRequestAction(null);
     }
   }
 
   async function declineFriendRequest(requestId) {
-    if (friendRequestAction) return;
+    if (friendRequestAction) return false;
     setFriendRequestAction({ requestId, type: 'decline' });
     try {
       const res = await authFetch(`${BACKEND_URL}/api/friend-requests/${requestId}/decline`, { method: 'POST' });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         showErrToast(data.error || 'Kan verzoek niet weigeren.');
-        return;
+        return false;
       }
       setFriendRequests(prev => prev.filter(r => r.id !== requestId));
       setContactSuccess('Verzoek geweigerd.');
       setTimeout(() => setContactSuccess(''), 4000);
+      return true;
     } catch (e) {
       console.warn('[Pulse] Fout:', e.message);
       showErrToast('Kan verzoek niet weigeren.');
+      return false;
     } finally {
       setFriendRequestAction(null);
     }
@@ -657,10 +662,12 @@ export default function useContacts({
         showErrToast({ text: 'Contact geblokkeerd.', tone: 'success' });
       } else {
         const data = await res.json().catch(() => ({}));
+        setBlockingContact(null);
         showErrToast(data.error || 'Contact kon niet worden geblokkeerd.');
       }
     } catch (e) {
       console.warn('[Pulse] Fout:', e.message);
+      setBlockingContact(null);
       showErrToast('Contact kon niet worden geblokkeerd.');
     }
   }

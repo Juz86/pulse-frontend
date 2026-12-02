@@ -1,7 +1,7 @@
 // src/screens/ParentDashboard.js
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getInitials, getPulseActionErrorMessage, timeAgo, toMs } from '../utils';
 import { UserCheck, UserPlus2, UserX, PauseCircle, KeyRound, Trash2, Block, Activity, Users, UserPlus, EyeOn, EyeOff, Message, Phone, Video, ChevronDown, Check, Cancel, MagicEdit, Search } from '../components/Icons';
 import { BACKEND_URL as BACKEND } from '../services/socket';
@@ -31,6 +31,90 @@ function formatLocationLastSeen(updatedAtMs) {
   if (diffMs < 3_600_000) return `${Math.floor(diffMs / 60_000)} min geleden`;
   const date = new Date(updatedAtMs);
   return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+}
+
+function normalizeLiveLocation(data = {}) {
+  const source = data.liveLocation || {};
+  const lat = Number(source.lat ?? source.latitude);
+  const lng = Number(source.lng ?? source.longitude ?? source.lon);
+  const accuracy = Number(source.accuracy);
+  const updatedAtMs = Number(source.updatedAtMs || 0) || toMs(data.liveLocationUpdatedAt);
+
+  return {
+    hasFix: Number.isFinite(lat) && Number.isFinite(lng),
+    lat: Number.isFinite(lat) ? lat : null,
+    lng: Number.isFinite(lng) ? lng : null,
+    accuracy: Number.isFinite(accuracy) ? accuracy : null,
+    updatedAtMs,
+    sharing: data.liveLocationSharing !== false,
+    errorCode: data.liveLocationErrorCode || null,
+    errorMessage: data.liveLocationErrorMessage || '',
+  };
+}
+
+function getOsmTiles(lat, lng, zoom = 16) {
+  const tileCount = 2 ** zoom;
+  const latitude = Math.max(-85.05112878, Math.min(85.05112878, lat));
+  const x = ((lng + 180) / 360) * tileCount;
+  const latRadians = (latitude * Math.PI) / 180;
+  const y = ((1 - Math.asinh(Math.tan(latRadians)) / Math.PI) / 2) * tileCount;
+  const tiles = [];
+
+  for (let row = -1; row <= 1; row += 1) {
+    for (let column = -1; column <= 1; column += 1) {
+      const tileX = ((Math.floor(x) + column) % tileCount + tileCount) % tileCount;
+      const tileY = Math.max(0, Math.min(tileCount - 1, Math.floor(y) + row));
+      tiles.push({
+        key: `${tileX}-${tileY}`,
+        url: `https://tile.openstreetmap.org/${zoom}/${tileX}/${tileY}.png`,
+        left: (column - (x - Math.floor(x))) * 256 + 128,
+        top: (row - (y - Math.floor(y))) * 256 + 128,
+      });
+    }
+  }
+
+  return tiles;
+}
+
+function LocationMapPreview({ lat, lng, accuracy }) {
+  const tiles = getOsmTiles(lat, lng);
+  const metersPerPixel = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / (2 ** 16);
+  const accuracyRadius = Number.isFinite(accuracy)
+    ? Math.max(8, Math.min(70, accuracy / metersPerPixel))
+    : 0;
+
+  return (
+    <div className="pd-location-map" aria-label={`Kaart met locatie op ${lat.toFixed(5)}, ${lng.toFixed(5)}`}>
+      <div className="pd-location-map-tiles" aria-hidden="true">
+        {tiles.map((tile) => (
+          <img
+            key={tile.key}
+            className="pd-location-map-tile"
+            src={tile.url}
+            alt=""
+            loading="lazy"
+            style={{ left: `calc(50% + ${tile.left}px)`, top: `calc(50% + ${tile.top}px)` }}
+          />
+        ))}
+      </div>
+      {accuracyRadius > 0 && (
+        <span
+          className="pd-location-accuracy-circle"
+          aria-label={`GPS-marge van ongeveer ${Math.round(accuracy)} meter`}
+          style={{ width: accuracyRadius * 2, height: accuracyRadius * 2 }}
+        />
+      )}
+      <span className="pd-location-pin" aria-hidden="true" />
+      <a
+        className="pd-location-map-attribution"
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noreferrer"
+      >
+        OpenStreetMap
+      </a>
+    </div>
+  );
 }
 
 export default function ParentDashboard({
@@ -123,6 +207,7 @@ export default function ParentDashboard({
   const [locationByChildUid, setLocationByChildUid] = useState({});
   const [locationStreamReady, setLocationStreamReady] = useState(false);
   const [locationError, setLocationError] = useState('');
+  const [locationRefreshByChildUid, setLocationRefreshByChildUid] = useState({});
 
   const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 
@@ -348,25 +433,9 @@ export default function ParentDashboard({
     const unsubscribers = children.map((child) => onSnapshot(
       doc(db, 'users', child.uid),
       (snapshot) => {
-        const data = snapshot.data() || {};
-        const source = data.liveLocation || {};
-        const lat = Number(source.lat ?? source.latitude);
-        const lng = Number(source.lng ?? source.longitude ?? source.lon);
-        const accuracy = Number(source.accuracy);
-        const updatedAtMs = Number(source.updatedAtMs || 0) || toMs(data.liveLocationUpdatedAt);
-
         setLocationByChildUid((prev) => ({
           ...prev,
-          [child.uid]: {
-            hasFix: Number.isFinite(lat) && Number.isFinite(lng),
-            lat: Number.isFinite(lat) ? lat : null,
-            lng: Number.isFinite(lng) ? lng : null,
-            accuracy: Number.isFinite(accuracy) ? accuracy : null,
-            updatedAtMs,
-            sharing: data.liveLocationSharing !== false,
-            errorCode: data.liveLocationErrorCode || null,
-            errorMessage: data.liveLocationErrorMessage || '',
-          },
+          [child.uid]: normalizeLiveLocation(snapshot.data() || {}),
         }));
         setLocationStreamReady(true);
       },
@@ -381,6 +450,27 @@ export default function ParentDashboard({
       unsubscribers.forEach((unsubscribe) => unsubscribe());
     };
   }, [activeTab, children]);
+
+  const refreshChildLocation = useCallback(async (childUid) => {
+    setLocationRefreshByChildUid((prev) => ({ ...prev, [childUid]: { loading: true, message: '' } }));
+    try {
+      const snapshot = await getDocFromServer(doc(db, 'users', childUid));
+      setLocationByChildUid((prev) => ({
+        ...prev,
+        [childUid]: normalizeLiveLocation(snapshot.data() || {}),
+      }));
+      setLocationRefreshByChildUid((prev) => ({
+        ...prev,
+        [childUid]: { loading: false, message: 'Locatiegegevens bijgewerkt.' },
+      }));
+    } catch (error) {
+      console.warn('[Pulse] Locatie vernieuwen mislukt:', error.message);
+      setLocationRefreshByChildUid((prev) => ({
+        ...prev,
+        [childUid]: { loading: false, message: 'Locatie kon niet worden vernieuwd.' },
+      }));
+    }
+  }, []);
 
   async function createChild(e) {
     e.preventDefault();
@@ -1131,6 +1221,7 @@ export default function ParentDashboard({
                   <div className="pd-location-list">
                     {(selectedChildUid ? children.filter((child) => child.uid === selectedChildUid) : children).map((child) => {
                       const location = locationByChildUid[child.uid] || null;
+                      const locationRefresh = locationRefreshByChildUid[child.uid] || {};
                       const hasFix = Boolean(location?.hasFix);
                       const ageMs = location?.updatedAtMs ? Math.max(0, Date.now() - location.updatedAtMs) : Infinity;
                       const statusClass = hasFix
@@ -1160,6 +1251,11 @@ export default function ParentDashboard({
 
                           {hasFix ? (
                             <div className="pd-location-body">
+                              <LocationMapPreview
+                                lat={location.lat}
+                                lng={location.lng}
+                                accuracy={location.accuracy}
+                              />
                               <div className="pd-location-coords">
                                 {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
                               </div>
@@ -1167,10 +1263,27 @@ export default function ParentDashboard({
                                 Nauwkeurigheid: {location.accuracy ? `±${Math.round(location.accuracy)} m` : 'onbekend'}
                               </div>
                               <div className="pd-location-actions">
+                                <button
+                                  type="button"
+                                  className="parent-btn-outline pd-location-refresh"
+                                  onClick={() => refreshChildLocation(child.uid)}
+                                  disabled={locationRefresh.loading}
+                                >
+                                  {locationRefresh.loading ? 'Vernieuwen…' : 'Vernieuwen'}
+                                </button>
                                 <a className="parent-btn-outline pd-location-open-map" href={mapsUrl} target="_blank" rel="noreferrer">
                                   Open kaart
                                 </a>
                               </div>
+                              {locationRefresh.message && (
+                                <p
+                                  className={`pd-location-refresh-status${locationRefresh.message.includes('niet') ? ' is-error' : ''}`}
+                                  role="status"
+                                  aria-live="polite"
+                                >
+                                  {locationRefresh.message}
+                                </p>
+                              )}
                             </div>
                           ) : (
                             <div className="pd-location-empty">
@@ -1572,7 +1685,7 @@ export default function ParentDashboard({
       {confirmDelete && (
         <PulseConfirmSheet
           title="Account verwijderen"
-          description={`Weet u zeker dat u het account van ${confirmDelete.displayName} wilt verwijderen? De privéchats en oproepgeschiedenis met dit kind worden definitief verwijderd. In groepschats blijven berichten van andere deelnemers behouden en wordt ${confirmDelete.displayName} verwijderd. Dit kan niet ongedaan worden gemaakt.`}
+          description={`Weet u zeker dat u het account van ${confirmDelete.displayName} wilt verwijderen?`}
           onClose={() => {
             setConfirmDelete(null);
             setDeleteError('');

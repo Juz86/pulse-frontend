@@ -126,6 +126,17 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const chatSearchRef  = useRef(null);
   const mutedConversationIdsRef = useRef(mutedConversationIds);
 
+  const keepLatestMessageVisible = useCallback(() => {
+    // Android resizes the WebView a moment after the textarea receives focus.
+    // Scroll again after that resize so the newest card cannot sit behind the composer.
+    const scrollToLatest = () => {
+      const area = msgsAreaRef.current;
+      if (area) area.scrollTop = area.scrollHeight;
+    };
+    window.requestAnimationFrame(scrollToLatest);
+    window.setTimeout(scrollToLatest, 180);
+  }, []);
+
   const showErrToast = useCallback((msg) => {
     setErrToast(msg);
     clearTimeout(errToastTimer.current);
@@ -1164,6 +1175,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
                   user={user} contacts={contacts}
                   textareaRef={textareaRef} activeConvRef={activeConvRef}
                   typingTimerRef={typingTimer} stopTyping={stopTyping} onSend={sendMessage}
+                  onFocus={keepLatestMessageVisible}
                 />
               );
             })()}

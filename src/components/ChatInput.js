@@ -26,6 +26,7 @@ const ChatInput = React.memo(function ChatInput({
   typingTimerRef,
   stopTyping,
   onSend,
+  onFocus,
 }) {
   const composingRef = useRef(false);
   const canSend = text.trim().length > 0;
@@ -193,6 +194,7 @@ const ChatInput = React.memo(function ChatInput({
             readOnly={editSubmitting}
             aria-busy={editSubmitting}
             onChange={e => handleTyping(e.target.value)}
+            onFocus={onFocus}
             onKeyDown={handleKeyDown}
             onCompositionStart={() => { composingRef.current = true; }}
             onCompositionEnd={() => { composingRef.current = false; }}

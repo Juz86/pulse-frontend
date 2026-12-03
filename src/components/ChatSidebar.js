@@ -3242,9 +3242,11 @@ export default function ChatSidebar({
                         type="button"
                         className="calls-new-call-btn"
                         onClick={() => { setSearchQuery(''); setShowCallContacts(true); }}
+                        aria-label="Nieuwe oproep"
+                        title="Nieuwe oproep"
                       >
-                        <Plus size={20} aria-hidden="true" />
-                        <span>Nieuwe oproep</span>
+                        <Plus size={18} aria-hidden="true" />
+                        <PhoneCall size={19} aria-hidden="true" />
                       </button>
                       <div ref={callHistoryMenuRef} className="calls-history-menu-wrap">
                         <button

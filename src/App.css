@@ -4300,13 +4300,14 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 }
 .calls-new-call-btn {
   min-height:42px;
-  padding:0 14px;
+  min-width:78px;
+  padding:0 12px;
   border:0;
   border-radius:14px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:7px;
+  gap:5px;
   background:#6f56dd;
   color:#fff;
   font-weight:750;
@@ -5368,6 +5369,12 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .chat-message-selection-close:hover,
 .chat-message-selection-close:focus-visible {
   background:rgba(113,101,143,.1);
+}
+
+/* Berichtselectie vervangt tijdelijk de invoerbalk. Houd hem op Android ook
+   op telefoons boven de systeemnavigatie, niet alleen op tablets. */
+html.pulse-platform-android .chat-message-selection-bar {
+  margin-bottom:calc(max(7px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
 }
 .btn-danger.compact {
   width:auto;

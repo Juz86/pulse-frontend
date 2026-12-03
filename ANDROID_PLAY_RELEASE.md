@@ -51,7 +51,28 @@ Expected output path (typical):
 - `android/app/release/app-release.aab`
 - or `android/app/build/outputs/bundle/release/app-release.aab`
 
-## 6) Optional terminal build (after signing config is set)
+## 6) Preferred: GitHub Actions release build
+
+Use the **Build Android Release AAB** workflow in GitHub:
+
+1. Open the repository on GitHub and select `Actions`.
+2. Select `Build Android Release AAB` and choose `Run workflow`.
+3. After a successful run, download `pulse-release-aab-<runnummer>` from the
+   workflow's `Artifacts` section.
+
+Before the first run, create these repository secrets under
+`Settings` -> `Secrets and variables` -> `Actions`:
+
+- `PULSE_RELEASE_KEYSTORE_BASE64`: Base64-encoded Play signing keystore.
+- `PULSE_RELEASE_STORE_PASSWORD`: Keystore password.
+- `PULSE_RELEASE_KEY_ALIAS`: Key alias.
+- `PULSE_RELEASE_KEY_PASSWORD`: Key password.
+
+The workflow reconstructs the key only on GitHub's temporary runner, builds a
+signed AAB, uploads it as an artifact for 30 days, and removes the temporary
+signing files afterward. It does not upload to Google Play automatically.
+
+## 7) Optional local terminal build (after signing config is set)
 
 ```bash
 cd android
@@ -84,7 +105,7 @@ notice, source-publication, signing, or security-review blocker remains:
 npm run verify:android-release-distribution
 ```
 
-## 7) Google Play Console Internal Testing checklist
+## 8) Google Play Console Internal Testing checklist
 
 For the explicitly unreviewed E2EE evaluation build, use:
 
@@ -152,7 +173,7 @@ failed or ended call cannot cause later incoming calls to be ignored as duplicat
   - Add tester emails/group
   - Publish to Internal testing
 
-## 8) Pre-upload sanity checks
+## 9) Pre-upload sanity checks
 
 - API base URLs are HTTPS in production
 - No localhost URLs used in production runtime

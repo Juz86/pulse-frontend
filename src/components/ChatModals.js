@@ -1392,11 +1392,7 @@ export default function ChatModals({
                 <ArrowLeftOutline size={22} aria-hidden="true" />
               </button>
               <h2 id="group-info-title" className="contact-profile-heading">Groepsinfo</h2>
-              {isGroupInfoAdmin ? (
-                <button type="button" className="contact-profile-edit-btn" onClick={editOrSaveGroupName} disabled={editingGroupName && !groupNameDraft.trim()}>
-                  {editingGroupName ? 'Opslaan' : 'Bewerk'}
-                </button>
-              ) : <span className="contact-profile-topbar-spacer" aria-hidden="true" />}
+              <span className="contact-profile-topbar-spacer" aria-hidden="true" />
             </div>
             <div className="group-info-content">
             {addingMember ? (() => {
@@ -1549,11 +1545,36 @@ export default function ChatModals({
                   )}
                   <div className="group-info-hero-copy">
                   {editingGroupName ? (
-                    <label className="group-info-name-edit" htmlFor="group-name-edit">
-                      <span className="sr-only">Groepsnaam</span>
-                      <input id="group-name-edit" className="form-input" value={groupNameDraft} onChange={(event) => setGroupNameDraft(event.target.value)} maxLength={50} />
-                    </label>
-                  ) : <h2 id="group-info-title" className="group-info-title">{getConvName(activeConv)}</h2>}
+                    <div className="contact-profile-name-editor group-info-name-editor">
+                      <label className="group-info-name-edit" htmlFor="group-name-edit">
+                        <span className="sr-only">Groepsnaam</span>
+                        <input id="group-name-edit" className="form-input contact-profile-name-input" value={groupNameDraft} onChange={(event) => setGroupNameDraft(event.target.value)} maxLength={50} />
+                      </label>
+                      <button
+                        type="button"
+                        className="contact-profile-name-save"
+                        onClick={editOrSaveGroupName}
+                        disabled={!groupNameDraft.trim()}
+                      >
+                        Opslaan
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="group-info-name-row">
+                      <h2 id="group-info-title" className="group-info-title">{getConvName(activeConv)}</h2>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className="contact-profile-name-edit-trigger"
+                          aria-label={`Bewerk ${getConvName(activeConv)}`}
+                          title="Bewerken"
+                          onClick={editOrSaveGroupName}
+                        >
+                          <MagicEdit size={18} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <p id="group-info-description" className="group-info-subtitle">{activeConv.members.length} deelnemers</p>
                   <div className="group-info-hero-actions" aria-label="Snelle groepsacties">
                     <button

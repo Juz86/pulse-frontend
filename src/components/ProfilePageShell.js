@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowLeftOutline } from './Icons';
 import PulseIconButton from './PulseIconButton';
+import useSwipeBack from '../hooks/useSwipeBack';
 
 export function ProfilePageShell({
   panelRef,
@@ -18,9 +19,13 @@ export function ProfilePageShell({
   className = 'chat-side-panel contact-profile-panel',
   panelProps = {},
 }) {
+  const fallbackPanelRef = useRef(null);
+  const rootRef = panelRef || fallbackPanelRef;
+  useSwipeBack(rootRef, onBack);
+
   return (
     <aside
-      ref={panelRef}
+      ref={rootRef}
       className={`${className}${scrollContent ? ' profile-page-shell--scroll' : ''} pulse-navigation pulse-navigation--${navigationVariant}`}
       aria-labelledby={hideTitle ? undefined : titleId}
       aria-label={hideTitle ? title : undefined}

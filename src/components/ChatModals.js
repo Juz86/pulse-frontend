@@ -7,6 +7,7 @@ import AvatarBuilder from '../components/AvatarBuilder';
 import UserAvatar from '../components/UserAvatar';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
+import useSwipeBack from '../hooks/useSwipeBack';
 
 function getFriendRequestId(request) {
   return request?.id || request?.requestId || null;
@@ -136,6 +137,7 @@ export default function ChatModals({
   const [showAdminPicker, setShowAdminPicker] = useState(false);
   const [groupMemberAction, setGroupMemberAction] = useState(null);
   const [confirmCheckboxChecked, setConfirmCheckboxChecked] = useState(false);
+  const groupInfoPanelRef = useRef(null);
   const isGroupAdmin = (conversation, uid) => (
     Array.isArray(conversation?.adminIds)
       ? conversation.adminIds.includes(uid)
@@ -154,6 +156,11 @@ export default function ChatModals({
     setShowGroupInfo(false);
     setAddingMember(false);
   }
+  useSwipeBack(
+    groupInfoPanelRef,
+    closeGroupInfo,
+    Boolean(showGroupInfo && !addingMember && !showAllGroupMembers),
+  );
 
   function editOrSaveGroupName() {
     if (!editingGroupName) {
@@ -1374,6 +1381,7 @@ export default function ChatModals({
           onClick={closeGroupInfo}
         >
         <aside
+          ref={groupInfoPanelRef}
           className="pulse-sheet pulse-sheet--group-info group-info-panel"
           aria-labelledby="group-info-title"
           aria-describedby="group-info-description"

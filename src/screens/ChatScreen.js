@@ -20,6 +20,7 @@ import useContacts from '../hooks/useContacts';
 import useRealtimeSync from '../hooks/useRealtimeSync';
 import useBrowserCall from '../hooks/useBrowserCall';
 import useAndroidE2eeV2QaRuntime from '../hooks/useAndroidE2eeV2QaRuntime';
+import useSwipeBack from '../hooks/useSwipeBack';
 import { auth } from '../firebase';
 import {
   addNativeCallStatusListener,
@@ -104,6 +105,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     try { return JSON.parse(localStorage.getItem(`pulse_muted_conversations_${user.uid}`) || '[]'); } catch { return []; }
   });
   const jumpTimer = useRef(null);
+  const chatMainRef = useRef(null);
 
   function handleJumpToMsg(msgId) {
     clearTimeout(jumpTimer.current);
@@ -418,6 +420,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   useEffect(() => {
     setNativeChatBackEnabled(Boolean(activeConv?.id));
   }, [activeConv?.id]);
+
+  useSwipeBack(chatMainRef, () => setActiveConv(null), Boolean(activeConv?.id) && !messageSelectionMode);
 
   const callHistoryRefreshKey = useMemo(() => conversations.map((conversation) => (
     [
@@ -1037,7 +1041,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         setPhotoPreview={setPhotoPreview}
       />
 
-      <main className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
+      <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (
           <div className="empty-state" role="status" aria-live="polite" aria-labelledby="chat-empty-title" aria-describedby="chat-empty-description">
             <div className="empty-icon" aria-hidden="true"><Message size={48} /></div>

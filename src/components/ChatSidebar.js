@@ -3375,8 +3375,14 @@ export default function ChatSidebar({
                   onClose={() => !callHistoryActionPending && setCallHistoryConfirm(null)}
                   tone="error"
                   actions={[
-                    { label: 'Wissen', pendingLabel: 'Bezig...', tone: 'danger', onSelect: runCallHistoryDelete, disabled: callHistoryActionPending },
-                    { label: 'Annuleren', tone: 'neutral', onSelect: () => setCallHistoryConfirm(null), disabled: callHistoryActionPending },
+                    {
+                      label: 'Wissen',
+                      pendingLabel: 'Bezig...',
+                      tone: 'danger',
+                      icon: Trash2,
+                      onSelect: runCallHistoryDelete,
+                      disabled: callHistoryActionPending,
+                    },
                   ]}
                 />
               )}

@@ -39,8 +39,12 @@ import {
 import { subscribeToFeatureFlags } from './services/featureFlags';
 import { FeatureFlagsProvider } from './context/FeatureFlagsContext';
 import { markNativeWebBundleHealthy, stageNativeWebUpdate } from './services/nativeWebUpdate';
+import NativeCallMiniBar from './components/NativeCallMiniBar';
 import {
+  addNativeCallStatusListener,
   clearNativeCallIdentity,
+  getActiveNativeCall,
+  openActiveNativeCall,
   syncNativeCallIdentity,
 } from './services/nativeCall';
 
@@ -312,6 +316,7 @@ function MainApp() {
   });
   const [hideOptionalUpdate, setHideOptionalUpdate] = useState(false);
   const [featureFlags, setFeatureFlags] = useState({});
+  const [minimizedNativeCall, setMinimizedNativeCall] = useState(null);
   const showNativeDirectAuth = isNativePulseEnvironment();
   const toastTimerRef          = useRef(null);
   const pushCleanupRef         = useRef(null);
@@ -335,6 +340,51 @@ function MainApp() {
     document.documentElement.classList.add('pulse-platform-android');
     return () => document.documentElement.classList.remove('pulse-platform-android');
   }, []);
+
+  useEffect(() => {
+    let listener = null;
+    let mounted = true;
+    const setMinimizedCall = (call) => {
+      if (!call?.callId) return;
+      setMinimizedNativeCall({
+        callId: String(call.callId),
+        displayName: String(call.displayName || 'Contactpersoon'),
+        mediaType: String(call.mediaType || 'AUDIO'),
+      });
+    };
+    addNativeCallStatusListener((event = {}) => {
+      if (!mounted || event.status !== 'minimized' || !event.callId) return;
+      setMinimizedCall(event);
+    }).then((handle) => {
+      if (mounted) listener = handle;
+      else handle?.remove?.();
+    });
+    getActiveNativeCall().then((call) => {
+      if (mounted && call?.active && call?.minimized) setMinimizedCall(call);
+    });
+    return () => {
+      mounted = false;
+      listener?.remove?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!minimizedNativeCall?.callId) return undefined;
+    let mounted = true;
+    const verify = async () => {
+      const active = await getActiveNativeCall();
+      if (!mounted) return;
+      if (!active?.active || String(active.callId) !== minimizedNativeCall.callId) {
+        setMinimizedNativeCall(null);
+      }
+    };
+    verify();
+    const timer = window.setInterval(verify, 2_500);
+    return () => {
+      mounted = false;
+      window.clearInterval(timer);
+    };
+  }, [minimizedNativeCall?.callId]);
 
   useEffect(() => subscribeToFeatureFlags(BACKEND, setFeatureFlags), []);
 
@@ -904,6 +954,14 @@ function MainApp() {
     <ErrorBoundary>
     <Suspense fallback={<div className="splash"><div className="splash-logo"><PulseLogo size={40} textSize={28} /></div><div className="splash-spinner" /></div>}>
     <div className="app-root">
+      <NativeCallMiniBar
+        call={minimizedNativeCall}
+        onOpen={() => {
+          openActiveNativeCall()
+            .then(() => setMinimizedNativeCall(null))
+            .catch(() => setMinimizedNativeCall(null));
+        }}
+      />
       {appUpdate.ready && appUpdate.available && !hideOptionalUpdate && (
         <div className="pulse-update-overlay" role="presentation">
           <div className="pulse-update-banner" role="status" aria-live="polite">

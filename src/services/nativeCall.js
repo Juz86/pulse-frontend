@@ -79,6 +79,20 @@ export async function addNativeCallStatusListener(callback) {
   }
 }
 
+export async function getActiveNativeCall() {
+  if (!isAndroidNative()) return { active: false };
+  try {
+    return await PulseCall.getActiveCall();
+  } catch {
+    return { active: false };
+  }
+}
+
+export async function openActiveNativeCall() {
+  if (!isAndroidNative()) return { ok: false, skipped: true };
+  return PulseCall.openActiveCall();
+}
+
 export async function consumeNativeCallFollowUpAction() {
   if (!isAndroidNative()) return null;
   try {

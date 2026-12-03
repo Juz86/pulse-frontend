@@ -63,6 +63,45 @@ html.pulse-platform-android {
   --pulse-footer-bottom-inset: calc(max(16px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
 }
 
+.native-call-mini-bar {
+  position: fixed;
+  z-index: 1200;
+  top: calc(var(--pulse-android-status-inset, 0px) + 8px);
+  right: 12px;
+  left: 12px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 8px;
+  background: #5d3fd3;
+  box-shadow: 0 7px 20px rgba(44,28,107,.35);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+.native-call-mini-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgba(255,255,255,.18);
+}
+.native-call-mini-copy { min-width: 0; display: grid; gap: 2px; flex: 1; }
+.native-call-mini-copy strong,
+.native-call-mini-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.native-call-mini-copy strong { font-size: 14px; font-weight: 700; }
+.native-call-mini-copy small { font-size: 12px; opacity: .88; }
+.native-call-mini-action { font-size: 13px; font-weight: 700; flex: 0 0 auto; }
+
+@media (min-width: 900px) {
+  .native-call-mini-bar { display: none; }
+}
+
 /* Android WebView commonly reports a zero top safe-area on phones. Keep the
    conversation controls below the system status bar after returning from a
    native call, where the WebView may be resized before its insets update. */

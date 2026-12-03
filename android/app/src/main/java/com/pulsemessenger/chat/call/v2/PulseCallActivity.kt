@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.VideocamOff
@@ -251,6 +252,7 @@ class PulseCallActivity : ComponentActivity() {
                             uiState.mediaType,
                         )
                     },
+                    onMinimize = { minimizeCall(callId, uiState.displayName, uiState.mediaType) },
                     onClose = ::finishAndRemoveTask,
                 )
                 BackHandler(enabled = true) {
@@ -267,6 +269,21 @@ class PulseCallActivity : ComponentActivity() {
                 .setAction(action)
                 .putExtra(PulseCallService.EXTRA_SESSION_ID, callId),
         )
+    }
+
+    private fun minimizeCall(
+        callId: String,
+        displayName: String,
+        mediaType: PulseCallMediaType,
+    ) {
+        if (callId.isBlank()) return
+        PulseCallUiResumeRouter.suppressNextRestore(callId)
+        PulseCallUiEvents.reportMinimized(this, callId, displayName, mediaType)
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+        )
+        finish()
     }
 
     private fun acceptCall(callId: String, mediaType: PulseCallMediaType) {
@@ -413,6 +430,7 @@ internal fun PulseCallScreen(
     onAudioRouteSelected: (String) -> Unit,
     onMessage: () -> Unit,
     onCallBack: () -> Unit,
+    onMinimize: () -> Unit,
     onClose: () -> Unit,
     panelMode: Boolean = false,
 ) {
@@ -520,6 +538,33 @@ internal fun PulseCallScreen(
                     )
                 }
                 Spacer(Modifier.height(if (compact) 14.dp else 24.dp))
+            }
+        }
+        if (!panelMode && state.terminalPresentation == null &&
+            state.callState in setOf(
+                PulseCallState.PREPARING,
+                PulseCallState.RINGING,
+                PulseCallState.CONNECTING,
+                PulseCallState.ACTIVE,
+            )
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(top = 12.dp, end = 14.dp)
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(PulseAccent.copy(alpha = 0.94f))
+                    .clickable(onClick = onMinimize),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FullscreenExit,
+                    contentDescription = "Minimaliseren",
+                    tint = Color.White,
+                    modifier = Modifier.size(23.dp),
+                )
             }
         }
         if (state.mediaType == PulseCallMediaType.VIDEO &&

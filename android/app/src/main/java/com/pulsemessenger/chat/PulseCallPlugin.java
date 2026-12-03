@@ -29,6 +29,7 @@ import com.pulsemessenger.chat.call.v2.PulseCallSnapshot;
 import com.pulsemessenger.chat.call.v2.PulseCallService;
 import com.pulsemessenger.chat.call.v2.PulseCallState;
 import com.pulsemessenger.chat.call.v2.PulseCallUiEvents;
+import com.pulsemessenger.chat.call.v2.PulseCallUiResumeRouter;
 import com.pulsemessenger.chat.call.v2.PulsePushTokenRegistrar;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -67,13 +68,17 @@ public class PulseCallPlugin extends Plugin {
                 String status = intent.getStringExtra(PulseCallUiEvents.EXTRA_STATUS);
                 String code = intent.getStringExtra(PulseCallUiEvents.EXTRA_CODE);
                 String callId = intent.getStringExtra(PulseCallUiEvents.EXTRA_CALL_ID);
-                if (!PulseCallUiEvents.STATUS_FAILED.equals(status) || code == null || callId == null) {
+                if (status == null || callId == null) {
                     return;
                 }
                 JSObject payload = new JSObject();
                 payload.put("status", status);
-                payload.put("code", code);
                 payload.put("callId", callId);
+                if (code != null) payload.put("code", code);
+                if (PulseCallUiEvents.STATUS_MINIMIZED.equals(status)) {
+                    payload.put("displayName", intent.getStringExtra(PulseCallUiEvents.EXTRA_DISPLAY_NAME));
+                    payload.put("mediaType", intent.getStringExtra(PulseCallUiEvents.EXTRA_MEDIA_TYPE));
+                }
                 notifyListeners("callStatusChanged", payload);
             }
         };
@@ -111,6 +116,41 @@ public class PulseCallPlugin extends Plugin {
             result.put("displayName", action.getDisplayName());
         }
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void getActiveCall(PluginCall call) {
+        PulseCallSnapshot snapshot = PulseCallCoordinator.Companion.getInstance().getState().getValue();
+        PulseCallState state = snapshot.getState();
+        boolean active = snapshot.getSessionId() != null &&
+            state != PulseCallState.IDLE &&
+            state != PulseCallState.ENDING &&
+            state != PulseCallState.ENDED;
+        JSObject result = new JSObject();
+        result.put("active", active);
+        if (active) {
+            result.put("callId", snapshot.getSessionId());
+            result.put("displayName", snapshot.getDisplayName());
+            result.put("mediaType", snapshot.getMediaType() == null ? "AUDIO" : snapshot.getMediaType().name());
+            result.put("minimized", PulseCallUiResumeRouter.isMinimized(snapshot.getSessionId()));
+        }
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void openActiveCall(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            call.reject("Android version is not supported", "android_version_unsupported");
+            return;
+        }
+        if (openActiveCall(PulseCallCoordinator.Companion.getInstance().getState().getValue())) {
+            PulseCallUiResumeRouter.clearMinimized(
+                PulseCallCoordinator.Companion.getInstance().getState().getValue().getSessionId()
+            );
+            call.resolve();
+        } else {
+            call.reject("No active call is available", "no_active_call");
+        }
     }
 
     @PluginMethod

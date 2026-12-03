@@ -240,7 +240,9 @@ export default function ChatModals({
   }
 
   function openGroupStarredMessages() {
-    setShowGroupInfo(false);
+    if (window.matchMedia('(max-width: 839px)').matches) {
+      setShowGroupInfo(false);
+    }
     if (activeConv) {
       onOpenConversationStarred?.(activeConv);
       return;
@@ -254,12 +256,10 @@ export default function ChatModals({
   }
 
   function leaveCurrentGroup() {
-    setShowGroupInfo(false);
     onLeaveGroup?.(activeConv);
   }
 
   function dissolveCurrentGroup() {
-    setShowGroupInfo(false);
     onDissolveGroup?.(activeConv);
   }
 

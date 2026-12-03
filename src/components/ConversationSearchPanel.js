@@ -55,6 +55,11 @@ export default function ConversationSearchPanel({
     setChatSearchIdx(0);
   }
 
+  function selectStarredMessage(messageId) {
+    onJumpToMsg?.(messageId);
+    if (window.matchMedia('(max-width: 839px)').matches) close();
+  }
+
   return (
     <aside className={`conversation-search-panel${isStarredMode ? ' conversation-search-panel--starred' : ''}`} aria-label={`${isStarredMode ? 'Berichten met ster' : 'Berichten doorzoeken'} in ${getConvName(activeConv)}`}>
       <header className="conversation-search-panel__header">
@@ -112,7 +117,7 @@ export default function ConversationSearchPanel({
               type="button"
               key={message.id || `${message.createdAt}-${originalIndex}`}
               className={`conversation-search-result${query && originalIndex === currentIndex ? ' is-active' : ''}`}
-              onClick={() => isStarredMode ? onJumpToMsg?.(message.id) : setChatSearchIdx(originalIndex)}
+              onClick={() => isStarredMode ? selectStarredMessage(message.id) : setChatSearchIdx(originalIndex)}
             >
               <span className="conversation-search-result__date">{messageDate(message.createdAt)}</span>
               <span className="conversation-search-result__text">{highlightMatch(getMessageDisplayText(message), chatSearch)}</span>

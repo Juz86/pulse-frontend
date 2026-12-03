@@ -11051,6 +11051,9 @@ html.pulse-platform-android .chat-message-selection-bar {
 }
 
 @media (max-width: 839px) {
+  .pulse-sheet-backdrop--starred {
+    display: none;
+  }
   .conversation-search-panel {
     position:fixed;
     z-index:3800;
@@ -11064,8 +11067,23 @@ html.pulse-platform-android .chat-message-selection-bar {
     background:transparent;
     animation:none;
   }
-  .conversation-search-panel--starred { display:none; }
+  .conversation-search-panel--starred {
+    display: flex;
+    overflow: hidden;
+    pointer-events: auto;
+    color: #241741;
+    background: linear-gradient(180deg, #fcfbff 0%, #f6f2ff 100%);
+    animation: conversation-search-panel-in .26s cubic-bezier(.22,.85,.25,1) both;
+  }
   .conversation-search-panel__header { display:none; }
+  .conversation-search-panel--starred .conversation-search-panel__header {
+    min-height: 76px;
+    display: flex;
+    flex: 0 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+    border-bottom: 1px solid rgba(112,92,191,.11);
+    background: rgba(255,255,255,.72);
+  }
   .conversation-search-panel__search {
     position:absolute;
     z-index:1;
@@ -11099,6 +11117,34 @@ html.pulse-platform-android .chat-message-selection-bar {
   }
   .conversation-search-panel__clear:hover { background:#171126; }
   .conversation-search-panel__results { display:none; }
+  .conversation-search-panel--starred .conversation-search-panel__search {
+    position: static;
+    flex: 0 0 auto;
+    min-height: 52px;
+    margin: 16px 18px;
+    padding: 0 15px;
+    border: 2px solid #6c63ff;
+    border-radius: 28px;
+    color: #6d6594;
+    background: #fff;
+    box-shadow: none;
+  }
+  .conversation-search-panel--starred .conversation-search-panel__search input {
+    padding: 12px 0;
+    font-size: 16px;
+  }
+  .conversation-search-panel--starred .conversation-search-panel__results {
+    display: block;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-top: 1px solid rgba(112,92,191,.11);
+    background: rgba(255,255,255,.45);
+  }
+  .conversation-search-panel--starred .conversation-search-panel__mobile-nav {
+    display: none;
+  }
   .conversation-search-panel__mobile-nav {
     position:absolute;
     right:0;

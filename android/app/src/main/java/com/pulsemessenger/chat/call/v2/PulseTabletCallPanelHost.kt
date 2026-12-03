@@ -209,6 +209,7 @@ class PulseTabletCallPanelHost(private val activity: MainActivity) {
                     )
                 }
             },
+            onMinimize = { dismissedSessionId = callId },
             onClose = { dismissedSessionId = callId },
             panelMode = true,
         )

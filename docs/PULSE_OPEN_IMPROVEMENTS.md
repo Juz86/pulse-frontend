@@ -44,6 +44,18 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
 7. [ ] **Registratie en releasebesluit.** Leg iedere afwijking in dit document
    vast. Maak pas daarna, en alleen met toestemming, een AAB voor verspreiding.
 
+## Release-infrastructuur
+
+**Status: geblokkeerd**
+
+- [ ] **GitHub Actions-facturering herstellen.** De ondertekeningssecrets en
+  workflow `Build Android Release AAB` zijn ingericht, maar de run van
+  3 december 2026 kreeg vóór de eerste buildstap geen GitHub-runner toegewezen:
+  `The job was not started because your account is locked due to a billing issue.`
+  Herstel dit in GitHub via **Settings → Billing and licensing → Payment
+  information**. Start daarna de workflow opnieuw en controleer dat het
+  artifact `pulse-release-aab-*` beschikbaar komt.
+
 ## 1. Consistente navigatie per schermformaat
 
 **Status: bezig**

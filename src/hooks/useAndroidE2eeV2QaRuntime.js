@@ -11,7 +11,10 @@ import {
   assertBrowserE2eeV2PilotConfiguration,
   assertE2eeV2PilotConfiguration,
 } from '../lib/e2ee/config';
-import { startAndroidE2eeV2QaRuntime } from '../lib/e2ee/v2/androidQaRuntime';
+import {
+  resetAndroidE2eeV2LocalBinding,
+  startAndroidE2eeV2QaRuntime,
+} from '../lib/e2ee/v2/androidQaRuntime';
 import { startBrowserE2eeV2QaRuntime } from '../lib/e2ee/v2/browserQaRuntime';
 import { createBrowserE2eeWorkerClient } from '../lib/e2ee/v2/browserE2eeWorkerClient';
 import { checkE2eeV2PilotEnrollment } from '../lib/e2ee/v2/pilotEnrollment';
@@ -257,6 +260,36 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
     return result;
   }, [state]);
 
+  const recoverLocalBinding = useCallback(async () => {
+    if (!nativeRuntime || state.status !== 'failed' || !user?.uid) {
+      throw state.error || new Error('v2_local_binding_recovery_unavailable');
+    }
+    setState({
+      enabled: true,
+      status: 'recovering_local_binding',
+      binding: null,
+      error: null,
+      sendingEnabled: false,
+    });
+    try {
+      await resetAndroidE2eeV2LocalBinding({
+        userId: user.uid,
+        bindingNamespace: pilotRuntime ? 'pilot' : 'qa',
+      });
+      startupPromiseRef.current = null;
+      setStartupRetryAttempt((attempt) => attempt + 1);
+    } catch (error) {
+      setState({
+        enabled: false,
+        status: 'failed',
+        binding: null,
+        error,
+        sendingEnabled: false,
+      });
+      throw error;
+    }
+  }, [nativeRuntime, pilotRuntime, state.error, state.status, user?.uid]);
+
   return useMemo(() => ({
     enabled: state.enabled,
     status: state.status,
@@ -270,6 +303,7 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
     clearTextMessages,
     fetchTextMessages,
     invalidateLocalDevice,
+    recoverLocalBinding,
     receiveTextMessage,
     sendText,
     fetchGroupMessages: payload => callGroupRuntime('fetchGroupMessages', payload),
@@ -282,6 +316,7 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
     clearTextMessages,
     fetchTextMessages,
     invalidateLocalDevice,
+    recoverLocalBinding,
     receiveTextMessage,
     sendText,
     groupsEnabled,

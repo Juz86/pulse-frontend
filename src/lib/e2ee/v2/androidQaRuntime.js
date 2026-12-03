@@ -16,6 +16,7 @@ import {
 } from './androidGroupMessageOrchestrator';
 import {
   bindNativeE2eeV2LocalDeviceRegistration,
+  clearNativeE2eeV2UserState,
   clearNativeE2eeV2TextMessageHistory,
   listNativeE2eeV2TextMessages,
   storeNativeE2eeV2TextMessage,
@@ -95,6 +96,23 @@ export function clearAndroidE2eeV2QaBinding(
   bindingNamespace = 'qa',
 ) {
   storage.removeItem(bindingKey(userId, bindingNamespace));
+}
+
+// This is intentionally an explicit recovery action. A native binding failure
+// must never silently discard a device's encrypted material during startup.
+export async function resetAndroidE2eeV2LocalBinding({
+  userId,
+  storage = window.localStorage,
+  bindingNamespace = 'qa',
+  clearNativeState = clearNativeE2eeV2UserState,
+  bindSocketDevice = setSocketE2EEDeviceId,
+} = {}) {
+  if (!userId) throw new Error('v2_auth_required');
+  await clearNativeState(userId);
+  clearAndroidE2eeV2QaBinding(userId, storage, bindingNamespace);
+  clearGroupDistributionBindings(userId, storage, bindingNamespace);
+  bindSocketDevice(null);
+  return { reset: true };
 }
 
 function matchesServerBinding(binding, device) {

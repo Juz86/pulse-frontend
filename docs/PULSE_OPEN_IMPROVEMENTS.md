@@ -56,6 +56,17 @@ worden afgevinkt met die nieuwe appversie op telefoon en tablet.
   information**. Start daarna de workflow opnieuw en controleer dat het
   artifact `pulse-release-aab-*` beschikbaar komt.
 
+## E2EE apparaatkoppeling
+
+- [~] **Veilige lokale herstelroute.** Als Android de lokale beveiligde
+  apparaatkoppeling niet kan openen, stopt Pulse nog steeds veilig met E2EE.
+  De gebruiker krijgt nu een expliciete herstelkeuze: alleen na bevestiging
+  worden lokale E2EE-sleutels en versleutelde berichtgegevens op dat apparaat
+  verwijderd en wordt een nieuwe apparaatbinding aangemaakt. Andere apparaten
+  en hun gegevens blijven ongemoeid. Controleer dit met een bewust ongeldige
+  lokale binding op een testapparaat; wis nooit automatisch E2EE-opslag na een
+  appupdate.
+
 ## 1. Consistente navigatie per schermformaat
 
 **Status: bezig**

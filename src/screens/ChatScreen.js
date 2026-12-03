@@ -343,11 +343,38 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
 
   // ── Hooks ─────────────────────────────────────────────────────────────────
   const e2eeV2QaRuntime = useAndroidE2eeV2QaRuntime({ user });
+  const e2eeRecoveryPromptedRef = useRef(false);
   useEffect(() => {
-    if (e2eeV2QaRuntime.status === 'failed') {
-      showErrToast(e2eeV2QaRuntime.error?.message || 'E2EE kon niet worden gestart.');
+    if (e2eeV2QaRuntime.status !== 'failed') {
+      e2eeRecoveryPromptedRef.current = false;
+      return;
     }
-  }, [e2eeV2QaRuntime.error, e2eeV2QaRuntime.status, showErrToast]);
+    const errorCode = String(
+      e2eeV2QaRuntime.error?.code || e2eeV2QaRuntime.error?.message || '',
+    );
+    if (errorCode === 'e2ee_local_device_binding_failed' && !e2eeRecoveryPromptedRef.current) {
+      e2eeRecoveryPromptedRef.current = true;
+      setConfirmDialog({
+        title: 'Beveiligde koppeling herstellen?',
+        message: 'Pulse kan de beveiligde koppeling op dit apparaat niet openen. Herstellen maakt nieuwe lokale E2EE-sleutels aan. Lokaal opgeslagen versleutelde berichtgegevens op dit apparaat worden verwijderd; je andere apparaten blijven ongemoeid.',
+        cancelLabel: 'Later',
+        confirmLabel: 'Herstellen',
+        confirmIcon: 'check',
+        type: 'e2ee-recovery',
+        onConfirm: async () => {
+          try {
+            await e2eeV2QaRuntime.recoverLocalBinding();
+            showErrToast('De beveiligde koppeling wordt opnieuw aangemaakt.');
+          } catch {
+            e2eeRecoveryPromptedRef.current = false;
+            showErrToast('Herstellen van de beveiligde koppeling is niet gelukt. Probeer het later opnieuw.');
+          }
+        },
+      });
+      return;
+    }
+    showErrToast(e2eeV2QaRuntime.error?.message || 'E2EE kon niet worden gestart.');
+  }, [e2eeV2QaRuntime, setConfirmDialog, showErrToast]);
   const {
     conversations, setConversations, activeConv, setActiveConv,
     messages, setMessages, loadingConvs, loadingMsgs, hasMore, loadingMore, currentDeviceId,

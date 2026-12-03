@@ -2,6 +2,7 @@ import {
   clearAndroidE2eeV2QaBinding,
   createAndroidE2eeV2QaBinding,
   readAndroidE2eeV2QaBinding,
+  resetAndroidE2eeV2LocalBinding,
   startAndroidE2eeV2QaRuntime,
 } from './androidQaRuntime';
 
@@ -111,6 +112,25 @@ describe('Android E2EE v2 QA runtime', () => {
     expect(readAndroidE2eeV2QaBinding('user-a', storage)).toBeNull();
     expect(storage.getItem('pulse_e2ee_v2_qa_group_user-a_group-1_2')).toBeNull();
     expect(bindSocketDevice).toHaveBeenLastCalledWith(null);
+  });
+
+  test('only resets native E2EE state through an explicit local recovery action', async () => {
+    const storage = createStorage();
+    const clearNativeState = jest.fn().mockResolvedValue({ removedRecords: 4 });
+    const bindSocketDevice = jest.fn();
+    storage.setItem('pulse_e2ee_v2_qa_binding_user-a', JSON.stringify({
+      deviceId: 'qa-device-a', signalDeviceId: 1,
+    }));
+    storage.setItem('pulse_e2ee_v2_qa_group_user-a_group-1_2', 'distribution-id');
+
+    await expect(resetAndroidE2eeV2LocalBinding({
+      userId: 'user-a', storage, clearNativeState, bindSocketDevice,
+    })).resolves.toEqual({ reset: true });
+
+    expect(clearNativeState).toHaveBeenCalledWith('user-a');
+    expect(readAndroidE2eeV2QaBinding('user-a', storage)).toBeNull();
+    expect(storage.getItem('pulse_e2ee_v2_qa_group_user-a_group-1_2')).toBeNull();
+    expect(bindSocketDevice).toHaveBeenCalledWith(null);
   });
 
   test('registers, binds the socket and exposes v2 send and receive functions', async () => {

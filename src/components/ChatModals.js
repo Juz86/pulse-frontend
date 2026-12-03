@@ -640,7 +640,7 @@ export default function ChatModals({
             },
             {
               label: confirmDialog.confirmLabel || 'Verwijderen',
-              tone: confirmDialog.type === 'admin-promotion' ? 'primary' : 'danger',
+              tone: ['admin-promotion', 'e2ee-recovery'].includes(confirmDialog.type) ? 'primary' : 'danger',
               icon: confirmDialog.confirmIcon === 'trash' ? Delete : confirmDialog.confirmIcon === 'logout' ? Logout : confirmDialog.confirmIcon === 'check' ? Check : undefined,
               onSelect: async () => {
                 // Laat de bevestigingssheet open terwijl de achterliggende

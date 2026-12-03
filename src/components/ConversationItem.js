@@ -16,6 +16,7 @@ function ConversationItemBase({
   typingName,
   draftPreview,
   isPinned,
+  activeNativeCall,
   currentUid,
   selectionMode,
   isSelected,
@@ -208,7 +209,14 @@ function ConversationItemBase({
           </div>
         </div>
         <div className="conv-preview">
-          {draftPreview ? (
+          {activeNativeCall ? (
+            <span className="conv-active-call-preview" aria-label={`Actief ${String(activeNativeCall.mediaType).toUpperCase() === 'VIDEO' ? 'videogesprek' : 'gesprek'}`}>
+              {String(activeNativeCall.mediaType).toUpperCase() === 'VIDEO'
+                ? <Video className="conv-call-preview-icon" aria-hidden="true" />
+                : <PhoneOutgoing className="conv-call-preview-icon" aria-hidden="true" />}
+              <span> {String(activeNativeCall.mediaType).toUpperCase() === 'VIDEO' ? 'Videogesprek' : 'Gesprek'} · In oproep</span>
+            </span>
+          ) : draftPreview ? (
             <span className="conv-draft-preview" aria-label={`Concept: ${draftPreview}`}>
               <span className="conv-draft-label">Concept:</span>
               <span className="conv-preview-text">{draftPreview}</span>

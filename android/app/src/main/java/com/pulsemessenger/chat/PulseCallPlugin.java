@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.SystemClock;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -77,6 +78,7 @@ public class PulseCallPlugin extends Plugin {
                 if (code != null) payload.put("code", code);
                 if (PulseCallUiEvents.STATUS_MINIMIZED.equals(status)) {
                     payload.put("displayName", intent.getStringExtra(PulseCallUiEvents.EXTRA_DISPLAY_NAME));
+                    payload.put("peerUid", intent.getStringExtra(PulseCallUiEvents.EXTRA_PEER_UID));
                     payload.put("mediaType", intent.getStringExtra(PulseCallUiEvents.EXTRA_MEDIA_TYPE));
                 }
                 notifyListeners("callStatusChanged", payload);
@@ -131,8 +133,13 @@ public class PulseCallPlugin extends Plugin {
         if (active) {
             result.put("callId", snapshot.getSessionId());
             result.put("displayName", snapshot.getDisplayName());
+            result.put("peerUid", snapshot.getPeerUid());
             result.put("mediaType", snapshot.getMediaType() == null ? "AUDIO" : snapshot.getMediaType().name());
             result.put("minimized", PulseCallUiResumeRouter.isMinimized(snapshot.getSessionId()));
+            result.put("isMuted", snapshot.isMuted());
+            Long activeSince = snapshot.getActiveSinceElapsedRealtimeMs();
+            result.put("isConnected", activeSince != null);
+            result.put("activeDurationMs", activeSince == null ? 0 : Math.max(0, SystemClock.elapsedRealtime() - activeSince));
         }
         call.resolve(result);
     }
@@ -147,6 +154,24 @@ public class PulseCallPlugin extends Plugin {
             PulseCallUiResumeRouter.clearMinimized(
                 PulseCallCoordinator.Companion.getInstance().getState().getValue().getSessionId()
             );
+            call.resolve();
+        } else {
+            call.reject("No active call is available", "no_active_call");
+        }
+    }
+
+    @PluginMethod
+    public void toggleActiveCallMute(PluginCall call) {
+        if (dispatchActiveCallAction(PulseCallService.ACTION_TOGGLE_MUTE)) {
+            call.resolve();
+        } else {
+            call.reject("No active call is available", "no_active_call");
+        }
+    }
+
+    @PluginMethod
+    public void endActiveCall(PluginCall call) {
+        if (dispatchActiveCallAction(PulseCallService.ACTION_DISCONNECT)) {
             call.resolve();
         } else {
             call.reject("No active call is available", "no_active_call");
@@ -411,6 +436,21 @@ public class PulseCallPlugin extends Plugin {
             direction,
             mediaType == null ? PulseCallMediaType.AUDIO : mediaType
         ));
+        return true;
+    }
+
+    private boolean dispatchActiveCallAction(String action) {
+        PulseCallSnapshot snapshot = PulseCallCoordinator.Companion.getInstance().getState().getValue();
+        String sessionId = snapshot.getSessionId();
+        PulseCallState state = snapshot.getState();
+        if (sessionId == null || state == PulseCallState.IDLE || state == PulseCallState.ENDING || state == PulseCallState.ENDED) {
+            return false;
+        }
+        getContext().startService(
+            new Intent(getContext(), PulseCallService.class)
+                .setAction(action)
+                .putExtra(PulseCallService.EXTRA_SESSION_ID, sessionId)
+        );
         return true;
     }
 

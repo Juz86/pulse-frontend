@@ -3,11 +3,13 @@ package com.pulsemessenger.chat.call.v2
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.app.PictureInPictureParams
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
+import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -102,6 +104,7 @@ import org.webrtc.VideoTrack
 @RequiresApi(Build.VERSION_CODES.O)
 class PulseCallActivity : ComponentActivity() {
     private var pendingVideoPermissionAction: (() -> Unit)? = null
+    private var openPulseAfterPictureInPicture = false
     private val videoPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { permissions ->
@@ -252,7 +255,14 @@ class PulseCallActivity : ComponentActivity() {
                             uiState.mediaType,
                         )
                     },
-                    onMinimize = { minimizeCall(callId, uiState.displayName, uiState.mediaType) },
+                    onMinimize = {
+                        minimizeCall(
+                            callId = callId,
+                            peerUid = uiState.peerUid,
+                            displayName = uiState.displayName,
+                            mediaType = uiState.mediaType,
+                        )
+                    },
                     onClose = ::finishAndRemoveTask,
                 )
                 BackHandler(enabled = true) {
@@ -273,17 +283,43 @@ class PulseCallActivity : ComponentActivity() {
 
     private fun minimizeCall(
         callId: String,
+        peerUid: String,
         displayName: String,
         mediaType: PulseCallMediaType,
     ) {
         if (callId.isBlank()) return
         PulseCallUiResumeRouter.suppressNextRestore(callId)
-        PulseCallUiEvents.reportMinimized(this, callId, displayName, mediaType)
+        PulseCallUiEvents.reportMinimized(this, callId, peerUid, displayName, mediaType)
+        if (mediaType == PulseCallMediaType.VIDEO && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            openPulseAfterPictureInPicture = true
+            val entered = enterPictureInPictureMode(
+                PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational(9, 16))
+                    .build(),
+            )
+            if (entered) return
+            openPulseAfterPictureInPicture = false
+        }
+        openPulseAfterMinimize()
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: android.content.res.Configuration,
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode && openPulseAfterPictureInPicture) {
+            openPulseAfterPictureInPicture = false
+            openPulseAfterMinimize()
+        }
+    }
+
+    private fun openPulseAfterMinimize() {
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
         )
-        finish()
+        if (!isInPictureInPictureMode) finish()
     }
 
     private fun acceptCall(callId: String, mediaType: PulseCallMediaType) {

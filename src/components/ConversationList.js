@@ -22,6 +22,7 @@ const ConversationList = React.memo(function ConversationList({
   currentUid,
   selectionMode,
   selectedConversationIds,
+  minimizedNativeCall,
   onToggleSelectConversation,
   getConvName,
   getOtherUid,
@@ -139,6 +140,7 @@ const ConversationList = React.memo(function ConversationList({
             typingName={typingByConv?.[conv.id] || ''}
             draftPreview={draftPreviews?.[conv.id] || ''}
             isPinned={isPinned}
+            activeNativeCall={otherUid && otherUid === minimizedNativeCall?.peerUid ? minimizedNativeCall : null}
             currentUid={currentUid}
             selectionMode={selectionMode}
             isSelected={selectedConversationIds?.includes(conv.id)}

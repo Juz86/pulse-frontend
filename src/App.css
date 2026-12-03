@@ -66,37 +66,55 @@ html.pulse-platform-android {
 .native-call-mini-bar {
   position: fixed;
   z-index: 1200;
-  top: calc(var(--pulse-android-status-inset, 0px) + 8px);
-  right: 12px;
-  left: 12px;
-  min-height: 56px;
+  top: var(--pulse-android-status-inset, 0px);
+  right: 0;
+  left: 0;
+  min-height: 52px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid rgba(255,255,255,.28);
-  border-radius: 8px;
-  background: #5d3fd3;
-  box-shadow: 0 7px 20px rgba(44,28,107,.35);
+  gap: 6px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 0;
+  background: #201c3c;
+  box-shadow: 0 5px 14px rgba(16, 11, 40, .34);
   color: #fff;
   font: inherit;
-  text-align: left;
 }
-.native-call-mini-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
+.native-call-mini-control {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: rgba(255,255,255,.18);
+  border: 0;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
 }
-.native-call-mini-copy { min-width: 0; display: grid; gap: 2px; flex: 1; }
+.native-call-mini-control.is-active {
+  background: #ff6584;
+}
+.native-call-mini-control--end {
+  background: #ff4763;
+}
+.native-call-mini-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
 .native-call-mini-copy strong,
 .native-call-mini-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .native-call-mini-copy strong { font-size: 14px; font-weight: 700; }
-.native-call-mini-copy small { font-size: 12px; opacity: .88; }
-.native-call-mini-action { font-size: 13px; font-weight: 700; flex: 0 0 auto; }
+.native-call-mini-copy small { color: #77f3aa; font-size: 12px; font-weight: 700; }
+.conv-active-call-preview { align-items: center; color: #2dbf71; display: inline-flex; font-weight: 700; gap: 3px; min-width: 0; }
+.conv-active-call-preview .conv-call-preview-icon { color: currentColor; flex: 0 0 auto; }
 
 @media (min-width: 900px) {
   .native-call-mini-bar { display: none; }

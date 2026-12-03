@@ -43,9 +43,11 @@ import NativeCallMiniBar from './components/NativeCallMiniBar';
 import {
   addNativeCallStatusListener,
   clearNativeCallIdentity,
+  endActiveNativeCall,
   getActiveNativeCall,
   openActiveNativeCall,
   syncNativeCallIdentity,
+  toggleActiveNativeCallMute,
 } from './services/nativeCall';
 
 const ChatScreen         = lazy(() => import('./screens/ChatScreen'));
@@ -348,8 +350,12 @@ function MainApp() {
       if (!call?.callId) return;
       setMinimizedNativeCall({
         callId: String(call.callId),
+        peerUid: String(call.peerUid || ''),
         displayName: String(call.displayName || 'Contactpersoon'),
         mediaType: String(call.mediaType || 'AUDIO'),
+        isMuted: call.isMuted === true,
+        isConnected: call.isConnected === true,
+        activeDurationMs: Number(call.activeDurationMs || 0),
       });
     };
     addNativeCallStatusListener((event = {}) => {
@@ -376,6 +382,16 @@ function MainApp() {
       if (!mounted) return;
       if (!active?.active || String(active.callId) !== minimizedNativeCall.callId) {
         setMinimizedNativeCall(null);
+      } else {
+        setMinimizedNativeCall({
+          callId: String(active.callId),
+          peerUid: String(active.peerUid || ''),
+          displayName: String(active.displayName || 'Contactpersoon'),
+          mediaType: String(active.mediaType || 'AUDIO'),
+          isMuted: active.isMuted === true,
+          isConnected: active.isConnected === true,
+          activeDurationMs: Number(active.activeDurationMs || 0),
+        });
       }
     };
     verify();
@@ -961,6 +977,12 @@ function MainApp() {
             .then(() => setMinimizedNativeCall(null))
             .catch(() => setMinimizedNativeCall(null));
         }}
+        onToggleMute={() => {
+          toggleActiveNativeCallMute().catch(() => {});
+        }}
+        onHangUp={() => {
+          endActiveNativeCall().finally(() => setMinimizedNativeCall(null));
+        }}
       />
       {appUpdate.ready && appUpdate.available && !hideOptionalUpdate && (
         <div className="pulse-update-overlay" role="presentation">
@@ -1054,7 +1076,7 @@ function MainApp() {
           </>
         )
         : <>
-            <ChatScreen user={user} socket={realtimeSocket} onlineUsers={onlineUsers} inactiveUsers={inactiveUsers} isParent={userRole === 'parent'} parentActivityBadge={parentActivityBadge} parentToast={parentToast} onDismissParentToast={() => setParentToast(null)} onOpenDashboard={() => setShowParentDashboard(true)} showParentDashboard={showParentDashboard} setShowParentDashboard={setShowParentDashboard} onParentActivitiesViewed={() => setParentActivityBadge(0)} initialConvId={pendingConvId} onConvIdHandled={() => setPendingConvId(null)} serviceTransportReady={serviceTransportReady} />
+            <ChatScreen user={user} socket={realtimeSocket} onlineUsers={onlineUsers} inactiveUsers={inactiveUsers} isParent={userRole === 'parent'} parentActivityBadge={parentActivityBadge} parentToast={parentToast} onDismissParentToast={() => setParentToast(null)} onOpenDashboard={() => setShowParentDashboard(true)} showParentDashboard={showParentDashboard} setShowParentDashboard={setShowParentDashboard} onParentActivitiesViewed={() => setParentActivityBadge(0)} initialConvId={pendingConvId} onConvIdHandled={() => setPendingConvId(null)} serviceTransportReady={serviceTransportReady} minimizedNativeCall={minimizedNativeCall} />
           </>
       }
     </div>

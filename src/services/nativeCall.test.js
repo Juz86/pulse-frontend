@@ -3,11 +3,13 @@ import {
   addNativeCallStatusListener,
   clearNativeCallIdentity,
   consumeNativeCallFollowUpAction,
+  endActiveNativeCall,
   getNativeCallCapabilities,
   nativeCallErrorMessage,
   startNativeAudioCall,
   startNativeVideoCall,
   syncNativeCallIdentity,
+  toggleActiveNativeCallMute,
 } from './nativeCall';
 
 const mockGetCapabilities = jest.fn();
@@ -17,6 +19,8 @@ const mockSyncIdentity = jest.fn();
 const mockClearIdentity = jest.fn();
 const mockConsumeFollowUpAction = jest.fn();
 const mockAddListener = jest.fn();
+const mockToggleActiveCallMute = jest.fn();
+const mockEndActiveCall = jest.fn();
 const mockGetPlatform = jest.fn(() => 'android');
 const mockGetIdToken = jest.fn();
 
@@ -45,6 +49,8 @@ jest.mock('@capacitor/core', () => ({
     clearIdentity: (...args) => mockClearIdentity(...args),
     consumeFollowUpAction: (...args) => mockConsumeFollowUpAction(...args),
     addListener: (...args) => mockAddListener(...args),
+    toggleActiveCallMute: (...args) => mockToggleActiveCallMute(...args),
+    endActiveCall: (...args) => mockEndActiveCall(...args),
   }),
 }));
 
@@ -211,6 +217,17 @@ describe('nativeCall', () => {
 
     await expect(addNativeCallStatusListener(callback)).resolves.toBe(handle);
     expect(mockAddListener).toHaveBeenCalledWith('callStatusChanged', callback);
+  });
+
+  test('forwards minimized-call mute and hang-up controls to Android', async () => {
+    mockToggleActiveCallMute.mockResolvedValueOnce({ ok: true });
+    mockEndActiveCall.mockResolvedValueOnce({ ok: true });
+
+    await expect(toggleActiveNativeCallMute()).resolves.toEqual({ ok: true });
+    await expect(endActiveNativeCall()).resolves.toEqual({ ok: true });
+
+    expect(mockToggleActiveCallMute).toHaveBeenCalledTimes(1);
+    expect(mockEndActiveCall).toHaveBeenCalledTimes(1);
   });
 
   test.each([

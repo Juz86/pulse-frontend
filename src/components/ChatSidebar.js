@@ -363,6 +363,7 @@ export default function ChatSidebar({
   videoCallingAvailable = false,
   callLaunchPending = false,
   callHistory = [],
+  minimizedNativeCall = null,
   callHistoryLoading = false,
   callHistoryError = '',
   onRefreshCallHistory,
@@ -393,6 +394,7 @@ export default function ChatSidebar({
   const [sidebarSearchOpen, setSidebarSearchOpen] = useState(false);
   const [showCallContacts, setShowCallContacts] = useState(false);
   const [callHistoryMenuOpen, setCallHistoryMenuOpen] = useState(false);
+  const callHistoryMenuRef = useRef(null);
   const [callHistorySelectionMode, setCallHistorySelectionMode] = useState(false);
   const [selectedCallHistoryIds, setSelectedCallHistoryIds] = useState([]);
   const [callHistoryConfirm, setCallHistoryConfirm] = useState(null);
@@ -418,6 +420,17 @@ export default function ChatSidebar({
   const moreActionsSheetHistoryPushedRef = useRef(false);
   const contactSheetHistoryPushedRef = useRef(false);
   const normalizedSearch = searchQuery.trim().toLowerCase();
+
+  useEffect(() => {
+    if (!callHistoryMenuOpen) return undefined;
+    const closeWhenClickingOutside = (event) => {
+      if (!callHistoryMenuRef.current?.contains(event.target)) {
+        setCallHistoryMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeWhenClickingOutside, true);
+    return () => document.removeEventListener('pointerdown', closeWhenClickingOutside, true);
+  }, [callHistoryMenuOpen]);
 
   useEffect(() => {
     if (activeTab !== 'calls') {
@@ -3126,6 +3139,7 @@ export default function ChatSidebar({
                 currentUid={user.uid}
                 selectionMode={selectionMode}
                 selectedConversationIds={selectedConversationIds}
+                minimizedNativeCall={minimizedNativeCall}
                 onToggleSelectConversation={onToggleConversationSelection}
                 getConvName={getConvName}
                 getOtherUid={getOtherUid}
@@ -3224,7 +3238,15 @@ export default function ChatSidebar({
                       <span>Recent</span>
                     </div>
                     <div className="calls-history-heading-actions">
-                      <div className="calls-history-menu-wrap">
+                      <button
+                        type="button"
+                        className="calls-new-call-btn"
+                        onClick={() => { setSearchQuery(''); setShowCallContacts(true); }}
+                      >
+                        <Plus size={20} aria-hidden="true" />
+                        <span>Nieuwe oproep</span>
+                      </button>
+                      <div ref={callHistoryMenuRef} className="calls-history-menu-wrap">
                         <button
                           type="button"
                           className="calls-history-menu-trigger"
@@ -3253,14 +3275,6 @@ export default function ChatSidebar({
                           </div>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        className="calls-new-call-btn"
-                        onClick={() => { setSearchQuery(''); setShowCallContacts(true); }}
-                      >
-                        <Plus size={20} aria-hidden="true" />
-                        <span>Nieuwe oproep</span>
-                      </button>
                     </div>
                   </>
                 )}

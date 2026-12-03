@@ -37,7 +37,7 @@ import { clearPulseUserStorage, copyTextToClipboard, readCachedMessages, writeCa
 
 const ChatModals = lazy(() => import('../components/ChatModals'));
 
-export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, serviceTransportReady = false }) {
+export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, serviceTransportReady = false, minimizedNativeCall = null }) {
   const messageEditingEnabled = useFeatureFlag('message_editing');
   const draftIndicatorsEnabled = useFeatureFlag('draft_indicators');
   const markConversationUnreadEnabled = useFeatureFlag('mark_conversation_unread');
@@ -872,6 +872,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         videoCallingAvailable={videoCallingAvailable}
         callLaunchPending={callLaunchPending}
         callHistory={callHistory}
+        minimizedNativeCall={minimizedNativeCall}
         callHistoryLoading={callHistoryLoading}
         callHistoryError={callHistoryError}
         onRefreshCallHistory={() => setCallHistoryRefreshVersion((version) => version + 1)}

@@ -93,6 +93,16 @@ export async function openActiveNativeCall() {
   return PulseCall.openActiveCall();
 }
 
+export async function toggleActiveNativeCallMute() {
+  if (!isAndroidNative()) return { ok: false, skipped: true };
+  return PulseCall.toggleActiveCallMute();
+}
+
+export async function endActiveNativeCall() {
+  if (!isAndroidNative()) return { ok: false, skipped: true };
+  return PulseCall.endActiveCall();
+}
+
 export async function consumeNativeCallFollowUpAction() {
   if (!isAndroidNative()) return null;
   try {

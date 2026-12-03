@@ -1472,7 +1472,7 @@ export default function ChatSidebar({
       )}
     </ProfilePageShell>
   );
-  const renderSettingsSubpageShell = (title, description, children, pageClassName = '', headerAction = null) => (
+  const renderSettingsSubpageShell = (title, description, children, pageClassName = '', headerAction = null, hideTitle = false) => (
     <ProfilePageShell
       panelRef={profilePanelRef}
       scrollContent
@@ -1480,6 +1480,7 @@ export default function ChatSidebar({
       titleId={`settings-${title.toLowerCase()}-title`}
       title={title}
       description={description}
+      hideTitle={hideTitle}
       onBack={() => setProfileTab?.('overview')}
       backLabel="Terug naar instellingen"
       headerAction={headerAction || (
@@ -1520,7 +1521,7 @@ export default function ChatSidebar({
         <section className="privacy-page-section">
           <div className="contact-profile-field">
             <div className="parent-dashboard-meta-block">
-              <div className="parent-dashboard-meta-title">{isParentAccount ? 'Jij bepaalt' : `Privacy van ${selectedAccount?.displayName || 'kindaccount'}`}</div>
+              <div className="parent-dashboard-meta-title">{isParentAccount ? 'Privacy' : `Privacy van ${selectedAccount?.displayName || 'kindaccount'}`}</div>
               <div className="parent-dashboard-meta-subtitle">Stel in hoe lang chat-, bel- en videogeschiedenis bewaard blijven.</div>
             </div>
           </div>
@@ -1584,6 +1585,7 @@ export default function ChatSidebar({
           if (nextValue !== 'parent') setSelectedHistoryChildUid(nextValue);
         }}
       />,
+      true,
     );
   };
   const renderSettingsBlockedSheet = () => {

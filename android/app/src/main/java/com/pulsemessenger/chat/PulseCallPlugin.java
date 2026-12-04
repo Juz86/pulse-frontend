@@ -18,6 +18,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.pulsemessenger.chat.call.v2.PulseCallCoordinator;
@@ -190,7 +191,9 @@ public class PulseCallPlugin extends Plugin {
 
     @PluginMethod
     public void clearIdentity(PluginCall call) {
-        FirebaseAuth.getInstance().signOut();
+        if (isFirebaseAvailable()) {
+            FirebaseAuth.getInstance().signOut();
+        }
         JSObject result = new JSObject();
         result.put("ok", true);
         call.resolve(result);
@@ -268,6 +271,10 @@ public class PulseCallPlugin extends Plugin {
         PluginCall call,
         NativeIdentityCallback onAuthenticated
     ) {
+        if (!isFirebaseAvailable()) {
+            call.reject("Native calling is unavailable", "firebase_unavailable");
+            return;
+        }
         String callerUid = normalized(call.getString("callerUid"), 128);
         String bootstrapCode = normalized(call.getString("bootstrapCode"), 128);
         if (callerUid == null || bootstrapCode == null) {
@@ -296,6 +303,14 @@ public class PulseCallPlugin extends Plugin {
                 call.reject("Native authentication failed", error.code, error);
             }
         });
+    }
+
+    private boolean isFirebaseAvailable() {
+        try {
+            return FirebaseApp.initializeApp(getContext()) != null;
+        } catch (IllegalStateException error) {
+            return false;
+        }
     }
 
     private String claimCustomToken(String bootstrapCode) throws NativeAuthException {

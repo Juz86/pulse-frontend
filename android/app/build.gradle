@@ -76,14 +76,14 @@ android {
         applicationId "com.pulsemessenger.chat"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 111
-        versionName "1.0.55"
+        versionCode 112
+        versionName "1.0.56"
         if (pulseE2eeInternalPlayTest) {
             versionCode 91
             versionName "1.0.35-internal-e2ee"
         } else if (pulseE2eeGeneralAvailability) {
-            versionCode 111
-            versionName "1.0.55-e2ee-general"
+            versionCode 112
+            versionName "1.0.56-e2ee-general"
         }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // Public half of the signing key only. The private key is a Cloudflare
@@ -392,8 +392,12 @@ apply from: 'capacitor.build.gradle'
 apply from: '../release-notices.gradle'
 
 try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
+    def servicesJSON = [
+        file('google-services.json'),
+        file('src/release/google-services.json'),
+        file('src/debug/google-services.json'),
+    ].find { it.exists() && it.length() > 0 }
+    if (servicesJSON != null) {
         apply plugin: 'com.google.gms.google-services'
     }
 } catch(Exception e) {

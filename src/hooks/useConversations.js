@@ -69,6 +69,9 @@ export default function useConversations({
   e2eeV2QaRuntime = null,
 }) {
   const isV2QaEnabled = e2eeV2QaRuntime?.enabled === true;
+  // E2EE-concepten mogen niet als leesbare tekst in webopslag terechtkomen.
+  // Deze map bewaart ze daarom alleen zolang de app-sessie actief is.
+  const e2eeDraftsRef = useRef(new Map());
   const usesV2Protocol = useCallback((conversation) => (
     usesV2ConversationProtocol(isV2QaEnabled, conversation)
   ), [isV2QaEnabled]);
@@ -182,9 +185,13 @@ export default function useConversations({
   useEffect(() => { conversationsRef.current = conversations; }, [conversations, conversationsRef]);
 
   const persistActiveDraft = useCallback(() => {
-    if (isV2QaEnabled) return;
     const convId = activeConvRef.current?.id;
     if (!convId || editingMsg) return;
+    if (isV2QaEnabled) {
+      if (text.trim()) e2eeDraftsRef.current.set(convId, text);
+      else e2eeDraftsRef.current.delete(convId);
+      return;
+    }
     const draftKey = `pulse_draft_${user.uid}_${convId}`;
     if (text.trim()) localStorage.setItem(draftKey, text);
     else localStorage.removeItem(draftKey);
@@ -710,19 +717,24 @@ export default function useConversations({
   async function openConversation(conv) {
     const convId = conv.id;
     const previousConvId = activeConvRef.current?.id;
-    if (previousConvId && !isV2QaEnabled) {
+    if (previousConvId) {
       stopTyping();
-      const draftKey = `pulse_draft_${user.uid}_${previousConvId}`;
-      if (!editingMsg && text.trim()) {
-        localStorage.setItem(draftKey, text);
+      if (isV2QaEnabled) {
+        if (!editingMsg && text.trim()) e2eeDraftsRef.current.set(previousConvId, text);
+        else e2eeDraftsRef.current.delete(previousConvId);
       } else {
-        localStorage.removeItem(draftKey);
+        const draftKey = `pulse_draft_${user.uid}_${previousConvId}`;
+        if (!editingMsg && text.trim()) {
+          localStorage.setItem(draftKey, text);
+        } else {
+          localStorage.removeItem(draftKey);
+        }
       }
     }
     setActiveConv(conv);
     activeConvRef.current = conv;
     const draft = isV2QaEnabled
-      ? ''
+      ? e2eeDraftsRef.current.get(convId) || ''
       : localStorage.getItem(`pulse_draft_${user.uid}_${convId}`) || '';
     setText(draft);
     setReplyTo(null);
@@ -1040,7 +1052,8 @@ export default function useConversations({
 
     const resetComposer = (convIdForDraft) => {
       setText('');
-      localStorage.removeItem(`pulse_draft_${user.uid}_${convIdForDraft}`);
+      if (isV2QaEnabled) e2eeDraftsRef.current.delete(convIdForDraft);
+      else localStorage.removeItem(`pulse_draft_${user.uid}_${convIdForDraft}`);
       setPendingMentions([]);
       setMentionSuggestions([]);
       if (textareaRef.current) textareaRef.current.style.height = 'auto';

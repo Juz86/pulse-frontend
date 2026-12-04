@@ -3248,7 +3248,7 @@ export default function ChatSidebar({
                         title="Nieuwe oproep"
                       >
                         <Plus size={18} aria-hidden="true" />
-                        <PhoneCall size={19} aria-hidden="true" />
+                        <Phone size={19} aria-hidden="true" />
                       </button>
                       <div ref={callHistoryMenuRef} className="calls-history-menu-wrap">
                         <button

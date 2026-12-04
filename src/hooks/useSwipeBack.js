@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 const INTERACTIVE_TARGETS = 'button, a, input, textarea, select, [contenteditable="true"], [role="dialog"]';
 
 // Pulse pages use their visible back button as the source of truth. This hook
-// invokes that same callback for a deliberate left swipe without taking over
+// invokes that same callback for a deliberate right swipe without taking over
 // taps, typing, vertical scrolling, or dialogs.
 export default function useSwipeBack(targetRef, onBack, enabled = true) {
   const swipeStartRef = useRef(null);
@@ -29,7 +29,7 @@ export default function useSwipeBack(targetRef, onBack, enabled = true) {
 
       const horizontalDistance = touch.clientX - start.x;
       const verticalDistance = touch.clientY - start.y;
-      if (horizontalDistance <= -72 && Math.abs(horizontalDistance) > Math.abs(verticalDistance) * 1.4) {
+      if (horizontalDistance >= 72 && Math.abs(horizontalDistance) > Math.abs(verticalDistance) * 1.4) {
         onBack();
       }
     };

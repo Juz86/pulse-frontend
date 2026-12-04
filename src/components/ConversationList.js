@@ -76,6 +76,9 @@ const ConversationList = React.memo(function ConversationList({
         const aPinned = pinnedUidSet.has(getOtherUid(a));
         const bPinned = pinnedUidSet.has(getOtherUid(b));
         if (aPinned !== bPinned) return bPinned - aPinned;
+        const aHasDraft = Boolean(draftPreviews?.[a.id]);
+        const bHasDraft = Boolean(draftPreviews?.[b.id]);
+        if (aHasDraft !== bHasDraft) return Number(bHasDraft) - Number(aHasDraft);
         return toMs(b.updatedAt || b.lastMessageAt || b.createdAt) - toMs(a.updatedAt || a.lastMessageAt || a.createdAt);
       })
       .map(conv => ({
@@ -83,7 +86,7 @@ const ConversationList = React.memo(function ConversationList({
         name:     getConvName(conv),
         photoURL: getConvPhoto(conv),
       }));
-  }, [conversations, normalizedSearch, chatFilter, selectedGroupId, convLabels, pinnedUidSet, getConvName, getOtherUid, getConvPhoto]);
+  }, [conversations, normalizedSearch, chatFilter, selectedGroupId, convLabels, draftPreviews, pinnedUidSet, getConvName, getOtherUid, getConvPhoto]);
 
   return (
     <div

@@ -251,7 +251,9 @@ export default function ChatModals({
   }
 
   function openGroupChatSearch() {
-    setShowGroupInfo(false);
+    if (window.matchMedia('(max-width: 839px)').matches) {
+      setShowGroupInfo(false);
+    }
     onOpenConversationSearch?.(activeConv);
   }
 

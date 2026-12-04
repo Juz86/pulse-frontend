@@ -169,7 +169,11 @@ export default function useChat({
       const current = activeConvRef.current;
       const convId = hydratedMsg.convId || hydratedMsg.conversationId || msg.convId;
       if (!convId) return;
-      const isIncomingFromOtherUser = hydratedMsg.senderId !== user.uid;
+      // De E2EE-socketroute wordt uitsluitend voor een bericht van een ander
+      // apparaat aangeroepen. Gebruik die expliciete herkomst, zodat een
+      // onvolledig senderId na decryptie de ongelezen teller niet onderdrukt.
+      const isIncomingFromOtherUser = msg?.receivedFromPeer === true
+        || hydratedMsg.senderId !== user.uid;
       const knownConversation = conversationsRef.current.some((conversation) => conversation.id === convId);
 
       if (!knownConversation) {
@@ -681,6 +685,7 @@ export default function useChat({
           decryptedLocally: true,
           ciphertextAvailable: true,
           transient: true,
+          receivedFromPeer: true,
         }),
         ...(e2eeV2QaRuntime.groupsEnabled ? {
           onGroupMessage: (message) => onMessageReceived({
@@ -695,6 +700,7 @@ export default function useChat({
             decryptedLocally: true,
             ciphertextAvailable: true,
             transient: true,
+            receivedFromPeer: true,
           }),
         } : {}),
         onLocalDeviceInvalidated: (result) => {
@@ -756,6 +762,7 @@ export default function useChat({
                 decryptedLocally: true,
                 ciphertextAvailable: true,
                 transient: true,
+                receivedFromPeer: true,
               }));
           })
           .catch((error) => {

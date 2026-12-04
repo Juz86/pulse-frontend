@@ -356,6 +356,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
 
   // ── Hooks ─────────────────────────────────────────────────────────────────
   const e2eeV2QaRuntime = useAndroidE2eeV2QaRuntime({ user });
+  const draftIndicatorsVisible = draftIndicatorsEnabled || e2eeV2QaRuntime.enabled === true;
   const e2eeRecoveryPromptedRef = useRef(false);
   useEffect(() => {
     if (e2eeV2QaRuntime.status !== 'failed') {
@@ -505,23 +506,24 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     .trim()
     .slice(0, 90), []);
 
-  // Concepten blijven uitsluitend lokaal opgeslagen. De indicator is een
-  // geleidelijk uitgerolde weergave van die bestaande lokale concepten.
+  // E2EE-concepten blijven alleen in het geheugen; gewone concepten worden
+  // lokaal opgeslagen en kunnen bij het openen opnieuw worden gelezen.
   useEffect(() => {
-    if (!draftIndicatorsEnabled) {
+    if (!draftIndicatorsVisible) {
       setDraftPreviews({});
       return;
     }
+    if (e2eeV2QaRuntime.enabled) return;
     const storedDrafts = {};
     conversations.forEach((conversation) => {
       const preview = formatDraftPreview(localStorage.getItem(`pulse_draft_${user.uid}_${conversation.id}`));
       if (preview) storedDrafts[conversation.id] = preview;
     });
     setDraftPreviews(storedDrafts);
-  }, [conversations, draftIndicatorsEnabled, formatDraftPreview, user.uid]);
+  }, [conversations, draftIndicatorsVisible, e2eeV2QaRuntime.enabled, formatDraftPreview, user.uid]);
 
   useEffect(() => {
-    if (!draftIndicatorsEnabled || !activeConv?.id || editingMsg) return;
+    if (!draftIndicatorsVisible || !activeConv?.id || editingMsg) return;
     const preview = formatDraftPreview(text);
     setDraftPreviews((current) => {
       if (preview && current[activeConv.id] === preview) return current;
@@ -531,7 +533,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       else delete next[activeConv.id];
       return next;
     });
-  }, [activeConv?.id, draftIndicatorsEnabled, editingMsg, formatDraftPreview, text]);
+  }, [activeConv?.id, draftIndicatorsVisible, editingMsg, formatDraftPreview, text]);
 
   const {
     contacts, setContacts, pinnedContacts, friendRequests, setFriendRequests,

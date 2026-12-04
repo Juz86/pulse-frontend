@@ -840,15 +840,31 @@ export default function useChat({
     if (!socket) return;
     let isInactive = false;
     let timer      = null;
+    const markInactive = () => {
+      clearTimeout(timer);
+      if (!isInactive) {
+        isInactive = true;
+        socket.emit('user:inactive');
+      }
+    };
     const onActivity = () => {
       clearTimeout(timer);
       if (isInactive) { isInactive = false; socket.emit('user:active'); }
-      timer = setTimeout(() => { isInactive = true; socket.emit('user:inactive'); }, 60_000);
+      timer = setTimeout(markInactive, 60_000);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') markInactive();
+      else onActivity();
     };
     const events = ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'];
     events.forEach(e => document.addEventListener(e, onActivity, { passive: true }));
+    document.addEventListener('visibilitychange', onVisibilityChange);
     onActivity();
-    return () => { clearTimeout(timer); events.forEach(e => document.removeEventListener(e, onActivity)); };
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      events.forEach(e => document.removeEventListener(e, onActivity));
+    };
   }, [socket]);
 
   return { connected, reconnectIn, typing, typingName, typingByConv, pausedFeatures, mentionToast, clearMentionToast: () => setMentionToast(null), playMessageSound };

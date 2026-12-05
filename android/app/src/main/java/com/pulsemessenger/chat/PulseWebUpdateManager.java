@@ -47,19 +47,28 @@ final class PulseWebUpdateManager {
         return isUpdateAllowed(
             BuildConfig.PULSE_E2EE_QA_ENABLED,
             BuildConfig.PULSE_E2EE_INTERNAL_PLAY_TEST,
+            BuildConfig.PULSE_E2EE_PILOT_ENABLED,
             BuildConfig.PULSE_NATIVE_UPDATE_PUBLIC_KEY
         );
     }
 
-    static boolean isUpdateAllowed(boolean e2eeQaEnabled, boolean internalPlayTest, String publicKey) {
+    static boolean isUpdateAllowed(
+        boolean e2eeQaEnabled,
+        boolean internalPlayTest,
+        boolean e2eeReleaseEnabled,
+        String publicKey
+    ) {
         return !e2eeQaEnabled
             && !internalPlayTest
+            // A Play E2EE release must always run the UI packaged in its AAB.
+            // Otherwise an older signed web bundle could shadow a newer app release.
+            && !e2eeReleaseEnabled
             && publicKey != null
             && !publicKey.trim().isEmpty();
     }
 
     static synchronized void prepareForAppStart(Context context) {
-        if (BuildConfig.PULSE_E2EE_QA_ENABLED || BuildConfig.PULSE_E2EE_INTERNAL_PLAY_TEST) {
+        if (!isEnabled()) {
             resetToBundledAssets(context);
             return;
         }

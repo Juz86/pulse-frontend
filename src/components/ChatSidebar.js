@@ -1,7 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, KeyRound, ArrowLeft, ArrowRight, Block, List, User, MagicEdit } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowLeft, ArrowRight, Block, List, User, MagicEdit } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
@@ -344,6 +344,7 @@ export default function ChatSidebar({
   onShowGroupInfo,
   onEnterMessageSelectionForConversation,
   onShowStarredForConversation,
+  onShowAllStarred,
   onLeaveGroup,
   conversationActionsRequest,
   onConversationActionsRequestHandled,
@@ -490,7 +491,6 @@ export default function ChatSidebar({
     ...(isParent ? [{ id: 'geschiedenis', icon: <Clock size={18} aria-hidden="true" />, label: 'Privacy', description: 'Jij bepaalt' }] : []),
     { id: 'styling', icon: <Palette size={18} aria-hidden="true" />, label: 'Vormgeving', description: 'Chatachtergrond en sfeer' },
     { id: 'geblokkeerd', icon: <Block size={18} aria-hidden="true" />, label: 'Geblokkeerd', description: 'Beheer geblokkeerde contacten' },
-    { id: 'account', icon: <KeyRound size={18} aria-hidden="true" />, label: 'Wachtwoord wijzigen', description: 'Beveilig je account met een nieuw wachtwoord' },
   ]), [isParent]);
   const activeProfileSection = profileSections.find((section) => section.id === profileTab) || null;
   const isChildAccount = !!user?.email?.endsWith('@pulse.internal');
@@ -664,6 +664,49 @@ export default function ChatSidebar({
       >
         <section className="contact-profile-card contact-profile-card--settings-actions">
           {rowSections.map((section) => renderOverviewRow(section))}
+          <button
+            type="button"
+            className="contact-profile-row-button"
+            onClick={() => {
+              closeProfileOverviewSheet();
+              setProfileTab?.('overview');
+              setActiveTab('contacts');
+              setShowFriendRequestsPanel?.(true);
+            }}
+          >
+            <span className="contact-profile-row-icon" aria-hidden="true"><Heart size={18} /></span>
+            <span className="contact-profile-row-copy">
+              <span className="contact-profile-row-title">Vriendschapsverzoeken</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+          </button>
+          <button
+            type="button"
+            className={`contact-profile-row-button${dnd ? '' : ' danger'}`}
+            onClick={() => onToggleDnd?.()}
+          >
+            <span className="contact-profile-row-icon" aria-hidden="true">
+              {dnd ? <Bell size={18} /> : <BellOff size={18} />}
+            </span>
+            <span className="contact-profile-row-copy">
+              <span className="contact-profile-row-title">Meldingen {dnd ? 'aan' : 'uit'}</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+          </button>
+          <button
+            type="button"
+            className="contact-profile-row-button"
+            onClick={() => {
+              closeProfileOverviewSheet();
+              onShowAllStarred?.();
+            }}
+          >
+            <span className="contact-profile-row-icon" aria-hidden="true"><StarOutline size={18} /></span>
+            <span className="contact-profile-row-copy">
+              <span className="contact-profile-row-title">Berichten met ster</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+          </button>
         </section>
 
         <section className="contact-profile-card contact-profile-card-danger contact-profile-card--profile-danger">

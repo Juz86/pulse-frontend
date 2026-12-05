@@ -7,6 +7,7 @@ import { Delete, Message, Trash2 } from '../components/Icons';
 import ChatInput from '../components/ChatInput';
 import ChatHeader from '../components/ChatHeader';
 import ConversationSearchPanel from '../components/ConversationSearchPanel';
+import AllStarredMessagesPanel from '../components/AllStarredMessagesPanel';
 import ChatSidebar from '../components/ChatSidebar';
 import MessageList from '../components/MessageList';
 import MsgContextMenu from '../components/MsgContextMenu';
@@ -96,6 +97,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [pinnedMsgs,     setPinnedMsgs]     = useState(() => { try { return JSON.parse(localStorage.getItem(`pulse_pinned_msgs_${user.uid}`) || '{}'); } catch { return {}; } });
   const [deleteConfirm,  setDeleteConfirm]  = useState(null); // { msgId, isOwn }
   const [showStarredMsgs, setShowStarredMsgs] = useState(false);
+  const [showAllStarredMessages, setShowAllStarredMessages] = useState(false);
   const [jumpToMsgId,     setJumpToMsgId]     = useState(null);
   const [conversationSelectionMode, setConversationSelectionMode] = useState(false);
   const [selectedConversationIds, setSelectedConversationIds] = useState([]);
@@ -781,6 +783,19 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       photoURL: contact?.photoURL || '',
     };
   }, [contactsByUid, getContactDisplayName]);
+  const allStarredMessages = useMemo(() => conversations.flatMap((conversation) => {
+    const source = conversation.id === activeConv?.id
+      ? messages
+      : readCachedMessages(user.uid, conversation.id);
+    return source
+      .filter((message) => starredMsgs.includes(message.id))
+      .map((message) => ({
+        conversation,
+        conversationName: getConvName(conversation),
+        senderName: message.senderName || '',
+        message,
+      }));
+  }).sort((left, right) => new Date(right.message.createdAt || 0) - new Date(left.message.createdAt || 0)), [activeConv?.id, conversations, getConvName, messages, starredMsgs, user.uid]);
   const browserCall = useBrowserCall({ user, resolvePeer: resolveCallPeer });
   const nativeCallE2eeReady = nativeCallCapabilities.e2eeRequired !== true || e2eeV2QaRuntime.ready;
   const nativeAudioCallingAvailable = nativeCallCapabilities.audio && nativeCallE2eeReady;
@@ -1039,6 +1054,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         onShowGroupInfo={(conv) => openConversationAndRun(conv, () => setShowGroupInfo(true))}
         onEnterMessageSelectionForConversation={openConversationForMessageSelection}
         onShowStarredForConversation={(conv) => openConversationAndRun(conv, openStarredMessages)}
+        onShowAllStarred={() => setShowAllStarredMessages(true)}
         onLeaveGroup={(conv) => openConversationAndRun(conv, leaveGroup)}
         conversationActionsRequest={headerConversationActions}
         onConversationActionsRequestHandled={() => setHeaderConversationActions(null)}
@@ -1053,6 +1069,17 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         getContactDisplayName={getContactDisplayName}
         setPhotoPreview={setPhotoPreview}
       />
+
+      {showAllStarredMessages && (
+        <AllStarredMessagesPanel
+          items={allStarredMessages}
+          onClose={() => setShowAllStarredMessages(false)}
+          onOpenMessage={async ({ conversation, message }) => {
+            setShowAllStarredMessages(false);
+            await openConversationAndRun(conversation, () => handleJumpToMsg(message.id));
+          }}
+        />
+      )}
 
       <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (

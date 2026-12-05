@@ -4067,6 +4067,28 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   align-items:center;
   align-self:center;
 }
+.conv-call-back-btn {
+  grid-row:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:30px;
+  padding:0 12px;
+  border:0;
+  border-radius:15px;
+  background:#1faa62;
+  color:#fff;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+  white-space:nowrap;
+  cursor:pointer;
+  box-shadow:0 3px 8px rgba(31,170,98,.22);
+}
+.conv-call-back-btn:hover { background:#198f53; }
+.conv-call-back-btn:focus-visible { outline:2px solid #6d5dfc; outline-offset:2px; }
 .conv-preview {
   grid-column:1;
   grid-row:2;

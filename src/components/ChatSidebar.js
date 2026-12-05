@@ -3143,6 +3143,17 @@ export default function ChatSidebar({
                 selectedConversationIds={selectedConversationIds}
                 minimizedNativeCall={minimizedNativeCall}
                 onToggleSelectConversation={onToggleConversationSelection}
+                onCallBack={(conv, otherUid, mediaType) => {
+                  if (!otherUid) return;
+                  const contact = contacts.find((candidate) => candidate.uid === otherUid);
+                  const callTarget = contact || {
+                    uid: otherUid,
+                    displayName: conv.name,
+                    photoURL: conv.photoURL || '',
+                  };
+                  if (mediaType === 'video') onStartVideoCall?.(callTarget);
+                  else onStartAudioCall?.(callTarget);
+                }}
                 getConvName={getConvName}
                 getOtherUid={getOtherUid}
                 getConvPhoto={getConvPhoto}

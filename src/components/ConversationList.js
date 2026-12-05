@@ -24,6 +24,7 @@ const ConversationList = React.memo(function ConversationList({
   selectedConversationIds,
   minimizedNativeCall,
   onToggleSelectConversation,
+  onCallBack,
   getConvName,
   getOtherUid,
   getConvPhoto,
@@ -152,6 +153,7 @@ const ConversationList = React.memo(function ConversationList({
             onRequestSwipeClose={() => setSwipedConvId((prev) => (prev === conv.id ? null : prev))}
             onToggleSelect={onToggleSelectConversation}
             onOpen={() => onOpen(conv)}
+            onCallBack={(mediaType) => onCallBack?.(conv, otherUid, mediaType)}
             onSwipeMoreActions={() => {
               setSwipedConvId(null);
               onSwipeMoreActions?.(conv, otherUid);

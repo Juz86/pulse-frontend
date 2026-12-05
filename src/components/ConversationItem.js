@@ -1,6 +1,6 @@
 // src/components/ConversationItem.js
 import React from 'react';
-import { Pin, MoreHoriz, PhoneEnd, PhoneMissed, PhoneOutgoing, Video } from '../components/Icons';
+import { Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Video } from '../components/Icons';
 import { buildConversationPreviewPresentation } from '../lib/e2ee/conversationSummaries';
 import UserAvatar from '../components/UserAvatar';
 import { formatConversationListTime } from '../utils';
@@ -25,6 +25,7 @@ function ConversationItemBase({
   onRequestSwipeClose,
   onToggleSelect,
   onOpen,
+  onCallBack,
   onSwipeMoreActions,
 }) {
   const SWIPE_ACTION_WIDTH = 92;
@@ -42,6 +43,11 @@ function ConversationItemBase({
     moved: false,
   });
   const conversationPreview = buildConversationPreviewPresentation(conv, { currentUid });
+  const canCallBack = !selectionMode
+    && !activeNativeCall
+    && !conv.isGroup
+    && conversationPreview.isCallSummary
+    && conversationPreview.callKind === 'missed_incoming';
   const reactionPreviewText = React.useMemo(() => {
     if (!conv.lastReactionEmoji || !conv.lastReactionReactorId) return '';
     const reactorName = conv.lastReactionReactorId === currentUid
@@ -203,8 +209,25 @@ function ConversationItemBase({
             {manuallyUnread && (
               <span className="unread-badge unread-badge--marked" aria-label="Gemarkeerd als ongelezen" />
             )}
-            {!manuallyUnread && unread > 0 && (
+            {!canCallBack && !manuallyUnread && unread > 0 && (
               <span className="unread-badge" aria-label={`${unread} ongelezen ${unread === 1 ? 'bericht' : 'berichten'}`}>{unread}</span>
+            )}
+            {canCallBack && (
+              <button
+                type="button"
+                className="conv-call-back-btn"
+                aria-label={`${conv.name} terugbellen`}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onCallBack?.(conversationPreview.isVideoCall ? 'video' : 'audio');
+                }}
+              >
+                {conversationPreview.isVideoCall
+                  ? <Video size={16} aria-hidden="true" />
+                  : <Phone size={15} aria-hidden="true" />}
+                <span>Bel terug</span>
+              </button>
             )}
           </div>
         </div>
@@ -347,6 +370,7 @@ const ConversationItem = React.memo(ConversationItemBase, (prev, next) =>
   prev.typingName       === next.typingName        &&
   prev.draftPreview     === next.draftPreview      &&
   prev.isPinned         === next.isPinned          &&
+  prev.activeNativeCall?.sessionId === next.activeNativeCall?.sessionId &&
   prev.currentUid       === next.currentUid        &&
   prev.isSwipedOpen     === next.isSwipedOpen      &&
   prev.selectionMode    === next.selectionMode     &&

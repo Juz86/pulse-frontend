@@ -1,0 +1,39 @@
+name: Announce Android Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Android versionCode dat al in de Play Store beschikbaar is
+        required: true
+        type: string
+      version_name:
+        description: Zichtbare versie, bijvoorbeeld 1.0.58
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    name: Send update notification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send release update push
+        env:
+          RELEASE_BROADCAST_URL: ${{ secrets.PULSE_RELEASE_BROADCAST_URL }}
+          RELEASE_BROADCAST_TOKEN: ${{ secrets.PULSE_RELEASE_BROADCAST_TOKEN }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          test -n "$RELEASE_BROADCAST_URL"
+          test -n "$RELEASE_BROADCAST_TOKEN"
+          case "$VERSION_CODE" in
+            ''|*[!0-9]*) exit 1 ;;
+          esac
+          curl --fail-with-body --silent --show-error \
+            --request POST "${RELEASE_BROADCAST_URL%/}/api/internal/release-update-push" \
+            --header "Authorization: Bearer $RELEASE_BROADCAST_TOKEN" \
+            --header 'Content-Type: application/json' \
+            --data "$(jq -nc --argjson latestVersionCode "$VERSION_CODE" --arg versionName "$VERSION_NAME" '{latestVersionCode: $latestVersionCode, versionName: $versionName}')"

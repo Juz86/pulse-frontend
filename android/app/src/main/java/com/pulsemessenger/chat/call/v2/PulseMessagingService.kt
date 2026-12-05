@@ -15,6 +15,11 @@ class PulseMessagingService : MessagingService() {
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
+        val appUpdate = PulseAppUpdatePushParser.parse(remoteMessage.data)
+        if (appUpdate != null) {
+            PulseAppUpdateNotifications.show(applicationContext, appUpdate)
+            return
+        }
         val friendRequest = PulseFriendRequestPushParser.parse(remoteMessage.data)
         if (friendRequest != null) {
             if (FirebaseAuth.getInstance().currentUser?.uid == friendRequest.recipientUid) {

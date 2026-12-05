@@ -15,7 +15,7 @@
     <string name="pulse_update_channel_name">Pulse-updates</string>
     <string name="pulse_update_channel_description">Meldingen wanneer een nieuwe Pulse-versie beschikbaar is</string>
     <string name="pulse_update_notification_title">Pulse bijwerken</string>
-    <string name="pulse_update_notification_body">Versie %1$s is beschikbaar. Werk Pulse bij voor de nieuwste verbeteringen.</string>
+    <string name="pulse_update_notification_body">Werk Pulse bij voor de nieuwste functies en verbeteringen.</string>
     <string name="pulse_message_you">Jij</string>
     <string name="pulse_notification_call_back">Terugbellen</string>
     <string name="pulse_notification_message">Bericht</string>

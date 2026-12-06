@@ -305,6 +305,7 @@ function MainApp() {
   const [parentActivityBadge, setParentActivityBadge] = useState(0);
   const [parentToast,         setParentToast]         = useState(null);
   const [pendingConvId,       setPendingConvId]       = useState(urlParams.get('convId') || null);
+  const [pendingSystemChat, setPendingSystemChat] = useState(false);
   const [serviceTransportReady, setServiceTransportReady] = useState(false);
   const [realtimeSocket, setRealtimeSocket] = useState(null);
   const [appUpdate, setAppUpdate] = useState({
@@ -685,6 +686,7 @@ function MainApp() {
             authHeader,
             uid: firebaseUser.uid,
             onOpenConversation: (convId) => setPendingConvId(convId),
+            onOpenSystemChat: () => setPendingSystemChat(true),
           });
 
           // Profiel opslaan in backend
@@ -1076,7 +1078,7 @@ function MainApp() {
           </>
         )
         : <>
-            <ChatScreen user={user} socket={realtimeSocket} onlineUsers={onlineUsers} inactiveUsers={inactiveUsers} isParent={userRole === 'parent'} parentActivityBadge={parentActivityBadge} parentToast={parentToast} onDismissParentToast={() => setParentToast(null)} onOpenDashboard={() => setShowParentDashboard(true)} showParentDashboard={showParentDashboard} setShowParentDashboard={setShowParentDashboard} onParentActivitiesViewed={() => setParentActivityBadge(0)} initialConvId={pendingConvId} onConvIdHandled={() => setPendingConvId(null)} serviceTransportReady={serviceTransportReady} minimizedNativeCall={minimizedNativeCall} />
+            <ChatScreen user={user} socket={realtimeSocket} onlineUsers={onlineUsers} inactiveUsers={inactiveUsers} isParent={userRole === 'parent'} parentActivityBadge={parentActivityBadge} parentToast={parentToast} onDismissParentToast={() => setParentToast(null)} onOpenDashboard={() => setShowParentDashboard(true)} showParentDashboard={showParentDashboard} setShowParentDashboard={setShowParentDashboard} onParentActivitiesViewed={() => setParentActivityBadge(0)} initialConvId={pendingConvId} onConvIdHandled={() => setPendingConvId(null)} openSystemChat={pendingSystemChat} onSystemChatHandled={() => setPendingSystemChat(false)} serviceTransportReady={serviceTransportReady} minimizedNativeCall={minimizedNativeCall} />
           </>
       }
     </div>

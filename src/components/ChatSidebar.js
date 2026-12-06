@@ -204,6 +204,8 @@ export default function ChatSidebar({
   inactiveUsers,
   dnd,
   onToggleDnd,
+  announcementNotifications = true,
+  onToggleAnnouncementNotifications,
   searchQuery,
   setSearchQuery,
   activeTab,
@@ -320,6 +322,8 @@ export default function ChatSidebar({
   setShowAvatarBuilder,
   onProfileHistoryOpen,
   onRequestSettingsLogout,
+  onOpenPulseAdmin,
+  isPulseAdmin = false,
   // contact actions
   onAcceptFriendRequest,
   onDeclineFriendRequest,
@@ -477,20 +481,22 @@ export default function ChatSidebar({
   const requestsSheetVisible = showFriendRequestsPanel || requestsSheetClosing;
   const contactSheetVisible = !!contactMenu;
   const conversationSheetVisible = !!convActionsSheet;
-  const embeddedSettingsActive = showProfile && (profileTab === 'overview' || profileTab === 'account' || profileTab === 'geschiedenis' || profileTab === 'styling' || profileTab === 'geblokkeerd');
+  const embeddedSettingsActive = showProfile && (profileTab === 'overview' || profileTab === 'account' || profileTab === 'geschiedenis' || profileTab === 'styling' || profileTab === 'geblokkeerd' || profileTab === 'notifications');
   const settingsSheetVisible = embeddedSettingsActive || profileSheetClosing;
   const settingsProfilePageVisible = embeddedSettingsActive && profileTab === 'overview';
   const accountProfilePageVisible = embeddedSettingsActive && profileTab === 'account';
   const historyProfilePageVisible = embeddedSettingsActive && profileTab === 'geschiedenis';
   const stylingProfilePageVisible = embeddedSettingsActive && profileTab === 'styling';
   const blockedProfilePageVisible = embeddedSettingsActive && profileTab === 'geblokkeerd';
+  const notificationsProfilePageVisible = embeddedSettingsActive && profileTab === 'notifications';
   const parentPortalPageVisible = showParentDashboard || parentPortalSheetClosing;
   const contactActionsPageVisible = contactSheetVisible;
   const conversationActionsPageVisible = conversationSheetVisible;
-  const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
+  const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || notificationsProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
   const profileSections = useMemo(() => ([
     { id: 'styling', icon: <Palette size={18} aria-hidden="true" />, label: 'Vormgeving', description: 'Chatachtergrond en sfeer' },
     { id: 'geblokkeerd', icon: <Block size={18} aria-hidden="true" />, label: 'Geblokkeerd', description: 'Beheer geblokkeerde contacten' },
+    { id: 'notifications', icon: <Bell size={18} aria-hidden="true" />, label: 'Meldingen', description: 'Kies welke meldingen je ontvangt' },
     ...(isParent ? [{ id: 'geschiedenis', icon: <Clock size={18} aria-hidden="true" />, label: 'Privacy', description: 'Jij bepaalt' }] : []),
   ]), [isParent]);
   const activeProfileSection = profileSections.find((section) => section.id === profileTab) || null;
@@ -561,7 +567,7 @@ export default function ChatSidebar({
     </div>
   );
   const renderSettingsOverviewSheet = () => {
-    const rowSections = profileSections.filter((section) => section.id !== 'geschiedenis');
+    const rowSections = profileSections.filter((section) => !['geschiedenis', 'notifications'].includes(section.id));
     const privacySection = profileSections.find((section) => section.id === 'geschiedenis');
     const renderOverviewRow = (section, extraClassName = '') => (
       <button
@@ -686,6 +692,19 @@ export default function ChatSidebar({
           <button
             type="button"
             className="contact-profile-row-button"
+            onClick={() => setProfileTab?.('notifications')}
+          >
+            <span className="contact-profile-row-icon" aria-hidden="true">
+              {dnd ? <Bell size={18} /> : <BellOff size={18} />}
+            </span>
+            <span className="contact-profile-row-copy">
+              <span className="contact-profile-row-title">Meldingen {dnd ? 'aan' : 'uit'}</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+          </button>
+          <button
+            type="button"
+            className="contact-profile-row-button"
             onClick={() => {
               closeProfileOverviewSheet();
               onShowAllStarred?.({ returnToSettings: true });
@@ -697,19 +716,11 @@ export default function ChatSidebar({
             </span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>
-          <button
-            type="button"
-            className={`contact-profile-row-button${dnd ? '' : ' danger'}`}
-            onClick={() => onToggleDnd?.()}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true">
-              {dnd ? <Bell size={18} /> : <BellOff size={18} />}
-            </span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Meldingen {dnd ? 'aan' : 'uit'}</span>
-            </span>
+          {isPulseAdmin && <button type="button" className="contact-profile-row-button" onClick={() => { closeProfileOverviewSheet(); onOpenPulseAdmin?.(); }}>
+            <span className="contact-profile-row-icon" aria-hidden="true">✦</span>
+            <span className="contact-profile-row-copy"><span className="contact-profile-row-title">Pulse Beheer</span></span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
+          </button>}
           {privacySection ? renderOverviewRow(privacySection) : null}
         </section>
 
@@ -1544,6 +1555,23 @@ export default function ChatSidebar({
     >
       {children}
     </ProfilePageShell>
+  );
+  const renderSettingsNotificationsSheet = () => renderSettingsSubpageShell(
+    'Meldingen',
+    'Kies welke meldingen Pulse voor je mag tonen.',
+    <section className="contact-profile-card settings-notifications-card">
+      <button type="button" className="settings-notification-choice" onClick={() => onToggleDnd?.()}>
+        <span className="contact-profile-row-icon" aria-hidden="true">{dnd ? <Bell size={18} /> : <BellOff size={18} />}</span>
+        <span className="contact-profile-row-copy"><span className="contact-profile-row-title">Alle meldingen</span><span className="settings-notification-choice-description">{dnd ? 'Aan — berichten en oproepen mogen meldingen tonen.' : 'Uit — Pulse toont tijdelijk geen meldingen.'}</span></span>
+        <span className={`settings-notification-choice-state${dnd ? ' is-on' : ''}`}>{dnd ? 'Aan' : 'Uit'}</span>
+      </button>
+      <button type="button" className="settings-notification-choice" onClick={() => onToggleAnnouncementNotifications?.()}>
+        <span className="contact-profile-row-icon" aria-hidden="true">{announcementNotifications ? <Bell size={18} /> : <BellOff size={18} />}</span>
+        <span className="contact-profile-row-copy"><span className="contact-profile-row-title">Pulse-aankondigingen</span><span className="settings-notification-choice-description">{announcementNotifications ? 'Aan — tips, updates, storingen en veiligheidsberichten.' : 'Uit — de officiële Pulse-chat blijft wel beschikbaar.'}</span></span>
+        <span className={`settings-notification-choice-state${announcementNotifications ? ' is-on' : ''}`}>{announcementNotifications ? 'Aan' : 'Uit'}</span>
+      </button>
+    </section>,
+    'settings-notifications-page',
   );
   const renderSettingsHistorySheet = () => {
     const isParentAccount = selectedPrivacyAccountUid === 'parent';
@@ -3566,6 +3594,7 @@ export default function ChatSidebar({
       {historyProfilePageVisible && isParent ? renderSettingsHistorySheet() : null}
       {stylingProfilePageVisible ? renderSettingsStylingSheet() : null}
       {blockedProfilePageVisible ? renderSettingsBlockedSheet() : null}
+      {notificationsProfilePageVisible ? renderSettingsNotificationsSheet() : null}
       {parentPortalPageVisible ? (
         <ParentDashboard
           user={user}

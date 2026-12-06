@@ -1,6 +1,6 @@
 // src/components/ConversationItem.js
 import React from 'react';
-import { Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Video } from '../components/Icons';
+import { Check, Message, Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Video } from '../components/Icons';
 import { buildConversationPreviewPresentation } from '../lib/e2ee/conversationSummaries';
 import UserAvatar from '../components/UserAvatar';
 import { formatConversationListTime } from '../utils';
@@ -43,6 +43,7 @@ function ConversationItemBase({
     moved: false,
   });
   const conversationPreview = buildConversationPreviewPresentation(conv, { currentUid });
+  const isPulseSystem = conv.isPulseSystem === true;
   const canCallBack = !selectionMode
     && !activeNativeCall
     && !conv.isGroup
@@ -146,6 +147,31 @@ function ConversationItemBase({
     pointerStateRef.current.active = false;
     if (!isSwipedOpen) setSwipeOffset(0);
   };
+
+  if (isPulseSystem) {
+    return (
+      <button
+        type="button"
+        className={`conv-item conv-item--pulse-system ${isActive ? 'active' : ''}`}
+        aria-label="Open officiële Pulse-aankondigingen"
+        onClick={onOpen}
+      >
+        <span className="pulse-system-avatar" aria-hidden="true"><Message size={22} /></span>
+        <span className="conv-info">
+          <span className="conv-name-row">
+            <span className="conv-name">Pulse <span className="pulse-system-verified"><Check size={11} /></span></span>
+            {(conv.updatedAt || conv.lastMessageAt) && (
+              <span className="conv-meta"><span className="conv-meta-time">{formatConversationListTime(conv.updatedAt || conv.lastMessageAt)}</span></span>
+            )}
+          </span>
+          <span className="conv-preview conv-preview--pulse-system">
+            <Shield size={15} aria-hidden="true" />
+            <span className="conv-preview-text">{conv.lastMessage || 'Officiële aankondigingen'}</span>
+          </span>
+        </span>
+      </button>
+    );
+  }
 
   return (
     <div

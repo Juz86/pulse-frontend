@@ -68,7 +68,9 @@ const ConversationList = React.memo(function ConversationList({
         const matchSearch = !normalizedSearch ||
           getConvName(conv).toLowerCase().includes(normalizedSearch) ||
           (conv.lastMessage || '').toLowerCase().includes(normalizedSearch);
-        const matchFilter = chatFilter === 'all'
+        const matchFilter = conv.isPulseSystem
+          ? chatFilter === 'all'
+          : chatFilter === 'all'
           || (chatFilter === 'groepen' && conv.isGroup && (!selectedGroupId || conv.id === selectedGroupId))
           || convLabels[conv.id] === chatFilter;
         return matchSearch && matchFilter;

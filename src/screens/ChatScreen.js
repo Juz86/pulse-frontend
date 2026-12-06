@@ -8,6 +8,8 @@ import ChatInput from '../components/ChatInput';
 import ChatHeader from '../components/ChatHeader';
 import ConversationSearchPanel from '../components/ConversationSearchPanel';
 import AllStarredMessagesPanel from '../components/AllStarredMessagesPanel';
+import PulseAdminPanel from '../components/PulseAdminPanel';
+import PulseSystemChat from '../components/PulseSystemChat';
 import ChatSidebar from '../components/ChatSidebar';
 import MessageList from '../components/MessageList';
 import MsgContextMenu from '../components/MsgContextMenu';
@@ -22,7 +24,8 @@ import useRealtimeSync from '../hooks/useRealtimeSync';
 import useBrowserCall from '../hooks/useBrowserCall';
 import useAndroidE2eeV2QaRuntime from '../hooks/useAndroidE2eeV2QaRuntime';
 import useSwipeBack from '../hooks/useSwipeBack';
-import { auth } from '../firebase';
+import { auth, db } from '../firebase';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
   addNativeCallStatusListener,
   consumeNativeCallFollowUpAction,
@@ -39,7 +42,7 @@ import { clearPulseUserStorage, copyTextToClipboard, readCachedMessages, writeCa
 
 const ChatModals = lazy(() => import('../components/ChatModals'));
 
-export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, serviceTransportReady = false, minimizedNativeCall = null }) {
+export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, openSystemChat = false, onSystemChatHandled, serviceTransportReady = false, minimizedNativeCall = null }) {
   const messageEditingEnabled = useFeatureFlag('message_editing');
   const draftIndicatorsEnabled = useFeatureFlag('draft_indicators');
   const markConversationUnreadEnabled = useFeatureFlag('mark_conversation_unread');
@@ -84,6 +87,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [forwardMsg,     setForwardMsg]     = useState(null);
   const [dnd, setDnd]   = useState(() => localStorage.getItem('pulse_dnd') === '1');
   const dndRef           = useRef(dnd);
+  const [announcementNotifications, setAnnouncementNotifications] = useState(true);
   const [showNewGroup,   setShowNewGroup]   = useState(false);
   const [groupName,      setGroupName]      = useState('');
   const [groupMembers,   setGroupMembers]   = useState([]);
@@ -98,6 +102,10 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [deleteConfirm,  setDeleteConfirm]  = useState(null); // { msgId, isOwn }
   const [showStarredMsgs, setShowStarredMsgs] = useState(false);
   const [showAllStarredMessages, setShowAllStarredMessages] = useState(false);
+  const [showPulseAdmin, setShowPulseAdmin] = useState(false);
+  const [showPulseSystemChat, setShowPulseSystemChat] = useState(false);
+  const [systemAnnouncements, setSystemAnnouncements] = useState([]);
+  const [isPulseAdmin, setIsPulseAdmin] = useState(false);
   const [allStarredReturnToSettings, setAllStarredReturnToSettings] = useState(false);
   const [jumpToMsgId,     setJumpToMsgId]     = useState(null);
   const [conversationSelectionMode, setConversationSelectionMode] = useState(false);
@@ -178,6 +186,24 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     dndRef.current = next; setDnd(next);
     localStorage.setItem('pulse_dnd', next ? '1' : '0');
   }
+  useEffect(() => {
+    let active = true;
+    getDoc(doc(db, 'users', user.uid)).then((snapshot) => {
+      if (!active || !snapshot.exists()) return;
+      setAnnouncementNotifications(snapshot.data()?.notificationPreferences?.announcements !== false);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user.uid]);
+  const toggleAnnouncementNotifications = useCallback(async () => {
+    const next = !announcementNotifications;
+    setAnnouncementNotifications(next);
+    try {
+      await updateDoc(doc(db, 'users', user.uid), { 'notificationPreferences.announcements': next });
+    } catch {
+      setAnnouncementNotifications(!next);
+      showErrToast('Meldingsvoorkeur opslaan mislukt.');
+    }
+  }, [announcementNotifications, showErrToast, user.uid]);
   function persistMutedConversationIds(nextIds) {
     mutedConversationIdsRef.current = nextIds;
     setMutedConversationIds(nextIds);
@@ -417,6 +443,11 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   });
 
   useEffect(() => {
+    if (!openSystemChat) return;
+    setShowPulseSystemChat(true); setShowPulseAdmin(false); setActiveConv(null); onSystemChatHandled?.();
+  }, [openSystemChat, onSystemChatHandled, setActiveConv]);
+
+  useEffect(() => {
     let mounted = true;
     let listener = null;
     addNativeChatBackListener(() => {
@@ -500,9 +531,48 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   }, [user.uid]);
 
   const openConversationWithUnreadClear = useCallback(async (conversation) => {
+    if (conversation?.isPulseSystem) {
+      setShowPulseSystemChat(true);
+      setShowPulseAdmin(false);
+      setActiveConv(null);
+      return;
+    }
     clearManuallyUnreadConversation(conversation?.id);
     return openConversation(conversation);
-  }, [clearManuallyUnreadConversation, openConversation]);
+  }, [clearManuallyUnreadConversation, openConversation, setActiveConv]);
+
+  const refreshSystemAnnouncements = useCallback(() => {
+    let active = true;
+    user.getIdToken().then((token) => fetch(`${BACKEND_URL}/api/announcements`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })).then((response) => response.ok ? response.json() : { announcements: [] })
+      .then((value) => { if (active) setSystemAnnouncements(Array.isArray(value.announcements) ? value.announcements : []); })
+      .catch(() => { if (active) setSystemAnnouncements([]); });
+    return () => { active = false; };
+  }, [user]);
+
+  useEffect(() => refreshSystemAnnouncements(), [refreshSystemAnnouncements]);
+
+  useEffect(() => {
+    let active = true;
+    user.getIdToken().then((token) => fetch(`${BACKEND_URL}/api/admin/announcements/access`, { headers: { Authorization: `Bearer ${token}` } }))
+      .then((response) => response.ok ? response.json() : { isPulseAdmin: false })
+      .then((value) => { if (active) setIsPulseAdmin(value.isPulseAdmin === true); })
+      .catch(() => { if (active) setIsPulseAdmin(false); });
+    return () => { active = false; };
+  }, [user]);
+
+  const chatListConversations = useMemo(() => {
+    const latest = systemAnnouncements[0] || null;
+    const systemConversation = {
+      id: 'pulse-system', isGroup: true, isPulseSystem: true, groupName: 'Pulse',
+      members: [user.uid], memberNames: { [user.uid]: 'Pulse' },
+      lastMessage: latest?.title || 'Officiële aankondigingen',
+      lastMessageAt: latest?.publishedAt || latest?.createdAt || '1970-01-01T00:00:00.000Z',
+      updatedAt: latest?.publishedAt || latest?.createdAt || '1970-01-01T00:00:00.000Z',
+    };
+    return [...conversations.filter((conversation) => conversation.id !== systemConversation.id), systemConversation];
+  }, [conversations, systemAnnouncements, user.uid]);
 
   const formatDraftPreview = useCallback((value) => String(value || '')
     .replace(/\s+/g, ' ')
@@ -907,13 +977,14 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         user={user}
         onlineUsers={onlineUsers} inactiveUsers={inactiveUsers}
         dnd={dnd} onToggleDnd={toggleDnd}
+        announcementNotifications={announcementNotifications} onToggleAnnouncementNotifications={toggleAnnouncementNotifications}
         searchQuery={searchQuery} setSearchQuery={setSearchQuery}
         activeTab={activeTab} setActiveTab={setActiveTab}
         chatFilter={chatFilter} setChatFilter={setChatFilter}
         selectedGroupId={selectedGroupId} setSelectedGroupId={setSelectedGroupId}
         friendRequests={friendRequests} sentFriendRequests={sentFriendRequests}
         showFriendRequestsPanel={showFriendRequestsPanel} setShowFriendRequestsPanel={setShowFriendRequestsPanel}
-        contacts={contacts} conversations={conversations}
+        contacts={contacts} conversations={chatListConversations}
         sharingContact={sharingContact} setSharingContact={setSharingContact}
         shareRecipients={shareRecipients} setShareRecipients={setShareRecipients}
         onShareContact={sendContactCard}
@@ -1059,6 +1130,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
           setAllStarredReturnToSettings(Boolean(options.returnToSettings));
           setShowAllStarredMessages(true);
         }}
+        onOpenPulseAdmin={() => { setShowPulseAdmin(true); setActiveConv(null); }}
+        isPulseAdmin={isPulseAdmin}
         onLeaveGroup={(conv) => openConversationAndRun(conv, leaveGroup)}
         conversationActionsRequest={headerConversationActions}
         onConversationActionsRequestHandled={() => setHeaderConversationActions(null)}
@@ -1094,7 +1167,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         />
       )}
 
-      <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
+      {showPulseSystemChat ? <PulseSystemChat user={user} onClose={() => setShowPulseSystemChat(false)} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (
           <div className="empty-state" role="status" aria-live="polite" aria-labelledby="chat-empty-title" aria-describedby="chat-empty-description">
             <div className="empty-icon" aria-hidden="true"><Message size={48} /></div>
@@ -1223,7 +1296,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
             })()}
           </>
         )}
-      </main>
+      </main>}
 
       {activeConv && (showChatSearch || showStarredMsgs) && (
         <ConversationSearchPanel

@@ -76,7 +76,7 @@ async function registerWebPush({ messaging, vapidKey, backendUrl, authHeader, ui
   return { token, transport: 'fcm_web' };
 }
 
-async function registerNativePush({ onOpenConversation }) {
+async function registerNativePush({ onOpenConversation, onOpenSystemChat }) {
   const [{ Capacitor }, { PushNotifications }] = await Promise.all([
     import('@capacitor/core'),
     import('@capacitor/push-notifications'),
@@ -119,6 +119,7 @@ async function registerNativePush({ onOpenConversation }) {
 
   await addListener('pushNotificationActionPerformed', (event) => {
     const data = event?.notification?.data || {};
+    if (data?.open === 'pulse_system_chat' && typeof onOpenSystemChat === 'function') return onOpenSystemChat();
     const convId = data?.convId;
     if (convId && typeof onOpenConversation === 'function') {
       onOpenConversation(convId);
@@ -181,12 +182,13 @@ export async function setupPulsePushNotifications({
   authHeader,
   uid,
   onOpenConversation,
+  onOpenSystemChat,
 }) {
   if (!uid || !authHeader?.Authorization) return () => {};
 
   if (isNativePulseEnvironment()) {
     try {
-      const nativeSetup = await registerNativePush({ onOpenConversation });
+      const nativeSetup = await registerNativePush({ onOpenConversation, onOpenSystemChat });
       return async () => {
         await nativeSetup?.cleanup?.();
       };

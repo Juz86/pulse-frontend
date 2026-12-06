@@ -21219,3 +21219,95 @@ html.pulse-platform-android .chat-message-selection-bar {
     padding-bottom:24px;
   }
 }
+/* Official, read-only Pulse announcement channel. */
+.conv-item--pulse-system {
+  width:100%;
+  border:0;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  font:inherit;
+}
+.conv-item--pulse-system::after { left:74px; }
+.pulse-system-avatar,
+.pulse-system-header-avatar {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  border-radius:50%;
+  color:#fff;
+  background:linear-gradient(135deg, #735cff, #a14dea);
+  box-shadow:0 8px 18px rgba(109,74,255,.28);
+}
+.pulse-system-avatar { width:48px; height:48px; }
+.pulse-system-header-avatar { width:42px; height:42px; }
+.pulse-system-verified {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  color:#fff;
+  background:#6d4aff;
+  vertical-align:middle;
+}
+.conv-preview--pulse-system { color:#6d4aff; gap:5px; }
+.pulse-system-header strong { display:flex; align-items:center; gap:5px; color:var(--pulse-purple, #6d4aff); }
+.pulse-system-header-copy { min-width:0; }
+.pulse-system-header-copy > div { margin-top:2px; color:var(--text3); font-size:12px; }
+.pulse-system-list { padding:20px clamp(16px, 3vw, 34px); }
+.pulse-system-message { max-width:min(620px, 92%); border:1px solid rgba(109, 74, 255, .18); box-shadow:0 8px 22px rgba(56,43,101,.06); }
+.pulse-system-message strong { color:var(--text); font-size:16px; }
+.pulse-system-message p { margin:9px 0 0; white-space:pre-wrap; line-height:1.52; }
+.pulse-system-message-meta { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; color:var(--text2); font-size:12px; }
+.pulse-system-type { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:4px 9px; background:#eee9ff; color:#6246d8; font-weight:700; }
+.pulse-system-type--veiligheid { background: #ddf8ee; color: #087b54; }
+.pulse-system-type--storing { background: #fff0dd; color: #b15b00; }
+.pulse-system-type--update { background: #e4efff; color: #175ab4; }
+.pulse-admin-content {
+  width:min(760px, 100%);
+  box-sizing:border-box;
+  margin:0 auto;
+  padding:clamp(18px, 3vw, 34px);
+  display:grid;
+  gap:18px;
+  overflow:auto;
+}
+.pulse-admin-card {
+  border:1px solid rgba(89,67,158,.14);
+  border-radius:20px;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 12px 28px rgba(57,39,105,.07);
+  padding:clamp(18px, 3vw, 26px);
+}
+.pulse-admin-card-heading { display:flex; align-items:flex-start; gap:11px; margin-bottom:18px; color:#6d4aff; }
+.pulse-admin-card-heading h2 { margin:0; color:var(--text); font-size:18px; }
+.pulse-admin-card-heading p,
+.pulse-admin-assistant-note { margin:4px 0 0; color:var(--text3); font-size:13px; line-height:1.45; }
+.pulse-admin-card label { display:block; margin:15px 0 7px; color:var(--text2); font-size:13px; font-weight:700; }
+.pulse-admin-card input,
+.pulse-admin-card select,
+.pulse-admin-card textarea { width:100%; box-sizing:border-box; border:1px solid rgba(89,67,158,.23); border-radius:12px; background:#fff; color:var(--text); padding:11px 12px; font:inherit; }
+.pulse-admin-card textarea { min-height:106px; resize:vertical; line-height:1.45; }
+.pulse-admin-card .btn-primary { margin-top:16px; }
+.pulse-admin-preview { border-color:rgba(109,74,255,.28); }
+.pulse-admin-preview-status { margin-top:16px; padding:11px 12px; border-radius:12px; background:#f2efff; color:#544092; font-size:13px; line-height:1.4; }
+.settings-notification-choice {
+  width:100%;
+  border:0;
+  border-bottom:1px solid rgba(89,67,158,.12);
+  background:transparent;
+  color:inherit;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 0;
+  text-align:left;
+  cursor:pointer;
+}
+.settings-notification-choice:last-child { border-bottom:0; }
+.settings-notification-choice-description { display:block; margin-top:3px; color:var(--text3); font-size:12px; font-weight:400; line-height:1.4; }
+.settings-notification-choice-state { margin-left:auto; color:var(--text3); font-size:13px; font-weight:700; }
+.settings-notification-choice-state.is-on { color:#16845f; }

@@ -1005,10 +1005,6 @@ export default function useConversations({
   function sendEditedMessage() {
     const socket = getSocket();
     if (editSubmitting || !editingMsg || !text.trim()) return;
-    if (usesV2Protocol(activeConv) && activeConv?.isGroup) {
-      showErrToast('Berichten bewerken in groeps-E2EE komt in de volgende beveiligde stap.');
-      return;
-    }
     if (usesV2Protocol(activeConv)) {
       const trimmed = text.trim();
       const editedMessageId = editingMsg.id;
@@ -1258,10 +1254,6 @@ export default function useConversations({
 
   function sendContactCardToConversation(conv, sharedContact) {
     const socket = getSocket();
-    if (usesV2Protocol(conv) && conv?.isGroup) {
-      showErrToast('Contacten delen in groeps-E2EE komt in de volgende beveiligde stap.');
-      return;
-    }
     if ((!usesV2Protocol(conv) && !socket?.connected && !shouldUseServiceTransport(conv)) || !conv || !sharedContact) return;
 
     const normalizedSharedContact = {
@@ -1483,10 +1475,6 @@ export default function useConversations({
   function toggleReaction(msgId, emoji) {
     const socket = getSocket();
     if (!activeConv) return;
-    if (usesV2Protocol(activeConv) && activeConv?.isGroup) {
-      showErrToast('Reacties in groeps-E2EE komen in de volgende beveiligde stap.');
-      return;
-    }
     const targetText = getMessageDisplayText(messages.find((message) => message.id === msgId));
     const applyReactionPreview = (reactions, reactionAt = null) => {
       setConversations((previous) => applyConversationReactionSummaryToList(
@@ -1560,10 +1548,6 @@ export default function useConversations({
 
   async function forwardToConv(conv) {
     const socket = getSocket();
-    if (usesV2Protocol(conv) && conv?.isGroup) {
-      showErrToast('Doorsturen in groeps-E2EE komt in de volgende beveiligde stap.');
-      return;
-    }
     if ((!usesV2Protocol(conv) && !socket?.connected && !shouldUseServiceTransport(conv)) || !forwardMsg) return;
     const recipientUserIds = getConversationRecipients(conv);
     const forwardPayload = buildForwardServicePayload(forwardMsg);

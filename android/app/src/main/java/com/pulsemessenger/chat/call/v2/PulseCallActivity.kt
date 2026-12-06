@@ -115,6 +115,20 @@ class PulseCallActivity : ComponentActivity() {
         if (granted) action?.invoke()
     }
 
+    override fun onStop() {
+        super.onStop()
+
+        // A completed-call card is useful while it is on screen, but must not
+        // remain as a stale activity behind Pulse. Otherwise a later lifecycle
+        // event such as a rotation can bring that old card back over the screen
+        // the user was using.
+        if (!isChangingConfigurations &&
+            PulseCallCoordinator.instance.state.value.terminalPresentation() != null
+        ) {
+            finish()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

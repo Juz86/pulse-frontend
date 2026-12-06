@@ -98,6 +98,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [deleteConfirm,  setDeleteConfirm]  = useState(null); // { msgId, isOwn }
   const [showStarredMsgs, setShowStarredMsgs] = useState(false);
   const [showAllStarredMessages, setShowAllStarredMessages] = useState(false);
+  const [allStarredReturnToSettings, setAllStarredReturnToSettings] = useState(false);
   const [jumpToMsgId,     setJumpToMsgId]     = useState(null);
   const [conversationSelectionMode, setConversationSelectionMode] = useState(false);
   const [selectedConversationIds, setSelectedConversationIds] = useState([]);
@@ -1054,7 +1055,10 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         onShowGroupInfo={(conv) => openConversationAndRun(conv, () => setShowGroupInfo(true))}
         onEnterMessageSelectionForConversation={openConversationForMessageSelection}
         onShowStarredForConversation={(conv) => openConversationAndRun(conv, openStarredMessages)}
-        onShowAllStarred={() => setShowAllStarredMessages(true)}
+        onShowAllStarred={(options = {}) => {
+          setAllStarredReturnToSettings(Boolean(options.returnToSettings));
+          setShowAllStarredMessages(true);
+        }}
         onLeaveGroup={(conv) => openConversationAndRun(conv, leaveGroup)}
         conversationActionsRequest={headerConversationActions}
         onConversationActionsRequestHandled={() => setHeaderConversationActions(null)}
@@ -1073,9 +1077,18 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       {showAllStarredMessages && (
         <AllStarredMessagesPanel
           items={allStarredMessages}
-          onClose={() => setShowAllStarredMessages(false)}
+          onClose={() => {
+            const returnToSettings = allStarredReturnToSettings;
+            setShowAllStarredMessages(false);
+            setAllStarredReturnToSettings(false);
+            if (returnToSettings) {
+              setProfileTab('overview');
+              setShowProfile(true);
+            }
+          }}
           onOpenMessage={async ({ conversation, message }) => {
             setShowAllStarredMessages(false);
+            setAllStarredReturnToSettings(false);
             await openConversationAndRun(conversation, () => handleJumpToMsg(message.id));
           }}
         />

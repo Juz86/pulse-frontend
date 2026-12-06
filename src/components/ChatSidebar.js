@@ -407,6 +407,7 @@ export default function ChatSidebar({
   const [pendingColor, setPendingColor] = useState(null);
   const [pendingPhoto, setPendingPhoto] = useState(null);
   const [settingsNameEditing, setSettingsNameEditing] = useState(false);
+  const [requestsReturnToSettings, setRequestsReturnToSettings] = useState(false);
   const moreActionsMenuRef = useRef(null);
   const profilePanelRef = useRef(null);
   const parentPortalPanelRef = useRef(null);
@@ -488,9 +489,9 @@ export default function ChatSidebar({
   const conversationActionsPageVisible = conversationSheetVisible;
   const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
   const profileSections = useMemo(() => ([
-    ...(isParent ? [{ id: 'geschiedenis', icon: <Clock size={18} aria-hidden="true" />, label: 'Privacy', description: 'Jij bepaalt' }] : []),
     { id: 'styling', icon: <Palette size={18} aria-hidden="true" />, label: 'Vormgeving', description: 'Chatachtergrond en sfeer' },
     { id: 'geblokkeerd', icon: <Block size={18} aria-hidden="true" />, label: 'Geblokkeerd', description: 'Beheer geblokkeerde contacten' },
+    ...(isParent ? [{ id: 'geschiedenis', icon: <Clock size={18} aria-hidden="true" />, label: 'Privacy', description: 'Jij bepaalt' }] : []),
   ]), [isParent]);
   const activeProfileSection = profileSections.find((section) => section.id === profileTab) || null;
   const isChildAccount = !!user?.email?.endsWith('@pulse.internal');
@@ -560,7 +561,8 @@ export default function ChatSidebar({
     </div>
   );
   const renderSettingsOverviewSheet = () => {
-    const rowSections = profileSections;
+    const rowSections = profileSections.filter((section) => section.id !== 'geschiedenis');
+    const privacySection = profileSections.find((section) => section.id === 'geschiedenis');
     const renderOverviewRow = (section, extraClassName = '') => (
       <button
         key={section.id}
@@ -668,6 +670,7 @@ export default function ChatSidebar({
             type="button"
             className="contact-profile-row-button"
             onClick={() => {
+              setRequestsReturnToSettings(true);
               closeProfileOverviewSheet();
               setProfileTab?.('overview');
               setActiveTab('contacts');
@@ -677,6 +680,20 @@ export default function ChatSidebar({
             <span className="contact-profile-row-icon" aria-hidden="true"><Heart size={18} /></span>
             <span className="contact-profile-row-copy">
               <span className="contact-profile-row-title">Vriendschapsverzoeken</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+          </button>
+          <button
+            type="button"
+            className="contact-profile-row-button"
+            onClick={() => {
+              closeProfileOverviewSheet();
+              onShowAllStarred?.({ returnToSettings: true });
+            }}
+          >
+            <span className="contact-profile-row-icon" aria-hidden="true"><StarOutline size={18} /></span>
+            <span className="contact-profile-row-copy">
+              <span className="contact-profile-row-title">Berichten met ster</span>
             </span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>
@@ -693,20 +710,7 @@ export default function ChatSidebar({
             </span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>
-          <button
-            type="button"
-            className="contact-profile-row-button"
-            onClick={() => {
-              closeProfileOverviewSheet();
-              onShowAllStarred?.();
-            }}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true"><StarOutline size={18} /></span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Berichten met ster</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
+          {privacySection ? renderOverviewRow(privacySection) : null}
         </section>
 
         <section className="contact-profile-card contact-profile-card-danger contact-profile-card--profile-danger">
@@ -1230,15 +1234,15 @@ export default function ChatSidebar({
       titleId="requests-title"
       title="Verzoeken"
       description="Beheer binnenkomende en verstuurde vriendschapsverzoeken."
-      onBack={() => navigateBackToMoreActions(closeRequestsSheet)}
-      backLabel="Terug naar meer opties"
+      onBack={returnFromRequests}
+      backLabel={requestsReturnToSettings ? 'Terug naar instellingen' : 'Terug naar meer opties'}
       headerAction={(
         <button
           type="button"
           className="contact-profile-edit-btn contact-profile-close-btn"
           aria-label="Verzoeken sluiten"
           title="Sluiten"
-          onClick={() => navigateBackToMoreActions(closeRequestsSheet)}
+          onClick={returnFromRequests}
         >
           <XIcon size={20} aria-hidden="true" />
         </button>
@@ -2435,6 +2439,17 @@ export default function ChatSidebar({
     setMoreActionsMenuClosing(false);
     setMoreActionsMenuOpen(true);
   }, []);
+
+  const returnFromRequests = useCallback(() => {
+    if (requestsReturnToSettings) {
+      closeRequestsSheet();
+      setRequestsReturnToSettings(false);
+      setProfileTab?.('overview');
+      setShowProfile?.(true);
+      return;
+    }
+    navigateBackToMoreActions(closeRequestsSheet);
+  }, [closeRequestsSheet, navigateBackToMoreActions, requestsReturnToSettings, setProfileTab, setShowProfile]);
 
   const closeParentPortalSheet = useCallback(() => {
     if (parentPortalSheetCloseTimeoutRef.current) {
@@ -4176,7 +4191,7 @@ export default function ChatSidebar({
                     key: 'requests',
                     icon: <Heart size={18} aria-hidden="true" />,
                     label: 'Verzoeken',
-                    onClick: () => { closeProfileOverviewSheet(); closeAddContactSheet(); closeNewChatSheet(); closeNewGroupSheet(); closeMoreActionsSheet(); setActiveTab('contacts'); setShowFriendRequestsPanel?.(true); },
+                    onClick: () => { setRequestsReturnToSettings(false); closeProfileOverviewSheet(); closeAddContactSheet(); closeNewChatSheet(); closeNewGroupSheet(); closeMoreActionsSheet(); setActiveTab('contacts'); setShowFriendRequestsPanel?.(true); },
                     trailing: friendRequests.length > 0
                       ? <span className="unread-badge" style={{ marginLeft: 'auto', fontSize: 10, padding: '1px 6px' }}>{friendRequests.length > 99 ? '99+' : friendRequests.length}</span>
                       : null,

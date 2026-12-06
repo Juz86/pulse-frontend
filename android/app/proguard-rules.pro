@@ -26,6 +26,14 @@
 # particular, JNI_OnLoad loads org.jni_zero.JniInit before WebRTC starts.
 -keep class org.webrtc.** { *; }
 -keep class org.jni_zero.** { *; }
+
+# libsignal's Rust/JNI bridge resolves Java types and store callbacks by their
+# original binary names. Keeping only the Pulse implementation is insufficient:
+# NativeHandleGuard$Owner also appears in JNI callback descriptors such as
+# SessionStore.loadSession. Do not shrink or rename either side of this bridge.
+-keep class org.signal.libsignal.** { *; }
+-keep interface org.signal.libsignal.** { *; }
+-keep class com.pulsemessenger.chat.e2ee.v2.PulseSignalProtocolStore { *; }
 -keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations,AnnotationDefault,Signature,InnerClasses,EnclosingMethod
 -dontwarn org.webrtc.**
 -dontwarn org.jni_zero.**

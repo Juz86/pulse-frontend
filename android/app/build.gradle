@@ -173,6 +173,11 @@ def verifyReleaseWebRtcR8Retention = tasks.register('verifyReleaseWebRtcR8Retent
             'org.webrtc.PeerConnection',
             'org.webrtc.PeerConnectionFactory',
             'org.webrtc.SdpObserver',
+            'org.signal.libsignal.internal.NativeHandleGuard$Owner',
+            'org.signal.libsignal.protocol.SignalProtocolAddress',
+            'org.signal.libsignal.protocol.state.SessionRecord',
+            'org.signal.libsignal.protocol.state.SessionStore',
+            'com.pulsemessenger.chat.e2ee.v2.PulseSignalProtocolStore',
         ]
         def alteredClasses = requiredNativeBridgeClasses.findAll { className ->
             !mapping.contains("${className} -> ${className}:")
@@ -181,6 +186,29 @@ def verifyReleaseWebRtcR8Retention = tasks.register('verifyReleaseWebRtcR8Retent
             throw new GradleException(
                 'Release geblokkeerd: R8 heeft native WebRTC/JNI-klassen verwijderd of hernoemd: '
                     + alteredClasses.join(', ')
+            )
+        }
+
+        def requiredNativeBridgeMethods = [
+            [
+                signature: 'org.signal.libsignal.protocol.state.SessionRecord loadSession(org.signal.libsignal.protocol.SignalProtocolAddress)',
+                name: 'loadSession',
+            ],
+            [
+                signature: 'void storeSession(org.signal.libsignal.protocol.SignalProtocolAddress,org.signal.libsignal.protocol.state.SessionRecord)',
+                name: 'storeSession',
+            ],
+        ]
+        def mappingLines = mapping.readLines()
+        def alteredMethods = requiredNativeBridgeMethods.findAll { callback ->
+            !mappingLines.any { line ->
+                line.contains(callback.signature) && line.endsWith(" -> ${callback.name}")
+            }
+        }
+        if (!alteredMethods.isEmpty()) {
+            throw new GradleException(
+                'Release geblokkeerd: R8 heeft libsignal sessiecallbacks gewijzigd: '
+                    + alteredMethods.collect { it.signature }.join(', ')
             )
         }
     }

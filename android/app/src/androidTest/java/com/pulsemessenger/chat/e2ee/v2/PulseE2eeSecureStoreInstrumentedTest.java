@@ -93,6 +93,43 @@ public class PulseE2eeSecureStoreInstrumentedTest {
         assertTrue(registrationId == reopened.getLocalRegistrationId());
     }
 
+    @Test
+    public void encryptsAndDecryptsWithTheAndroidSecureStore() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        PulseE2eeSecureStore aliceStorage = new PulseE2eeSecureStore(context);
+        PulseE2eeSecureStore bobStorage = new PulseE2eeSecureStore(context);
+        String aliceUser = "instrumented-alice";
+        String bobUser = "instrumented-bob";
+        aliceStorage.clearUser(aliceUser);
+        bobStorage.clearUser(bobUser);
+
+        try {
+            PulseSignalProtocolStore alice = PulseSignalProtocolStore.openOrCreate(aliceStorage, aliceUser);
+            PulseSignalProtocolStore bob = PulseSignalProtocolStore.openOrCreate(bobStorage, bobUser);
+            PulseLibsignalSessionEngine engine = new PulseLibsignalSessionEngine();
+            PulseLibsignalSessionEngine.KeyMaterial bobKeys = engine.generateKeyMaterial(
+                bob.getIdentityKeyPair(), 21, 22, 23, System.currentTimeMillis()
+            );
+            engine.installKeyMaterial(bob, bobKeys);
+            PulseLibsignalSessionEngine.PublicBundle bobBundle = engine.publicBundle(
+                bob.getLocalRegistrationId(), 2, bob.getIdentityKeyPair().getPublicKey(), bobKeys
+            );
+            org.signal.libsignal.protocol.SignalProtocolAddress aliceAddress =
+                new org.signal.libsignal.protocol.SignalProtocolAddress(aliceUser, 1);
+            org.signal.libsignal.protocol.SignalProtocolAddress bobAddress =
+                new org.signal.libsignal.protocol.SignalProtocolAddress(bobUser, 2);
+            byte[] plaintext = engine.utf8("E2EE Android smoketest");
+            PulseLibsignalSessionEngine.EncryptedEnvelope encrypted = engine.establishAndEncrypt(
+                alice, aliceAddress, bobAddress, bobBundle, plaintext
+            );
+
+            assertArrayEquals(plaintext, engine.decrypt(bob, bobAddress, aliceAddress, encrypted));
+        } finally {
+            aliceStorage.clearUser(aliceUser);
+            bobStorage.clearUser(bobUser);
+        }
+    }
+
     private static boolean contains(byte[] haystack, byte[] needle) {
         for (int start = 0; start <= haystack.length - needle.length; start++) {
             int offset = 0;

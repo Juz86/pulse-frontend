@@ -398,7 +398,7 @@ export async function startAndroidE2eeV2QaRuntime({
       storage.setItem(key, distributionId);
       return { ...result, conversationId, epoch, distributionId, reused: false };
     },
-    async sendGroupText({ conversationId, epoch, plaintext, clientMessageId }) {
+    async sendGroupText({ conversationId, epoch, plaintext, clientMessageId, contentVersion }) {
       const key = groupDistributionKey(user.uid, conversationId, epoch, bindingNamespace);
       const distributionId = storage.getItem(key);
       if (!distributionId) throw new Error('group_e2ee_distribution_required');
@@ -412,6 +412,7 @@ export async function startAndroidE2eeV2QaRuntime({
         epoch,
         distributionId,
         plaintext,
+        contentVersion,
         clientMessageId: stableClientMessageId,
         api,
       });

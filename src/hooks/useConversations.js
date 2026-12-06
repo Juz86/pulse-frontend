@@ -30,7 +30,7 @@ import { canEditMessage, ENCRYPTED_EDIT_UNAVAILABLE_MESSAGE } from '../lib/e2ee/
 import { normalizeSingleUserReaction, toggleSingleUserReaction } from '../lib/e2ee/messageReactions';
 import { secureKeyStore } from '../lib/e2ee/secureKeyStore';
 import { PULSE_E2EE_V2_PROTOCOL } from '../lib/e2ee/v2/protocolV2Contract';
-import { encodeStructuredContactContent, encodeStructuredReactionContent, encodeStructuredTextContent } from '../lib/e2ee/v2/structuredContent';
+import { encodeStructuredContactContent, encodeStructuredEditContent, encodeStructuredReactionContent, encodeStructuredTextContent } from '../lib/e2ee/v2/structuredContent';
 import { getE2eeLoadErrorMessage, getE2eeSendErrorMessage } from '../lib/e2ee/v2/e2eeErrorCopy';
 import { usesV2ConversationProtocol } from '../lib/e2ee/v2/conversationProtocolPolicy';
 import { PULSE_GROUP_E2EE_PROTOCOL } from '../lib/e2ee/group/groupProtocolContract';
@@ -546,6 +546,7 @@ export default function useConversations({
         conversationId: conv.id,
         epoch,
         plaintext,
+        contentVersion,
       });
       protocol = PULSE_GROUP_E2EE_PROTOCOL;
     } else {
@@ -1004,8 +1005,24 @@ export default function useConversations({
   function sendEditedMessage() {
     const socket = getSocket();
     if (editSubmitting || !editingMsg || !text.trim()) return;
+    if (usesV2Protocol(activeConv) && activeConv?.isGroup) {
+      showErrToast('Berichten bewerken in groeps-E2EE komt in de volgende beveiligde stap.');
+      return;
+    }
     if (usesV2Protocol(activeConv)) {
-      showErrToast('Berichten bewerken is nog niet beschikbaar in E2EE.');
+      const trimmed = text.trim();
+      const editedMessageId = editingMsg.id;
+      setEditSubmitting(true);
+      sendViaV2Qa({
+        conv: activeConv,
+        plaintext: encodeStructuredEditContent({ messageId: editedMessageId, text: trimmed }),
+        contentVersion: 1,
+      }).then(() => {
+        setMessages(prev => prev.map(m => m.id === editedMessageId ? { ...m, text: trimmed, editedAt: new Date().toISOString() } : m));
+        setEditingMsg(null); setText('');
+        if (textareaRef.current) textareaRef.current.style.height = 'auto';
+      }).catch((error) => showErrToast(getE2eeSendErrorMessage(error, 'Bericht bewerken mislukt')))
+        .finally(() => setEditSubmitting(false));
       return;
     }
     if (!socket?.connected) {
@@ -1079,10 +1096,6 @@ export default function useConversations({
         showErrToast('E2EE-ontvanger ontbreekt.');
         return false;
       }
-      if (useV2 && conv.isGroup && (replyContext || mentions.length > 0)) {
-        showErrToast('Antwoorden en vermeldingen voor groeps-E2EE komen in de volgende beveiligde stap.');
-        return false;
-      }
       if (!useV2 && !socket?.connected && !shouldUseServiceTransport(conv)) {
         showErrToast('Geen verbinding. Controleer je internet en probeer opnieuw.');
         return false;
@@ -1128,7 +1141,7 @@ export default function useConversations({
       }, 20000);
 
       if (useV2) {
-        const structured = (!conv.isGroup && (replyContext || mentions.length > 0));
+        const structured = replyContext || mentions.length > 0;
         const encryptedPlaintext = structured
           ? encodeStructuredTextContent({ text: trimmedText, replyTo: replyContext, mentions })
           : trimmedText;

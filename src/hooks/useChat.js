@@ -156,7 +156,7 @@ export default function useChat({
     const onMessageReceived = async (msg) => {
       // Structured reply/mention metadata lives inside the Signal plaintext.
       // Decode only after decryption; the server never receives these fields.
-      const structured = msg?.protocol === PULSE_E2EE_V2_PROTOCOL
+      const structured = (msg?.protocol === PULSE_E2EE_V2_PROTOCOL || msg?.protocol === PULSE_GROUP_E2EE_PROTOCOL)
         ? decodeStructuredContent(msg.text)
         : null;
       if (structured) {
@@ -164,6 +164,15 @@ export default function useChat({
           setMessages(previous => previous.map((message) => (
             message.id === structured.messageId
               ? { ...message, reactions: toggleSingleUserReaction(message.reactions || {}, structured.emoji, msg.senderId || msg.senderUserId) }
+              : message
+          )));
+          return;
+        }
+        if (structured.type === 'edit') {
+          setMessages(previous => previous.map((message) => (
+            message.id === structured.messageId
+              && message.senderId === (msg.senderId || msg.senderUserId)
+              ? { ...message, text: structured.text, editedAt: msg.createdAt || new Date().toISOString() }
               : message
           )));
           return;

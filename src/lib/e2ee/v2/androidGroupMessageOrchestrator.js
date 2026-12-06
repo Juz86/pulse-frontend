@@ -164,6 +164,7 @@ export async function sendAndroidGroupText({
   epoch,
   distributionId,
   plaintext,
+  contentVersion,
   clientMessageId,
   api = v2ApiClient,
   getStatus = getNativeE2eeV2Status,
@@ -195,6 +196,7 @@ export async function sendAndroidGroupText({
     epoch,
     distributionId,
     messageType: 'text',
+    ...(contentVersion ? { contentVersion } : {}),
     ciphertext: encrypted.ciphertext,
   });
   for (let attempt = 1; attempt <= distributionWaitAttempts; attempt += 1) {

@@ -53,6 +53,8 @@ export function decodeStructuredContent(plaintext) {
   if (text) return { type: 'text', ...text };
   const reaction = decodeStructuredReactionContent(plaintext);
   if (reaction) return { type: 'reaction', ...reaction };
+  const edit = decodeStructuredEditContent(plaintext);
+  if (edit) return { type: 'edit', ...edit };
   try {
     const parsed = JSON.parse(plaintext);
     if (parsed?.marker !== MARKER || parsed?.version !== STRUCTURED_CONTENT_VERSION || parsed?.type !== 'contact') return null;
@@ -74,5 +76,19 @@ export function decodeStructuredReactionContent(plaintext) {
     if (parsed?.marker !== MARKER || parsed?.version !== STRUCTURED_CONTENT_VERSION || parsed?.type !== 'reaction') return null;
     if (!validId(parsed.messageId) || typeof parsed.emoji !== 'string' || !parsed.emoji.trim() || parsed.emoji.length > 16) return null;
     return { messageId: parsed.messageId, emoji: parsed.emoji.trim() };
+  } catch { return null; }
+}
+
+export function encodeStructuredEditContent({ messageId, text } = {}) {
+  if (!validId(messageId) || typeof text !== 'string' || !text.trim()) throw new Error('v2_structured_edit_invalid');
+  return JSON.stringify({ marker: MARKER, version: STRUCTURED_CONTENT_VERSION, type: 'edit', messageId, text: text.trim() });
+}
+
+export function decodeStructuredEditContent(plaintext) {
+  try {
+    const parsed = JSON.parse(plaintext);
+    if (parsed?.marker !== MARKER || parsed?.version !== STRUCTURED_CONTENT_VERSION || parsed?.type !== 'edit') return null;
+    if (!validId(parsed.messageId) || typeof parsed.text !== 'string' || !parsed.text.trim()) return null;
+    return { messageId: parsed.messageId, text: parsed.text.trim() };
   } catch { return null; }
 }

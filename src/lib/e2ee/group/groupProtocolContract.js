@@ -19,6 +19,7 @@ const MESSAGE_FIELDS = Object.freeze([
   'messageType',
   'ciphertext',
 ]);
+const OPTIONAL_MESSAGE_FIELDS = Object.freeze(['contentVersion']);
 
 const DISTRIBUTION_FIELDS = Object.freeze([
   'protocol',
@@ -47,16 +48,16 @@ function isObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function exactObject(value, fields, path, errors) {
+function exactObject(value, fields, path, errors, optionalFields = []) {
   if (!isObject(value)) {
     error(errors, 'invalid_type', path);
     return false;
   }
-  fields.forEach((field) => {
+  fields.filter((field) => !optionalFields.includes(field)).forEach((field) => {
     if (!Object.prototype.hasOwnProperty.call(value, field)) error(errors, 'required', `${path}.${field}`);
   });
   Object.keys(value).forEach((field) => {
-    if (!fields.includes(field)) error(errors, 'unknown_field', `${path}.${field}`);
+    if (!fields.includes(field) && !optionalFields.includes(field)) error(errors, 'unknown_field', `${path}.${field}`);
   });
   return true;
 }
@@ -117,10 +118,11 @@ function recipientKey(userId, deviceId) {
 
 export function validateGroupMessageSend(value, context = {}) {
   const errors = [];
-  if (!exactObject(value, MESSAGE_FIELDS, '$', errors)) return { ok: false, errors };
+  if (!exactObject(value, MESSAGE_FIELDS, '$', errors, OPTIONAL_MESSAGE_FIELDS)) return { ok: false, errors };
   header(value, errors);
   sender(value, context, errors);
   groupContext(value, context, errors);
+  if (value.contentVersion !== undefined && value.contentVersion !== 1) error(errors, 'unsupported_content_version', '$.contentVersion');
   uuid(value.clientMessageId, '$.clientMessageId', errors);
   if (value.messageType !== 'text') error(errors, 'unsupported_message_type', '$.messageType');
   base64(value.ciphertext, '$.ciphertext', errors);

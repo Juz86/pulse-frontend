@@ -1,4 +1,4 @@
-import { decodeStructuredContent, decodeStructuredReactionContent, decodeStructuredTextContent, encodeStructuredContactContent, encodeStructuredReactionContent, encodeStructuredTextContent } from './structuredContent';
+import { decodeStructuredContent, decodeStructuredEditContent, decodeStructuredReactionContent, decodeStructuredTextContent, encodeStructuredContactContent, encodeStructuredEditContent, encodeStructuredReactionContent, encodeStructuredTextContent } from './structuredContent';
 
 test('keeps reply and mentions inside the encrypted structured plaintext', () => {
   const plaintext = encodeStructuredTextContent({ text: 'Hallo @Kamilah', replyTo: { messageId: 'message-1' }, mentions: ['user-1', 'user-1'] });
@@ -16,4 +16,8 @@ test('keeps a shared contact inside encrypted structured content', () => {
 
 test('keeps a reaction target and emoji inside encrypted structured content', () => {
   expect(decodeStructuredReactionContent(encodeStructuredReactionContent({ messageId: 'message-1', emoji: '❤️' }))).toEqual({ messageId: 'message-1', emoji: '❤️' });
+});
+
+test('keeps a replacement target and text inside encrypted structured content', () => {
+  expect(decodeStructuredEditContent(encodeStructuredEditContent({ messageId: 'message-1', text: 'Verbeterd' }))).toEqual({ messageId: 'message-1', text: 'Verbeterd' });
 });

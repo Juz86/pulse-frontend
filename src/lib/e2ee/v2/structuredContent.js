@@ -36,3 +36,43 @@ export function decodeStructuredTextContent(plaintext) {
     return null;
   }
 }
+
+export function encodeStructuredContactContent(contact = {}) {
+  const name = typeof contact.name === 'string' ? contact.name.trim() : '';
+  if (!name) throw new Error('v2_structured_contact_invalid');
+  return JSON.stringify({
+    marker: MARKER,
+    version: STRUCTURED_CONTENT_VERSION,
+    type: 'contact',
+    contact: { uid: validId(contact.uid) ? contact.uid : null, name, email: typeof contact.email === 'string' ? contact.email : '' },
+  });
+}
+
+export function decodeStructuredContent(plaintext) {
+  const text = decodeStructuredTextContent(plaintext);
+  if (text) return { type: 'text', ...text };
+  const reaction = decodeStructuredReactionContent(plaintext);
+  if (reaction) return { type: 'reaction', ...reaction };
+  try {
+    const parsed = JSON.parse(plaintext);
+    if (parsed?.marker !== MARKER || parsed?.version !== STRUCTURED_CONTENT_VERSION || parsed?.type !== 'contact') return null;
+    if (!parsed.contact || typeof parsed.contact.name !== 'string' || !parsed.contact.name.trim()) return null;
+    return { type: 'contact', text: `Contactpersoon: ${parsed.contact.name.trim()}`, sharedContact: { uid: validId(parsed.contact.uid) ? parsed.contact.uid : null, name: parsed.contact.name.trim(), email: typeof parsed.contact.email === 'string' ? parsed.contact.email : '' }, replyTo: null, mentions: [] };
+  } catch { return null; }
+}
+
+export function encodeStructuredReactionContent({ messageId, emoji } = {}) {
+  if (!validId(messageId) || typeof emoji !== 'string' || !emoji.trim() || emoji.length > 16) {
+    throw new Error('v2_structured_reaction_invalid');
+  }
+  return JSON.stringify({ marker: MARKER, version: STRUCTURED_CONTENT_VERSION, type: 'reaction', messageId, emoji: emoji.trim() });
+}
+
+export function decodeStructuredReactionContent(plaintext) {
+  try {
+    const parsed = JSON.parse(plaintext);
+    if (parsed?.marker !== MARKER || parsed?.version !== STRUCTURED_CONTENT_VERSION || parsed?.type !== 'reaction') return null;
+    if (!validId(parsed.messageId) || typeof parsed.emoji !== 'string' || !parsed.emoji.trim() || parsed.emoji.length > 16) return null;
+    return { messageId: parsed.messageId, emoji: parsed.emoji.trim() };
+  } catch { return null; }
+}

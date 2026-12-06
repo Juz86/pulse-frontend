@@ -9,11 +9,11 @@ import {
   mergeLocalDecryptedConversationPreviews,
 } from '../lib/e2ee/conversationSummaries';
 import { canApplyPlaintextEditUpdate } from '../lib/e2ee/policy';
-import { normalizeSingleUserReaction } from '../lib/e2ee/messageReactions';
+import { normalizeSingleUserReaction, toggleSingleUserReaction } from '../lib/e2ee/messageReactions';
 import { isRealtimePopupRelevant } from './useRealtimeSync';
 import { attachAndroidE2eeV2SocketLifecycle } from '../lib/e2ee/v2/androidSocketLifecycle';
 import { PULSE_E2EE_V2_PROTOCOL } from '../lib/e2ee/v2/protocolV2Contract';
-import { decodeStructuredTextContent } from '../lib/e2ee/v2/structuredContent';
+import { decodeStructuredContent } from '../lib/e2ee/v2/structuredContent';
 import { PULSE_GROUP_E2EE_PROTOCOL } from '../lib/e2ee/group/groupProtocolContract';
 
 const PRIVATE_NOTIFICATION_BODY = 'Open Pulse om het bericht veilig te bekijken.';
@@ -157,10 +157,18 @@ export default function useChat({
       // Structured reply/mention metadata lives inside the Signal plaintext.
       // Decode only after decryption; the server never receives these fields.
       const structured = msg?.protocol === PULSE_E2EE_V2_PROTOCOL
-        ? decodeStructuredTextContent(msg.text)
+        ? decodeStructuredContent(msg.text)
         : null;
       if (structured) {
-        msg = { ...msg, text: structured.text, replyTo: structured.replyTo, mentions: structured.mentions };
+        if (structured.type === 'reaction') {
+          setMessages(previous => previous.map((message) => (
+            message.id === structured.messageId
+              ? { ...message, reactions: toggleSingleUserReaction(message.reactions || {}, structured.emoji, msg.senderId || msg.senderUserId) }
+              : message
+          )));
+          return;
+        }
+        msg = { ...msg, text: structured.text, type: structured.type, messageType: structured.type, sharedContact: structured.sharedContact || null, replyTo: structured.replyTo, mentions: structured.mentions };
       }
       let hydratedMsg;
       if (msg?.protocol === PULSE_E2EE_V2_PROTOCOL) {

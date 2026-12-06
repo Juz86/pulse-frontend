@@ -30,7 +30,7 @@ import { canEditMessage, ENCRYPTED_EDIT_UNAVAILABLE_MESSAGE } from '../lib/e2ee/
 import { normalizeSingleUserReaction, toggleSingleUserReaction } from '../lib/e2ee/messageReactions';
 import { secureKeyStore } from '../lib/e2ee/secureKeyStore';
 import { PULSE_E2EE_V2_PROTOCOL } from '../lib/e2ee/v2/protocolV2Contract';
-import { encodeStructuredTextContent } from '../lib/e2ee/v2/structuredContent';
+import { encodeStructuredContactContent, encodeStructuredReactionContent, encodeStructuredTextContent } from '../lib/e2ee/v2/structuredContent';
 import { getE2eeLoadErrorMessage, getE2eeSendErrorMessage } from '../lib/e2ee/v2/e2eeErrorCopy';
 import { usesV2ConversationProtocol } from '../lib/e2ee/v2/conversationProtocolPolicy';
 import { PULSE_GROUP_E2EE_PROTOCOL } from '../lib/e2ee/group/groupProtocolContract';
@@ -1245,11 +1245,11 @@ export default function useConversations({
 
   function sendContactCardToConversation(conv, sharedContact) {
     const socket = getSocket();
-    if (usesV2Protocol(conv)) {
-      showErrToast('Contacten delen is nog niet beschikbaar in E2EE.');
+    if (usesV2Protocol(conv) && conv?.isGroup) {
+      showErrToast('Contacten delen in groeps-E2EE komt in de volgende beveiligde stap.');
       return;
     }
-    if ((!socket?.connected && !shouldUseServiceTransport(conv)) || !conv || !sharedContact) return;
+    if ((!usesV2Protocol(conv) && !socket?.connected && !shouldUseServiceTransport(conv)) || !conv || !sharedContact) return;
 
     const normalizedSharedContact = {
       uid: sharedContact.uid || null,
@@ -1292,6 +1292,27 @@ export default function useConversations({
       : null;
 
     setConversations(prev => applyConversationSummaryToList(prev, conv.id, optimisticMsg, optimisticMsg.createdAt));
+
+    if (usesV2Protocol(conv)) {
+      sendViaV2Qa({
+        conv,
+        plaintext: encodeStructuredContactContent(normalizedSharedContact),
+        displayText: optimisticMsg.text,
+        contentVersion: 1,
+      }).then((savedMsg) => {
+        clearTimeout(failTimer);
+        const normalized = normalizeIncomingMessage({ ...savedMsg, type: 'contact', messageType: 'contact', sharedContact: normalizedSharedContact }, user.uid);
+        setConversations(previous => applyConversationSummaryToList(previous, conv.id, normalized, normalized.createdAt));
+        if (!isActiveConversation) return;
+        pendingTempIds.current.delete(optimisticMsg.id);
+        patchMessageAsSent(optimisticMsg.id, { ...normalized, sharedContact: normalizedSharedContact }, optimisticMsg.id);
+      }).catch((error) => {
+        clearTimeout(failTimer);
+        if (isActiveConversation) patchMessageAsFailed(optimisticMsg.id);
+        showErrToast(getE2eeSendErrorMessage(error, 'Contactpersoon delen mislukt'));
+      });
+      return;
+    }
 
     if (shouldUseServiceTransport(conv)) {
       const recipientUserIds = getConversationRecipients(conv);
@@ -1449,8 +1470,8 @@ export default function useConversations({
   function toggleReaction(msgId, emoji) {
     const socket = getSocket();
     if (!activeConv) return;
-    if (usesV2Protocol(activeConv)) {
-      showErrToast('Reacties zijn nog niet beschikbaar in E2EE.');
+    if (usesV2Protocol(activeConv) && activeConv?.isGroup) {
+      showErrToast('Reacties in groeps-E2EE komen in de volgende beveiligde stap.');
       return;
     }
     const targetText = getMessageDisplayText(messages.find((message) => message.id === msgId));
@@ -1471,6 +1492,20 @@ export default function useConversations({
     setMessages(prev => prev.map(m => (
       m.id === msgId ? { ...m, reactions: toggleSingleUserReaction(m.reactions || {}, emoji, user.uid) } : m
     )));
+    if (usesV2Protocol(activeConv)) {
+      sendViaV2Qa({
+        conv: activeConv,
+        plaintext: encodeStructuredReactionContent({ messageId: msgId, emoji }),
+        contentVersion: 1,
+      }).catch((error) => {
+        setMessages(prev => prev.map(m => (
+          m.id === msgId ? { ...m, reactions: toggleSingleUserReaction(m.reactions || {}, emoji, user.uid) } : m
+        )));
+        showErrToast(getE2eeSendErrorMessage(error, 'Reactie bijwerken mislukt'));
+      });
+      setReactionPickerMsgId(null);
+      return;
+    }
     if (shouldUseServiceTransport(activeConv)) {
       authFetch(`${BACKEND_URL}/api/messages/${activeConv.id}/${msgId}/react`, {
         method: 'POST',
@@ -1512,16 +1547,35 @@ export default function useConversations({
 
   async function forwardToConv(conv) {
     const socket = getSocket();
-    if (usesV2Protocol(conv)) {
-      showErrToast('Doorsturen is nog niet beschikbaar in E2EE.');
+    if (usesV2Protocol(conv) && conv?.isGroup) {
+      showErrToast('Doorsturen in groeps-E2EE komt in de volgende beveiligde stap.');
       return;
     }
-    if ((!socket?.connected && !shouldUseServiceTransport(conv)) || !forwardMsg) return;
+    if ((!usesV2Protocol(conv) && !socket?.connected && !shouldUseServiceTransport(conv)) || !forwardMsg) return;
     const recipientUserIds = getConversationRecipients(conv);
     const forwardPayload = buildForwardServicePayload(forwardMsg);
     const forwardScopeError = forwardPayload.scopeError;
     if (forwardScopeError) {
       showErrToast(forwardScopeError);
+      return;
+    }
+    if (usesV2Protocol(conv)) {
+      try {
+        const isContact = forwardPayload.messageType === 'contact';
+        await sendViaV2Qa({
+          conv,
+          plaintext: isContact
+            ? encodeStructuredContactContent(forwardPayload.sharedContact)
+            : encodeStructuredTextContent({ text: forwardPayload.plaintext }),
+          displayText: forwardPayload.plaintext,
+          contentVersion: 1,
+        });
+      } catch (error) {
+        showErrToast(getE2eeSendErrorMessage(error, 'Doorsturen mislukt'));
+        return;
+      }
+      setForwardMsg(null);
+      showErrToast('📋 Bericht doorgestuurd');
       return;
     }
     const msg = buildSocketMessagePayload({

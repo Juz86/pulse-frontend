@@ -350,7 +350,7 @@ export async function startAndroidE2eeV2QaRuntime({
       }
       return result;
     },
-    async sendText({ conversationId, recipientUserId, plaintext, clientMessageId }) {
+    async sendText({ conversationId, recipientUserId, plaintext, clientMessageId, contentVersion }) {
       const stableClientMessageId = clientMessageId || requireUuid(randomUuid);
       const result = await sendMessage({
         user,
@@ -359,6 +359,7 @@ export async function startAndroidE2eeV2QaRuntime({
         conversationId,
         recipientUserId,
         plaintext,
+        contentVersion,
         clientMessageId: stableClientMessageId,
         api,
       });

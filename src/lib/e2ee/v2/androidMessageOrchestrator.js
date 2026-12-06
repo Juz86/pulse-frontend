@@ -96,6 +96,7 @@ async function encryptTargets({
   user,
   localSignalDeviceId,
   plaintext,
+  contentVersion,
   targets,
   existingEnvelopes = new Map(),
   encryptText,
@@ -182,6 +183,7 @@ export async function sendAndroidE2eeV2Text({
   conversationId,
   recipientUserId,
   plaintext,
+  contentVersion,
   clientMessageId,
   api = v2ApiClient,
   getStatus = getNativeE2eeV2Status,
@@ -287,6 +289,7 @@ export async function sendAndroidE2eeV2Text({
       clientMessageId: messageId,
       senderDeviceId: localDeviceId,
       messageType: 'text',
+      ...(contentVersion ? { contentVersion } : {}),
       recipientEnvelopes: envelopes,
     };
     const expectedRecipientDevices = targets.map((target) => ({

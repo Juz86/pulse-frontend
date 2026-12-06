@@ -30,6 +30,7 @@ import { canEditMessage, ENCRYPTED_EDIT_UNAVAILABLE_MESSAGE } from '../lib/e2ee/
 import { normalizeSingleUserReaction, toggleSingleUserReaction } from '../lib/e2ee/messageReactions';
 import { secureKeyStore } from '../lib/e2ee/secureKeyStore';
 import { PULSE_E2EE_V2_PROTOCOL } from '../lib/e2ee/v2/protocolV2Contract';
+import { encodeStructuredTextContent } from '../lib/e2ee/v2/structuredContent';
 import { getE2eeLoadErrorMessage, getE2eeSendErrorMessage } from '../lib/e2ee/v2/e2eeErrorCopy';
 import { usesV2ConversationProtocol } from '../lib/e2ee/v2/conversationProtocolPolicy';
 import { PULSE_GROUP_E2EE_PROTOCOL } from '../lib/e2ee/group/groupProtocolContract';
@@ -522,7 +523,7 @@ export default function useConversations({
     return shouldUseServiceTransport(conv) ? ENCRYPTED_MESSAGE_PROTOCOL : SOCKET_FALLBACK_PROTOCOL;
   }
 
-  async function sendViaV2Qa({ conv, plaintext }) {
+  async function sendViaV2Qa({ conv, plaintext, displayText = plaintext, replyTo = null, mentions = [], contentVersion }) {
     const recipients = getConversationRecipients(conv);
     if (!e2eeV2QaRuntime?.ready) throw new Error('E2EE is nog niet gereed.');
     if (!['v2_pending', 'v2_required'].includes(conv?.e2eeState)) {
@@ -553,6 +554,7 @@ export default function useConversations({
         conversationId: conv.id,
         recipientUserId: recipients[0],
         plaintext,
+        contentVersion,
       });
     }
     return {
@@ -562,7 +564,9 @@ export default function useConversations({
       conversationId: conv.id,
       senderId: user.uid,
       senderDeviceId: e2eeV2QaRuntime.localDeviceId,
-      text: plaintext,
+      text: displayText,
+      replyTo,
+      mentions,
       type: 'text',
       messageType: 'text',
       createdAt: result.acceptedAt || new Date().toISOString(),
@@ -1075,8 +1079,8 @@ export default function useConversations({
         showErrToast('E2EE-ontvanger ontbreekt.');
         return false;
       }
-      if (useV2 && (replyContext || mentions.length > 0)) {
-        showErrToast('Antwoorden en vermeldingen zijn nog niet beschikbaar in E2EE.');
+      if (useV2 && conv.isGroup && (replyContext || mentions.length > 0)) {
+        showErrToast('Antwoorden en vermeldingen voor groeps-E2EE komen in de volgende beveiligde stap.');
         return false;
       }
       if (!useV2 && !socket?.connected && !shouldUseServiceTransport(conv)) {
@@ -1124,7 +1128,18 @@ export default function useConversations({
       }, 20000);
 
       if (useV2) {
-        sendViaV2Qa({ conv, plaintext: trimmedText }).then((savedMsg) => {
+        const structured = (!conv.isGroup && (replyContext || mentions.length > 0));
+        const encryptedPlaintext = structured
+          ? encodeStructuredTextContent({ text: trimmedText, replyTo: replyContext, mentions })
+          : trimmedText;
+        sendViaV2Qa({
+          conv,
+          plaintext: encryptedPlaintext,
+          displayText: trimmedText,
+          replyTo: replyContext,
+          mentions,
+          ...(structured ? { contentVersion: 1 } : {}),
+        }).then((savedMsg) => {
           clearTimeout(failTimer);
           pendingTempIds.current.delete(optimisticMsg.id);
           patchMessageAsSent(optimisticMsg.id, savedMsg, optimisticMsg.id);

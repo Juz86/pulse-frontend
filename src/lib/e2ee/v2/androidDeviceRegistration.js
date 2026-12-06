@@ -34,7 +34,13 @@ export async function registerAndroidE2eeV2Device({
     signalDeviceId: registration.signalDeviceId,
     deviceLabel,
     platform: 'android',
-    capabilities: registration.capabilities,
+    // This is a capability flag, not a protocol/key change. The backend uses it
+    // to keep structured encrypted content away from older clients that would
+    // otherwise render the encrypted JSON payload as ordinary text.
+    capabilities: {
+      ...registration.capabilities,
+      structuredMessageContentV1: true,
+    },
     registrationId: registration.registrationId,
     identityKey: registration.identityKey,
     signedPreKey: registration.signedPreKey,

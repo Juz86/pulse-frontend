@@ -30,6 +30,7 @@ export const V2_MESSAGE_SEND_SCHEMA = Object.freeze({
     'clientMessageId',
     'senderDeviceId',
     'messageType',
+    'contentVersion',
     'recipientEnvelopes',
   ]),
 });
@@ -348,6 +349,9 @@ export function validateV2MessageSend(payload, context = {}) {
 
   if (!V2_MESSAGE_TYPES.includes(payload.messageType)) {
     addError(errors, 'unsupported_message_type', '$.messageType');
+  }
+  if (payload.contentVersion !== undefined && payload.contentVersion !== 1) {
+    addError(errors, 'unsupported_content_version', '$.contentVersion');
   }
   if (
     typeof context.authenticatedDeviceId !== 'string'

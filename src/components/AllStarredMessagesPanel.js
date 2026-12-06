@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Search, StarOutline, XIcon } from './Icons';
+import { Search, StarOutline, XIcon } from './Icons';
 import { formatTime } from '../utils';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
 
@@ -15,9 +15,6 @@ export default function AllStarredMessagesPanel({ items = [], onClose, onOpenMes
   return (
     <aside className="all-starred-panel" aria-label="Berichten met ster">
       <header className="all-starred-panel__header">
-        <button type="button" className="all-starred-panel__icon" aria-label="Berichten met ster sluiten" onClick={onClose}>
-          <ArrowLeft size={22} aria-hidden="true" />
-        </button>
         <span className="all-starred-panel__badge" aria-hidden="true"><StarOutline size={19} /></span>
         <div className="all-starred-panel__heading"><strong>Berichten met ster</strong><span>Alle gesprekken</span></div>
         <button type="button" className="all-starred-panel__icon" aria-label="Sluiten" onClick={onClose}><XIcon size={21} aria-hidden="true" /></button>

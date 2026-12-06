@@ -10,6 +10,7 @@ import ConversationSearchPanel from '../components/ConversationSearchPanel';
 import AllStarredMessagesPanel from '../components/AllStarredMessagesPanel';
 import PulseAdminPanel from '../components/PulseAdminPanel';
 import PulseSystemChat from '../components/PulseSystemChat';
+import PulseSystemProfile from '../components/PulseSystemProfile';
 import ChatSidebar from '../components/ChatSidebar';
 import MessageList from '../components/MessageList';
 import MsgContextMenu from '../components/MsgContextMenu';
@@ -104,6 +105,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [showAllStarredMessages, setShowAllStarredMessages] = useState(false);
   const [showPulseAdmin, setShowPulseAdmin] = useState(false);
   const [showPulseSystemChat, setShowPulseSystemChat] = useState(false);
+  const [showPulseSystemProfile, setShowPulseSystemProfile] = useState(false);
   const [systemAnnouncements, setSystemAnnouncements] = useState([]);
   const [isPulseAdmin, setIsPulseAdmin] = useState(false);
   const [allStarredReturnToSettings, setAllStarredReturnToSettings] = useState(false);
@@ -444,7 +446,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
 
   useEffect(() => {
     if (!openSystemChat) return;
-    setShowPulseSystemChat(true); setShowPulseAdmin(false); setActiveConv(null); onSystemChatHandled?.();
+    setShowPulseSystemChat(true); setShowPulseSystemProfile(false); setShowPulseAdmin(false); setActiveConv(null); onSystemChatHandled?.();
   }, [openSystemChat, onSystemChatHandled, setActiveConv]);
 
   useEffect(() => {
@@ -533,6 +535,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const openConversationWithUnreadClear = useCallback(async (conversation) => {
     if (conversation?.isPulseSystem) {
       setShowPulseSystemChat(true);
+      setShowPulseSystemProfile(false);
       setShowPulseAdmin(false);
       setActiveConv(null);
       return;
@@ -1167,7 +1170,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         />
       )}
 
-      {showPulseSystemChat ? <PulseSystemChat user={user} onClose={() => setShowPulseSystemChat(false)} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
+      {showPulseSystemProfile ? <PulseSystemProfile onClose={() => setShowPulseSystemProfile(false)} onSearch={() => setShowPulseSystemProfile(false)} /> : showPulseSystemChat ? <PulseSystemChat user={user} onClose={() => setShowPulseSystemChat(false)} onOpenProfile={() => setShowPulseSystemProfile(true)} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (
           <div className="empty-state" role="status" aria-live="polite" aria-labelledby="chat-empty-title" aria-describedby="chat-empty-description">
             <div className="empty-icon" aria-hidden="true"><Message size={48} /></div>

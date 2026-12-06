@@ -68,10 +68,10 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   if (access === null) return <main className="chat-main"><div className="empty-state">Pulse Beheer laden…</div></main>;
   if (!access) return <main className="chat-main"><div className="empty-state">Geen toegang tot Pulse Beheer.</div></main>;
   return <section className="chat-main pulse-admin-panel" aria-label="Pulse Beheer">
-    <header className="chat-header pulse-admin-header">
-      <button type="button" className="chat-header-back-btn" onClick={onClose} aria-label="Terug naar chats"><ArrowLeft size={25} /></button>
-      <span className="pulse-system-header-avatar" aria-hidden="true"><Shield size={23} /></span>
-      <div className="pulse-system-header-copy"><strong>Pulse Beheer <span className="pulse-system-verified" aria-label="Geverifieerd"><Check size={12} /></span></strong><div>Officiële aankondigingen</div></div>
+    <header className="pulse-admin-hero">
+      <button type="button" className="pulse-hero-back" onClick={onClose} aria-label="Terug naar chats"><ArrowLeft size={25} /></button>
+      <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
+      <div className="pulse-system-header-copy pulse-system-header-copy--hero"><strong>Pulse Beheer <span className="pulse-system-verified" aria-label="Geverifieerd"><Check size={12} /></span></strong><div>{user.displayName || user.email?.split('@')[0] || 'Beheerder'} · Beheerder</div></div>
     </header>
     <div className="pulse-admin-content">
       <section className="pulse-admin-card" aria-labelledby="pulse-admin-new-title">

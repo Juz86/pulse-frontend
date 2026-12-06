@@ -567,7 +567,8 @@ export default function ChatSidebar({
     </div>
   );
   const renderSettingsOverviewSheet = () => {
-    const rowSections = profileSections.filter((section) => !['geschiedenis', 'notifications'].includes(section.id));
+    const stylingSection = profileSections.find((section) => section.id === 'styling');
+    const blockedSection = profileSections.find((section) => section.id === 'geblokkeerd');
     const privacySection = profileSections.find((section) => section.id === 'geschiedenis');
     const renderOverviewRow = (section, extraClassName = '') => (
       <button
@@ -671,7 +672,22 @@ export default function ChatSidebar({
         )}
       >
         <section className="contact-profile-card contact-profile-card--settings-actions">
-          {rowSections.map((section) => renderOverviewRow(section))}
+          {privacySection ? renderOverviewRow(privacySection) : null}
+          {stylingSection ? renderOverviewRow(stylingSection) : null}
+          <button
+            type="button"
+            className="contact-profile-row-button"
+            onClick={() => {
+              closeProfileOverviewSheet();
+              onShowAllStarred?.({ returnToSettings: true });
+            }}
+          >
+            <span className="contact-profile-row-icon" aria-hidden="true"><StarOutline size={18} /></span>
+            <span className="contact-profile-row-copy">
+              <span className="contact-profile-row-title">Berichten met ster</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+          </button>
           <button
             type="button"
             className="contact-profile-row-button"
@@ -689,6 +705,7 @@ export default function ChatSidebar({
             </span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>
+          {blockedSection ? renderOverviewRow(blockedSection) : null}
           <button
             type="button"
             className="contact-profile-row-button"
@@ -702,26 +719,11 @@ export default function ChatSidebar({
             </span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>
-          <button
-            type="button"
-            className="contact-profile-row-button"
-            onClick={() => {
-              closeProfileOverviewSheet();
-              onShowAllStarred?.({ returnToSettings: true });
-            }}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true"><StarOutline size={18} /></span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Berichten met ster</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
-          {isPulseAdmin && <button type="button" className="contact-profile-row-button" onClick={() => { closeProfileOverviewSheet(); onOpenPulseAdmin?.(); }}>
+          {isPulseAdmin && <button type="button" className="contact-profile-row-button contact-profile-row-button--pulse-admin" onClick={() => { closeProfileOverviewSheet(); onOpenPulseAdmin?.(); }}>
             <span className="contact-profile-row-icon" aria-hidden="true">✦</span>
             <span className="contact-profile-row-copy"><span className="contact-profile-row-title">Pulse Beheer</span></span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>}
-          {privacySection ? renderOverviewRow(privacySection) : null}
         </section>
 
         <section className="contact-profile-card contact-profile-card-danger contact-profile-card--profile-danger">

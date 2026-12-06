@@ -4013,7 +4013,10 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   height:1px;
   background:rgba(255,255,255,.08);
 }
-.conv-item:last-child::after {
+/* Normal chats sit inside a swipe shell, while the official Pulse row is a
+   direct list child. Only the final row in the list should lose its divider. */
+.conv-list > .conv-item:last-child::after,
+.conv-list > .conv-item-swipe-shell:last-child .conv-item::after {
   display:none;
 }
 .conv-item.active::before {
@@ -20713,6 +20716,14 @@ html.pulse-platform-android .chat-message-selection-bar {
 
   html.pulse-platform-android .sidebar {
     padding-right: var(--pulse-android-navigation-right);
+  }
+
+  /* The list uses the sidebar's padded content area, but the fixed footer
+     used width:100% and therefore stretched back underneath Android's
+     landscape navigation rail. Anchor it to the same usable area. */
+  html.pulse-platform-android .sidebar > .sidebar-footer:not(.sidebar-footer--contact-profile-floating):not(.sidebar-footer--context-panel-floating) {
+    right: var(--pulse-android-navigation-right);
+    width: auto;
   }
 
   html.pulse-platform-android .chat-side-panel {

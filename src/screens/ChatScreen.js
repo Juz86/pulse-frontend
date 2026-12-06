@@ -540,6 +540,12 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       setActiveConv(null);
       return;
     }
+    // A normal conversation must replace every Pulse system surface. Otherwise
+    // its row becomes active in the sidebar while the read-only system chat
+    // keeps rendering in the main panel.
+    setShowPulseSystemChat(false);
+    setShowPulseSystemProfile(false);
+    setShowPulseAdmin(false);
     clearManuallyUnreadConversation(conversation?.id);
     return openConversation(conversation);
   }, [clearManuallyUnreadConversation, openConversation, setActiveConv]);
@@ -972,9 +978,13 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
 
   // ── Render ────────────────────────────────────────────────────────────────
   const browserCallVisible = browserCall.call?.status === 'call';
+  // Portrait tablets use the same single-pane transition as phones. The
+  // official Pulse surfaces are rendered in chat-main too, so they need the
+  // same open state as an ordinary conversation.
+  const mainSurfaceOpen = Boolean(activeConv || showPulseSystemChat || showPulseSystemProfile || showPulseAdmin);
 
   return (
-    <div className={`app-screen${activeConv ? ' chat-open' : ''}${browserCallVisible ? ' browser-call-layout-active' : ''}`}>
+    <div className={`app-screen${mainSurfaceOpen ? ' chat-open' : ''}${browserCallVisible ? ' browser-call-layout-active' : ''}`}>
 
       <ChatSidebar
         user={user}

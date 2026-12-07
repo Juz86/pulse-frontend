@@ -19958,6 +19958,16 @@ html.pulse-platform-android .chat-message-selection-bar {
     padding-top:calc(10px + var(--pulse-android-status-inset));
   }
 
+  /* Keep the official Pulse and Pulse Beheer heroes aligned with the
+     split-view sidebar instead of letting their larger default header win. */
+  html.pulse-platform-android .pulse-system-hero,
+  html.pulse-platform-android .pulse-admin-hero {
+    min-height:calc(85px + var(--pulse-android-status-inset));
+    height:calc(85px + var(--pulse-android-status-inset));
+    padding-top:calc(9px + var(--pulse-android-status-inset));
+    padding-bottom:10px;
+  }
+
   /* De zoek- en sterkolom gebruikt dezelfde bovenruimte als de chatheader,
      zodat hij niet onder de Android-statusbalk begint. */
   html.pulse-platform-android .conversation-search-panel__header {
@@ -21448,31 +21458,36 @@ img.pulse-system-brand-logo {
   box-sizing:border-box;
   overflow:auto;
   color:#fff;
-  background:#090909;
+  background:
+    radial-gradient(circle at top center, rgba(139,92,246,.24), transparent 28%),
+    linear-gradient(180deg, #262358 0%, #221f4e 100%);
 }
 .pulse-system-profile-header {
   min-height:96px;
   display:flex;
   align-items:center;
   justify-content:center;
-  position:relative;
+  position:sticky;
+  top:0;
+  z-index:4;
+  flex:0 0 auto;
   padding:0 28px;
   border-bottom:1px solid rgba(255,255,255,.08);
-  background:#111;
+  background:rgba(31,28,73,.94);
 }
 .pulse-system-profile-header h1 { margin:0; color:#fff; font-size:28px; line-height:1; }
 .pulse-system-profile-back {
   position:absolute;
   left:28px;
-  width:64px;
-  height:64px;
+  width:50px;
+  height:50px;
   border:1px solid rgba(255,255,255,.14);
   border-radius:50%;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   color:#fff;
-  background:#292929;
+  background:rgba(255,255,255,.09);
   cursor:pointer;
 }
 .pulse-system-profile-content {
@@ -21485,8 +21500,8 @@ img.pulse-system-brand-logo {
   align-items:center;
 }
 .pulse-system-profile-avatar {
-  width:clamp(150px, 21vw, 236px);
-  height:clamp(150px, 21vw, 236px);
+  width:clamp(75px, 10.5vw, 118px);
+  height:clamp(75px, 10.5vw, 118px);
   border-radius:50%;
   display:flex;
   align-items:center;
@@ -21503,9 +21518,8 @@ img.pulse-system-brand-logo {
 .pulse-system-profile-content h2 { margin:28px 0 7px; color:#fff; font-size:clamp(32px, 4.6vw, 52px); line-height:1; }
 .pulse-system-profile-content h2 .pulse-system-verified { display:inline-flex; width:25px; height:25px; vertical-align:7px; }
 .pulse-system-profile-subtitle { margin:0; color:#aaa; font-size:clamp(18px, 2.5vw, 28px); text-align:center; }
-.pulse-system-profile-search { width:92px; height:92px; margin-top:58px; border:1px solid rgba(255,255,255,.13); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:#292929; cursor:pointer; }
-.pulse-system-profile-search-label { margin-top:10px; color:#fff; font-size:19px; }
-.pulse-system-profile-card { width:100%; box-sizing:border-box; margin-top:66px; padding:26px 38px 18px; border-radius:34px; background:#181818; color:#fff; font-size:clamp(18px, 2.35vw, 28px); line-height:1.5; }
+.pulse-system-profile-search { position:absolute; right:28px; width:50px; height:50px; border:1px solid rgba(255,255,255,.14); border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:rgba(255,255,255,.09); cursor:pointer; }
+.pulse-system-profile-card { width:100%; box-sizing:border-box; margin-top:66px; padding:26px 38px 18px; border:1px solid rgba(255,255,255,.08); border-radius:34px; background:rgba(17,15,40,.56); box-shadow:0 18px 38px rgba(10,8,28,.18); color:#fff; font-size:clamp(18px, 2.35vw, 28px); line-height:1.5; }
 .pulse-system-profile-card p { margin:0 0 34px; }
 .pulse-system-profile-card a { display:block; padding-top:19px; border-top:1px solid rgba(255,255,255,.12); color:#a95bff; text-decoration:none; overflow-wrap:anywhere; }
 @media (max-width: 700px) {
@@ -21517,8 +21531,8 @@ img.pulse-system-brand-logo {
   .pulse-system-header-copy--hero > :not(strong) { font-size:13px; }
   .pulse-system-profile-header { min-height:78px; }
   .pulse-system-profile-header h1 { font-size:23px; }
-  .pulse-system-profile-back { left:18px; width:52px; height:52px; }
+  .pulse-system-profile-back { left:18px; width:50px; height:50px; }
+  .pulse-system-profile-search { right:18px; width:50px; height:50px; }
   .pulse-system-profile-content { padding:40px 32px 36px; }
-  .pulse-system-profile-search { margin-top:42px; }
   .pulse-system-profile-card { margin-top:50px; padding:25px 28px 18px; border-radius:28px; }
 }

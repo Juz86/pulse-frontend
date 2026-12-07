@@ -9,22 +9,13 @@ const ANNOUNCEMENT_TYPES = [
   { value: 'update', label: 'Aankondiging' },
 ];
 
-function createDraft(type, prompt) {
-  const subject = prompt.trim() || 'een belangrijke mededeling';
-  const templates = {
-    tip: { title: 'Tip van Pulse', body: `Tip: ${subject}\n\nNeem even de tijd om deze tip toe te passen. Je houdt zelf de controle over je instellingen in Pulse.` },
-    veiligheid: { title: 'Belangrijk veiligheidsbericht', body: `Let op: ${subject}\n\nDeel nooit je toegangscode of verificatiegegevens. Controleer bij twijfel altijd eerst de afzender.` },
-    storing: { title: 'Storing bij Pulse', body: `We onderzoeken momenteel ${subject}.\n\nOnze excuses voor het ongemak. We delen hier een update zodra er meer bekend is.` },
-    update: { title: 'Nieuw in Pulse', body: `${subject}\n\nWerk Pulse bij voor de nieuwste functies en verbeteringen.` },
-  };
-  return templates[type] || templates.update;
-}
-
 export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [access, setAccess] = useState(null);
   const [type, setType] = useState('tip');
   const [prompt, setPrompt] = useState('');
   const [draft, setDraft] = useState(null);
+  const [generating, setGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState(null);
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState(null);
 
@@ -55,6 +46,32 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     }
   };
 
+  const generateDraft = async () => {
+    if (generating || prompt.trim().length < 3) return;
+    setGenerating(true);
+    setGenerationError(null);
+    setPublishResult(null);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${BACKEND_URL}/api/admin/announcements/generate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, prompt: prompt.trim() }),
+      });
+      const value = await response.json().catch(() => ({}));
+      if (!response.ok || !value?.draft?.title || !value?.draft?.body) throw new Error(value?.error || 'ai_generation_failed');
+      setDraft({ title: value.draft.title, body: value.draft.body });
+    } catch (error) {
+      const code = error?.message;
+      const message = code === 'ai_not_configured'
+        ? 'ChatGPT is nog niet geconfigureerd voor de Pulse-backend.'
+        : 'ChatGPT kon nu geen concept maken. Probeer het straks opnieuw.';
+      setGenerationError(message);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
     user.getIdToken().then(token => fetch(`${BACKEND_URL}/api/admin/announcements/access`, {
@@ -82,8 +99,9 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         </select>
         <label htmlFor="pulse-announcement-prompt">Onderwerp of instructie</label>
         <textarea id="pulse-announcement-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Bijvoorbeeld: vertel ouders dat een nieuwe versie klaarstaat" />
-        <button type="button" className="btn-primary" onClick={() => setDraft(createDraft(type, prompt))}>Concept maken</button>
-        <p className="pulse-admin-assistant-note">Deze conceptassistent werkt lokaal in Pulse. Er worden geen prompts naar een betaalde AI-dienst gestuurd.</p>
+        <button type="button" className="btn-primary" disabled={generating || prompt.trim().length < 3} onClick={generateDraft}>{generating ? 'ChatGPT schrijft…' : 'Concept maken met ChatGPT'}</button>
+        <p className="pulse-admin-assistant-note">Alleen jouw aankondigingsinstructie en gekozen type worden naar ChatGPT gestuurd. Controleer en bewerk elk concept voordat je publiceert.</p>
+        {generationError && <div className="pulse-admin-preview-status pulse-admin-preview-status--error" role="alert">{generationError}</div>}
       </section>
       {draft && <section className="pulse-admin-card pulse-admin-preview" aria-labelledby="pulse-admin-preview-title">
         <div className="pulse-admin-card-heading"><Shield size={20} aria-hidden="true" /><div><h2 id="pulse-admin-preview-title">Concept controleren</h2><p>Nog niet gepubliceerd.</p></div></div>

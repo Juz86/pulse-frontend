@@ -1,32 +1,94 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { ArrowLeft, Check, InfoIcon, Shield } from './Icons';
+import { ArrowLeft, Campaign, Check, ErrorIcon, InfoIcon, Lightbulb, Pin, Search, Shield, Sparkles } from './Icons';
 
 const typeLabel = { tip: 'Tip', storing: 'Storing', veiligheid: 'Veiligheid', update: 'Update' };
+const typeIcon = { tip: Lightbulb, storing: ErrorIcon, veiligheid: Shield, update: Sparkles };
+
+function toMilliseconds(value) {
+  if (typeof value?.toMillis === 'function') return value.toMillis();
+  if (Number.isFinite(value?.seconds)) return value.seconds * 1000;
+  if (Number.isFinite(value?._seconds)) return value._seconds * 1000;
+  const parsed = new Date(value).getTime();
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 function formatDate(value) {
-  const date = value?.toDate?.() || (value?._seconds ? new Date(value._seconds * 1000) : new Date(value));
-  return Number.isNaN(date?.getTime?.()) ? '' : new Intl.DateTimeFormat('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  const milliseconds = toMilliseconds(value);
+  return milliseconds ? new Intl.DateTimeFormat('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(milliseconds)) : '';
+}
+
+function dateGroup(value) {
+  const milliseconds = toMilliseconds(value);
+  if (!milliseconds) return 'Eerder';
+  const now = new Date();
+  const date = new Date(milliseconds);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  if (day === today) return 'Vandaag';
+  if (day === today - 24 * 60 * 60 * 1000) return 'Gisteren';
+  return new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long' }).format(date);
+}
+
+function AnnouncementCard({ item, unread = false, pinned = false }) {
+  const Icon = typeIcon[item.type] || Campaign;
+  const publishedAt = item.publishedAt || item.createdAt;
+  return <article className={`message-bubble message-bubble--received pulse-system-message${pinned ? ' pulse-system-message--pinned' : ''}`}>
+    <div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${item.type}`}><Icon size={14} aria-hidden="true" />{typeLabel[item.type] || 'Aankondiging'}</span><span className="pulse-system-message-flags">{pinned && <span className="pulse-system-pinned-label"><Pin size={12} />Belangrijk</span>}{unread && <span className="pulse-system-new-label">Nieuw</span>}<time>{formatDate(publishedAt)}</time></span></div>
+    <strong>{item.title}</strong><p>{item.body}</p>
+  </article>;
 }
 
 export default function PulseSystemChat({ user, onClose, onOpenProfile }) {
   const [items, setItems] = useState([]);
+  const [query, setQuery] = useState('');
+  const storageKey = `pulse_system_announcements_read_at_${user.uid}`;
+  const [lastReadAt, setLastReadAt] = useState(() => Number(localStorage.getItem(storageKey) || 0));
+
   useEffect(() => {
+    let active = true;
     user.getIdToken().then(token => fetch(`${BACKEND_URL}/api/announcements`, { headers: { Authorization: `Bearer ${token}` } }))
       .then(res => res.ok ? res.json() : { announcements: [] })
-      .then(value => setItems(Array.isArray(value.announcements) ? value.announcements : []))
-      .catch(() => setItems([]));
+      .then(value => { if (active) setItems(Array.isArray(value.announcements) ? value.announcements : []); })
+      .catch(() => { if (active) setItems([]); });
+    return () => { active = false; };
   }, [user]);
+
+  const { pinnedItem, groups } = useMemo(() => {
+    const normalized = query.trim().toLocaleLowerCase('nl-NL');
+    const matching = items.filter((item) => !normalized || `${item.title} ${item.body} ${typeLabel[item.type] || ''}`.toLocaleLowerCase('nl-NL').includes(normalized));
+    const pinned = matching.find((item) => item.pinned === true) || null;
+    const chronological = matching.filter((item) => item.id !== pinned?.id).sort((a, b) => toMilliseconds(a.publishedAt || a.createdAt) - toMilliseconds(b.publishedAt || b.createdAt));
+    const grouped = chronological.reduce((result, item) => {
+      const key = dateGroup(item.publishedAt || item.createdAt);
+      (result[key] ||= []).push(item);
+      return result;
+    }, {});
+    return { pinnedItem: pinned, groups: Object.entries(grouped) };
+  }, [items, query]);
+
+  const closeAndMarkRead = () => {
+    const newest = Math.max(0, ...items.map((item) => toMilliseconds(item.publishedAt || item.createdAt)));
+    if (newest > lastReadAt) {
+      localStorage.setItem(storageKey, String(newest));
+      setLastReadAt(newest);
+    }
+    onClose();
+  };
+
   return <section className="chat-main pulse-system-chat" aria-label="Officiële Pulse-chat">
     <header className="pulse-system-hero">
-      <button type="button" className="pulse-hero-back" onClick={onClose} aria-label="Terug naar chats"><ArrowLeft size={25} /></button>
+      <button type="button" className="pulse-hero-back" onClick={closeAndMarkRead} aria-label="Terug naar chats"><ArrowLeft size={25} /></button>
       <button type="button" className="pulse-system-hero-profile" onClick={onOpenProfile} aria-label="Open chatgegevens van Pulse">
         <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
         <span className="pulse-system-header-copy pulse-system-header-copy--hero"><strong>Pulse <span className="pulse-system-verified pulse-system-verified--blue" aria-label="Geverifieerd"><Check size={12} /></span></strong><span>Officieel account van Pulse</span></span>
       </button>
       <button type="button" className="pulse-system-hero-info" onClick={onOpenProfile} aria-label="Open chatgegevens van Pulse"><InfoIcon size={25} /></button>
     </header>
+    <div className="pulse-system-search"><Search size={21} aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Zoeken in aankondigingen" aria-label="Zoeken in officiële aankondigingen" /></div>
     <div className="message-list pulse-system-list" role="log">
-      {items.length ? items.map(item => <article key={item.id} className="message-bubble message-bubble--received pulse-system-message"><div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${item.type}`}><Shield size={13} aria-hidden="true" />{typeLabel[item.type] || 'Aankondiging'}</span><time>{formatDate(item.publishedAt || item.createdAt)}</time></div><strong>{item.title}</strong><p>{item.body}</p></article>) : <div className="empty-state">Nog geen aankondigingen van Pulse.</div>}
+      {pinnedItem && <section className="pulse-system-pinned-section" aria-label="Belangrijke aankondiging"><div className="pulse-system-date-chip"><Pin size={13} />Vastgepind</div><AnnouncementCard item={pinnedItem} pinned unread={toMilliseconds(pinnedItem.publishedAt || pinnedItem.createdAt) > lastReadAt} /></section>}
+      {groups.length ? groups.map(([day, announcements]) => <section className="pulse-system-day-group" key={day}><div className="pulse-system-date-chip">{day}</div>{announcements.map((item) => <AnnouncementCard key={item.id} item={item} unread={toMilliseconds(item.publishedAt || item.createdAt) > lastReadAt} />)}</section>) : !pinnedItem && <div className="empty-state">{items.length ? 'Geen aankondigingen gevonden.' : 'Nog geen aankondigingen van Pulse.'}</div>}
     </div>
   </section>;
 }

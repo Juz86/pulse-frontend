@@ -50,6 +50,7 @@
     "lint": "eslint src --ext .js,.jsx",
     "test": "react-scripts test --watchAll=false",
     "test:e2ee": "react-scripts test --watchAll=false src/lib/e2ee/e2ee.test.js",
+    "test:e2ee:android-release": "react-scripts test --watchAll=false --runInBand src/lib/e2ee/e2ee.test.js src/lib/e2ee/config.test.js src/lib/e2ee/v2/protocolV2Contract.test.js src/lib/e2ee/v2/androidDeviceRegistration.test.js src/lib/e2ee/v2/androidSessionLifecycle.test.js src/lib/e2ee/v2/androidSocketLifecycle.test.js src/lib/e2ee/v2/androidQaRuntime.test.js src/lib/e2ee/v2/structuredContent.test.js src/lib/e2ee/group/groupProtocolContract.test.js src/lib/e2ee/call/callIdentityContract.test.js src/services/pushNotifications.test.js src/services/nativeCall.test.js src/services/browserCall.test.js",
     "verify": "npm run lint && npm run test -- --runInBand && npm run build",
     "verify:e2ee": "npm run test:e2ee && npm run build",
     "verify:e2ee:acceptance-preflight": "npm run lint && npm run test:e2ee -- --runInBand",

@@ -11,6 +11,11 @@ class PulseTabletCallPanelPolicyTest {
     }
 
     @Test
+    fun `uses stable full screen call UI on Chromebook`() {
+        assertFalse(PulseTabletCallPanelPolicy.shouldUsePanel(600, 1280, true, chromeOs = true))
+    }
+
+    @Test
     fun `keeps full screen call UI on phones`() {
         assertFalse(PulseTabletCallPanelPolicy.shouldUsePanel(411, 915, true))
     }

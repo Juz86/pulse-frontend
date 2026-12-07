@@ -240,13 +240,25 @@ object PulseTabletCallPanelPolicy {
         smallestWidthDp = configuration.smallestScreenWidthDp,
         screenWidthDp = configuration.screenWidthDp,
         landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
+        chromeOs = isChromeOsRuntime(),
     )
 
     fun shouldUsePanel(
         smallestWidthDp: Int,
         screenWidthDp: Int,
         landscape: Boolean,
-    ): Boolean = smallestWidthDp >= 600 && screenWidthDp >= 840 && landscape
+        chromeOs: Boolean = false,
+    ): Boolean = !chromeOs && smallestWidthDp >= 600 && screenWidthDp >= 840 && landscape
+
+    // ARC/ChromeOS reports tablet-like dimensions, but a Compose WebRTC panel
+    // beside a Capacitor WebView is not reliable there. Use the full-screen
+    // native call Activity instead, which has the same call controls.
+    private fun isChromeOsRuntime(): Boolean {
+        val identifiers = listOf(Build.DEVICE, Build.BOARD, Build.PRODUCT, Build.HARDWARE)
+        return identifiers.any { value ->
+            value?.lowercase()?.let { it.contains("cheets") || it.contains("chromeos") || it.contains("arc") } == true
+        }
+    }
 
     fun shouldDisplayCall(
         state: PulseCallState,

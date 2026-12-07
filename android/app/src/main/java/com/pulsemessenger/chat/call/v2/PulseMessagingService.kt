@@ -15,6 +15,11 @@ class PulseMessagingService : MessagingService() {
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
+        val announcement = PulseAnnouncementPushParser.parse(remoteMessage.data)
+        if (announcement != null) {
+            PulseAnnouncementNotifications.show(applicationContext, announcement)
+            return
+        }
         val appUpdate = PulseAppUpdatePushParser.parse(remoteMessage.data)
         if (appUpdate != null) {
             PulseAppUpdateNotifications.show(applicationContext, appUpdate)

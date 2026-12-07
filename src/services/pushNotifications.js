@@ -118,12 +118,11 @@ async function registerNativePush({ onOpenConversation, onOpenSystemChat }) {
   });
 
   await addListener('pushNotificationActionPerformed', (event) => {
-    const data = event?.notification?.data || {};
-    if (data?.open === 'pulse_system_chat' && typeof onOpenSystemChat === 'function') return onOpenSystemChat();
-    const convId = data?.convId;
-    if (convId && typeof onOpenConversation === 'function') {
-      onOpenConversation(convId);
-    }
+    routeNativePushAction({
+      data: event?.notification?.data,
+      onOpenConversation,
+      onOpenSystemChat,
+    });
   });
 
   const permission = await PushNotifications.checkPermissions();
@@ -173,6 +172,19 @@ async function registerNativePush({ onOpenConversation, onOpenSystemChat }) {
       await Promise.all(listeners.map((handle) => handle?.remove?.() || Promise.resolve()));
     },
   };
+}
+
+export function routeNativePushAction({ data, onOpenConversation, onOpenSystemChat }) {
+  if (data?.open === 'pulse_system_chat' && typeof onOpenSystemChat === 'function') {
+    onOpenSystemChat();
+    return 'pulse_system_chat';
+  }
+  const convId = typeof data?.convId === 'string' ? data.convId.trim() : '';
+  if (convId && typeof onOpenConversation === 'function') {
+    onOpenConversation(convId);
+    return 'conversation';
+  }
+  return null;
 }
 
 export async function setupPulsePushNotifications({

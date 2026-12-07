@@ -51,6 +51,9 @@ jobs:
       - name: Install web dependencies
         run: npm ci
 
+      - name: Verify E2EE and Android device binding
+        run: npm run test:e2ee:android-release
+
       - name: Restore Play signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.PULSE_RELEASE_KEYSTORE_BASE64 }}
@@ -84,6 +87,10 @@ jobs:
 
       - name: Sync web assets to Android
         run: npx cap sync android
+
+      - name: Verify Android notification handlers
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=2 --console=plain
 
       - name: Build signed Android App Bundle
         working-directory: android

@@ -89,6 +89,8 @@ export { MdContentCopy        as Copy }        from 'react-icons/md';
 export { MdInsertEmoticon     as Smile }       from 'react-icons/md';
 export { MdAddReaction        as AddReaction } from 'react-icons/md';
 export { MdDownload           as Download }    from 'react-icons/md';
+export { MdStorage            as Storage }     from 'react-icons/md';
+export { MdAccessibilityNew   as Accessibility } from 'react-icons/md';
 export { MdStar               as StarFilled }  from 'react-icons/md';
 export { MdStarBorder         as StarOutline } from 'react-icons/md';
 export { MdError              as ErrorIcon }   from 'react-icons/md';

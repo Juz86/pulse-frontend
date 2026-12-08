@@ -35,6 +35,7 @@ function AnnouncementCard({ item, unread = false, pinned = false }) {
   const publishedAt = item.publishedAt || item.createdAt;
   return <article className={`message-bubble message-bubble--received pulse-system-message${pinned ? ' pulse-system-message--pinned' : ''}`}>
     <div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${item.type}`}><Icon size={14} aria-hidden="true" />{typeLabel[item.type] || 'Aankondiging'}</span><span className="pulse-system-message-flags">{pinned && <span className="pulse-system-pinned-label"><Pin size={12} />Belangrijk</span>}{unread && <span className="pulse-system-new-label">Nieuw</span>}<time>{formatDate(publishedAt)}</time></span></div>
+    {item.imageUrl && <img className="pulse-system-message-image" src={item.imageUrl} alt="Illustratie bij deze officiële aankondiging" />}
     <strong>{item.title}</strong><p>{item.body}</p>
   </article>;
 }

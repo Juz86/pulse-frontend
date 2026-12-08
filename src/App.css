@@ -21599,19 +21599,34 @@ img.pulse-system-brand-logo {
 .pulse-admin-panel {
   position: relative;
   overflow: hidden;
+  min-height:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
 }
 .pulse-admin-content {
-  flex: 1 1 auto;
+  /* Alleen dit middendeel mag scrollen. De beheerbalk blijft daardoor een
+     vast onderdeel onderaan, ook wanneer het formulier of de recente lijst
+     langer is dan het venster. */
+  flex: 1 1 0;
   min-height: 0;
-  width:min(760px, 100%);
+  width:100%;
+  max-width:760px;
+  min-width:0;
   box-sizing:border-box;
   margin:0 auto;
   padding:clamp(18px, 3vw, 34px) clamp(18px, 3vw, 34px) 104px;
   display:grid;
   gap:18px;
-  overflow:auto;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior-x:none;
+  touch-action:pan-y;
 }
 .pulse-admin-card {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
   border:1px solid rgba(89,67,158,.14);
   border-radius:20px;
   background:rgba(255,255,255,.9);
@@ -21634,6 +21649,20 @@ img.pulse-system-brand-logo {
 .pulse-admin-card textarea { min-height:106px; resize:vertical; line-height:1.45; }
 .pulse-admin-card .btn-primary { margin-top:16px; }
 .pulse-admin-card .btn-primary { display:flex; align-items:center; justify-content:center; gap:9px; }
+/* De algemene knopglans wordt als pseudo-element boven de inhoud getekend.
+   In Android WebView kan die laag de tekst van de brede beheeractie volledig
+   bedekken. Pulse Beheer gebruikt daarom zijn heldere paarse verloop zonder
+   die extra laag, zodat het label altijd leesbaar blijft. */
+.pulse-admin-card .btn-primary::after { display:none; }
+.pulse-admin-compose-card { padding:18px; border-radius:18px; }
+.pulse-admin-compose-heading { display:flex; align-items:center; gap:9px; margin-bottom:12px; color:#5725d1; }
+.pulse-admin-compose-heading h2 { margin:0; color:#21173c; font-size:18px; line-height:1.2; }
+.pulse-admin-ai-prompt { display:flex; align-items:center; gap:10px; min-width:0; box-sizing:border-box; border:1px solid rgba(89,67,158,.28); border-radius:11px; background:linear-gradient(100deg,#faf7ff,#f2edff); padding:7px 12px; }
+.pulse-admin-ai-prompt > span { flex:0 0 auto; border-radius:8px; background:#e7d9ff; color:#6532d4; padding:4px 8px; font-size:12px; font-weight:900; }
+.pulse-admin-ai-prompt textarea { min-width:0; min-height:25px; height:25px; padding:0; border:0; border-left:1px solid rgba(89,67,158,.22); border-radius:0; background:transparent; resize:none; line-height:25px; }
+.pulse-admin-ai-prompt textarea:focus { outline:0; }
+.pulse-admin-compose-card .btn-primary { min-height:48px; margin-top:8px; border-radius:11px; box-shadow:0 7px 16px rgba(103,50,214,.27); }
+.pulse-admin-compose-card .pulse-admin-assistant-note { display:none; }
 .pulse-admin-preview { border-color:rgba(109,74,255,.28); }
 .pulse-admin-preview-status { margin-top:16px; padding:11px 12px; border-radius:12px; background:#f2efff; color:#544092; font-size:13px; line-height:1.4; }
 .pulse-admin-correction-note { margin:14px 0 0; color:#645d78; font-size:13px; line-height:1.45; }
@@ -21641,10 +21670,14 @@ img.pulse-system-brand-logo {
 .pulse-admin-preview-actions .btn-primary,
 .pulse-admin-preview-actions .btn-secondary { flex:1; margin-top:0; }
 .pulse-admin-preview-actions .btn-secondary { display:flex; align-items:center; justify-content:center; }
-.pulse-admin-overview .pulse-admin-stat-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
-.pulse-admin-stat-grid > div { padding:15px; border:1px solid rgba(109,74,255,.12); border-radius:16px; background:linear-gradient(135deg, #fbf9ff, #f4efff); }
-.pulse-admin-stat-grid span { display:block; color:#6b6480; font-size:13px; font-weight:700; }
-.pulse-admin-stat-grid strong { display:block; margin-top:5px; color:#28164f; font-size:26px; }
+.pulse-admin-overview .pulse-admin-stat-grid,
+.pulse-admin-dashboard-stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+.pulse-admin-stat-grid > div { min-width:0; padding:12px 13px; border:1px solid rgba(109,74,255,.12); border-radius:16px; background:linear-gradient(135deg, #fbf9ff, #f4efff); }
+.pulse-admin-dashboard-stats > div:nth-child(2) { background:linear-gradient(135deg,#f5fffb,#eafff5); }
+.pulse-admin-stat-grid span { display:block; color:#4b465d; font-size:12px; font-weight:800; }
+.pulse-admin-stat-grid strong { display:block; margin-top:1px; color:#181028; font-size:25px; line-height:1; }
+.pulse-admin-stat-icon { display:inline-flex !important; align-items:center; justify-content:center; width:34px; height:34px; margin-bottom:6px; border-radius:11px; background:#eee2ff; color:#6330d6 !important; }
+.pulse-admin-stat-icon--planned { background:#dcfaec; color:#138551 !important; }
 .pulse-admin-placeholder { min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#6645df; }
 .pulse-admin-placeholder h2 { margin:12px 0 5px; color:#261a48; }
 .pulse-admin-placeholder p { margin:0; color:#6d6580; }
@@ -21658,14 +21691,21 @@ img.pulse-system-brand-logo {
 .pulse-admin-plan-actions button { border:1px solid rgba(89,67,158,.2); border-radius:999px; background:#fff; color:#554087; padding:7px 10px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
 .pulse-admin-plan-actions button:last-child { color:#b12a4a; border-color:rgba(177,42,74,.24); }
 .pulse-admin-recent ul { margin:0; padding:0; list-style:none; }
-.pulse-admin-recent li { display:flex; align-items:flex-start; gap:12px; padding:13px 0; border-top:1px solid rgba(89,67,158,.12); }
+.pulse-admin-recent li { min-width:0; display:flex; align-items:center; gap:9px; padding:10px 0; border-top:1px solid rgba(89,67,158,.12); }
 .pulse-admin-recent li:first-child { border-top:0; padding-top:0; }
 .pulse-admin-recent li > div { min-width:0; flex:1; }
 .pulse-admin-recent li strong, .pulse-admin-recent li small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pulse-admin-recent li strong { color:#281e48; font-size:15px; }
 .pulse-admin-recent li small { margin-top:3px; color:#726b80; font-size:13px; }
 .pulse-admin-open-draft { align-self:center; border:0; border-radius:999px; background:#eee9ff; color:#5940c6; padding:7px 10px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
-.pulse-admin-item-actions { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+.pulse-admin-item-menu { position:relative; flex:0 0 auto; }
+.pulse-admin-item-menu summary { display:flex; align-items:center; justify-content:center; width:30px; height:30px; list-style:none; border-radius:50%; color:#665e78; cursor:pointer; }
+.pulse-admin-item-menu summary::-webkit-details-marker { display:none; }
+.pulse-admin-item-menu[open] summary { background:#eee9ff; color:#6034ce; transform:rotate(90deg); }
+.pulse-admin-item-menu > button,
+.pulse-admin-item-actions { position:absolute; z-index:3; top:36px; right:0; min-width:122px; padding:9px; border:1px solid rgba(89,67,158,.16); border-radius:12px; background:#fff; box-shadow:0 12px 25px rgba(37,21,88,.16); }
+.pulse-admin-item-menu > button { color:#554087; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+.pulse-admin-item-actions { display:grid; gap:6px; }
 .pulse-admin-item-actions button { border:1px solid rgba(89,67,158,.2); border-radius:999px; background:#fff; color:#554087; padding:6px 9px; font:inherit; font-size:11px; font-weight:800; cursor:pointer; }
 .pulse-admin-item-actions button:last-child { color:#b12a4a; border-color:rgba(177,42,74,.24); }
 .pulse-admin-dialog-backdrop { position:absolute; z-index:12; inset:0; display:flex; align-items:center; justify-content:center; padding:22px; overflow:auto; background:rgba(25,14,54,.58); backdrop-filter:blur(5px); }
@@ -21704,6 +21744,15 @@ img.pulse-system-brand-logo {
   .pulse-admin-dialog-actions { flex-direction:column-reverse; }
   .pulse-admin-dialog-actions .btn-primary,
   .pulse-admin-dialog-actions .btn-secondary { width:100%; }
+}
+@media (min-width: 768px) {
+  /* Android-tablets rapporteren niet altijd een onderste veilige ruimte.
+     Reserveer daarom ook hier de bekende Pulse-navigatiemarge. */
+  html.pulse-platform-android .pulse-admin-nav {
+    min-height:calc(78px + var(--pulse-android-navigation-gap));
+    padding-bottom:var(--pulse-android-navigation-gap);
+    box-sizing:border-box;
+  }
 }
 .settings-notification-choice {
   width:100%;

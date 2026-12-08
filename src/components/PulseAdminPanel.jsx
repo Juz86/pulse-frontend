@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { ArrowLeft, Calendar, Campaign, Check, ChevronRight, History, Home, Lightbulb, Message, Send, Shield, Sparkles } from './Icons';
+import { ArrowLeft, Calendar, Campaign, Check, ChevronRight, History, Home, Lightbulb, Message, Search, Send, Shield, Sparkles, XIcon } from './Icons';
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'tip', label: 'Tip' },
@@ -36,6 +36,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [showPublishConfirmation, setShowPublishConfirmation] = useState(false);
   const [publishIntent, setPublishIntent] = useState('publish');
   const [section, setSection] = useState('announcements');
+  const [announcementSearch, setAnnouncementSearch] = useState('');
+  const [announcementStatusFilter, setAnnouncementStatusFilter] = useState('all');
   const [announcements, setAnnouncements] = useState([]);
   const [auditEntries, setAuditEntries] = useState([]);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
@@ -339,6 +341,23 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     if (!value?.seconds) return 'Zojuist';
     return new Intl.DateTimeFormat('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value.seconds * 1000));
   };
+  const sortedAnnouncements = [...announcements].sort((a, b) => {
+    const pinnedDifference = Number(b.pinned === true) - Number(a.pinned === true);
+    if (pinnedDifference) return pinnedDifference;
+    return (b.publishedAt?.seconds || b.scheduledAt?.seconds || 0) - (a.publishedAt?.seconds || a.scheduledAt?.seconds || 0);
+  });
+  const searchValue = announcementSearch.trim().toLocaleLowerCase('nl-NL');
+  const searchedAnnouncements = sortedAnnouncements.filter((item) => {
+    if (announcementStatusFilter !== 'all' && item.status !== announcementStatusFilter) return false;
+    if (!searchValue) return true;
+    const typeLabel = ANNOUNCEMENT_TYPES.find((typeItem) => typeItem.value === item.type)?.label || 'Aankondiging';
+    return [item.title, item.body, typeLabel].filter(Boolean).join(' ').toLocaleLowerCase('nl-NL').includes(searchValue);
+  });
+  const announcementRow = (item) => <li key={item.id}>
+    <span className={`pulse-system-type pulse-system-type--${item.type}`}>{item.type === 'tip' && <Lightbulb size={15} aria-hidden="true" />}{ANNOUNCEMENT_TYPES.find(typeItem => typeItem.value === item.type)?.label || 'Aankondiging'}</span>
+    <div><strong>{item.pinned && '📌 '}{item.title}</strong><small>{item.status === 'draft' ? 'Concept' : item.status === 'scheduled' ? `Gepland: ${dateText(item.scheduledAt)}` : item.status === 'retracted' ? 'Ingetrokken' : `Verzonden: ${dateText(item.publishedAt)}`}</small></div>
+    <details className="pulse-admin-item-menu"><summary aria-label={`Acties voor ${item.title}`}><ChevronRight size={23} /></summary>{item.status === 'draft' && <button type="button" onClick={() => { setDraft(item); setType(item.type); setSection('announcements'); }}>Openen</button>}{item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" onClick={() => setAnnouncementPinned(item, !item.pinned)}>{item.pinned ? 'Losmaken' : 'Vastpinnen'}</button><button type="button" onClick={() => { createCorrection(item); setSection('announcements'); }}>Corrigeren</button><button type="button" onClick={() => retractAnnouncement(item)}>Intrekken</button></div>}</details>
+  </li>;
 
   if (access === null) return <main className="chat-main"><div className="empty-state">Pulse Beheer laden…</div></main>;
   if (!access) return <main className="chat-main"><div className="empty-state">Geen toegang tot Pulse Beheer.</div></main>;
@@ -355,7 +374,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       </section>}
       {section === 'planning' && <section className="pulse-admin-card pulse-admin-placeholder"><Calendar size={30} aria-hidden="true" /><h2>Planning</h2>{planned.length ? <ul className="pulse-admin-data-list">{planned.map((item) => <li key={item.id}><div><strong>{item.title}</strong><small>Ingepland voor {dateText(item.scheduledAt)}</small></div><div className="pulse-admin-plan-actions"><button type="button" onClick={() => cancelSchedule(item, true)}>Wijzigen</button><button type="button" onClick={() => cancelSchedule(item)}>Annuleren</button></div></li>)}</ul> : <p>Er zijn nog geen ingeplande aankondigingen.</p>}</section>}
       {section === 'audit' && <section className="pulse-admin-card pulse-admin-placeholder"><History size={30} aria-hidden="true" /><h2>Auditlog</h2>{loadingAdminData ? <p>Auditlog laden…</p> : auditEntries.length ? <ul className="pulse-admin-data-list">{auditEntries.map((entry) => <li key={entry.id}><div><strong>{auditDescription(entry)}</strong><small>{entry.title} · {dateText(entry.createdAt)}</small></div></li>)}</ul> : <p>Nog geen beheerdersacties.</p>}</section>}
-      {section === 'announcements' && <><section className="pulse-admin-card pulse-admin-compose-card" aria-labelledby="pulse-admin-new-title">
+      {section === 'announcements' && <><section className="pulse-admin-stat-grid pulse-admin-dashboard-stats" aria-label="Aankondigingsstatistieken">
+        <button type="button" className="pulse-admin-stat-card" onClick={() => { setAnnouncementSearch(''); setAnnouncementStatusFilter('draft'); setSection('all-announcements'); }} aria-label={`Bekijk ${drafts.length} concepten`}><span className="pulse-admin-stat-icon"><Message size={23} /></span><span>Concepten</span><strong>{drafts.length}</strong></button>
+        <button type="button" className="pulse-admin-stat-card pulse-admin-stat-card--planned" onClick={() => { setAnnouncementSearch(''); setAnnouncementStatusFilter('scheduled'); setSection('all-announcements'); }} aria-label={`Bekijk ${planned.length} geplande aankondigingen`}><span className="pulse-admin-stat-icon pulse-admin-stat-icon--planned"><Calendar size={23} /></span><span>Gepland</span><strong>{planned.length}</strong></button>
+        <button type="button" className="pulse-admin-stat-card" onClick={() => { setAnnouncementSearch(''); setAnnouncementStatusFilter('published'); setSection('all-announcements'); }} aria-label={`Bekijk ${publishedItems.length} verzonden aankondigingen`}><span className="pulse-admin-stat-icon"><Send size={23} /></span><span>Verzonden</span><strong>{publishedItems.length}</strong></button>
+      </section>
+      <section className="pulse-admin-card pulse-admin-compose-card" aria-labelledby="pulse-admin-new-title">
         <div className="pulse-admin-compose-heading"><Sparkles size={25} aria-hidden="true" /><h2 id="pulse-admin-new-title">Nieuwe aankondiging</h2></div>
         <div className="pulse-admin-ai-prompt">
           <span aria-hidden="true">AI</span>
@@ -365,13 +389,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <p className="pulse-admin-assistant-note">Controleer en bewerk elk concept voordat je publiceert.</p>
         {generationError && <div className="pulse-admin-preview-status pulse-admin-preview-status--error" role="alert">{generationError}</div>}
       </section>
-      <section className="pulse-admin-stat-grid pulse-admin-dashboard-stats" aria-label="Aankondigingsstatistieken">
-        <div><span className="pulse-admin-stat-icon"><Message size={23} /></span><span>Concepten</span><strong>{drafts.length}</strong></div>
-        <div><span className="pulse-admin-stat-icon pulse-admin-stat-icon--planned"><Calendar size={23} /></span><span>Gepland</span><strong>{planned.length}</strong></div>
-        <div><span className="pulse-admin-stat-icon"><Send size={23} /></span><span>Verzonden</span><strong>{publishedItems.length}</strong></div>
-      </section>
       {draft && <section className="pulse-admin-card pulse-admin-preview" aria-labelledby="pulse-admin-preview-title">
-        <div className="pulse-admin-card-heading"><Shield size={20} aria-hidden="true" /><div><h2 id="pulse-admin-preview-title">Concept controleren</h2><p>Nog niet gepubliceerd.</p></div></div>
+        <div className="pulse-admin-card-heading"><Shield size={20} aria-hidden="true" /><div><h2 id="pulse-admin-preview-title">Concept controleren</h2><p>Nog niet gepubliceerd.</p></div><button type="button" className="pulse-admin-preview-close" aria-label="Concept sluiten" onClick={() => { setDraft(null); setScheduleAt(''); setPublishResult(null); setImageGenerationError(null); }}><XIcon size={21} /></button></div>
         <label htmlFor="pulse-announcement-title">Titel</label>
         <input id="pulse-announcement-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
         <label htmlFor="pulse-announcement-body">Bericht</label>
@@ -390,8 +409,13 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         {publishResult?.ok && <div className="pulse-admin-preview-status" role="status">{publishResult.saved ? 'Concept veilig opgeslagen.' : publishResult.scheduled ? 'Aankondiging ingepland.' : publishResult.cancelled ? 'Planning geannuleerd; het concept is bewaard.' : publishResult.correction ? 'Correctieconcept gemaakt.' : publishResult.retracted ? 'Aankondiging ingetrokken.' : `Gepubliceerd. Push verstuurd naar ${publishResult.sentCount} van ${publishResult.recipientCount} gebruikers met aankondigingsmeldingen.`}</div>}
         {publishResult && !publishResult.ok && <div className="pulse-admin-preview-status pulse-admin-preview-status--error" role="alert">Publiceren mislukt: {publishResult.message}</div>}
       </section>}
-      <section className="pulse-admin-card pulse-admin-recent" aria-labelledby="pulse-admin-recent-title"><div className="pulse-admin-compose-heading"><Campaign size={25} aria-hidden="true" /><h2 id="pulse-admin-recent-title">Recente aankondigingen</h2></div>{announcements.length ? <ul>{[...announcements].sort((a, b) => Number(b.pinned === true) - Number(a.pinned === true)).slice(0, 4).map(item => <li key={item.id}><span className={`pulse-system-type pulse-system-type--${item.type}`}>{item.type === 'tip' && <Lightbulb size={15} aria-hidden="true" />}{ANNOUNCEMENT_TYPES.find(typeItem => typeItem.value === item.type)?.label || 'Aankondiging'}</span><div><strong>{item.pinned && '📌 '}{item.title}</strong><small>{item.status === 'draft' ? 'Concept' : item.status === 'scheduled' ? `Gepland: ${dateText(item.scheduledAt)}` : item.status === 'retracted' ? 'Ingetrokken' : `Verzonden: ${dateText(item.publishedAt)}`}</small></div><details className="pulse-admin-item-menu"><summary aria-label={`Acties voor ${item.title}`}><ChevronRight size={23} /></summary>{item.status === 'draft' && <button type="button" onClick={() => { setDraft(item); setType(item.type); }}>Openen</button>}{item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" onClick={() => setAnnouncementPinned(item, !item.pinned)}>{item.pinned ? 'Losmaken' : 'Vastpinnen'}</button><button type="button" onClick={() => createCorrection(item)}>Corrigeren</button><button type="button" onClick={() => retractAnnouncement(item)}>Intrekken</button></div>}</details></li>)}</ul> : <p className="pulse-admin-empty">Nog geen opgeslagen of gepubliceerde aankondigingen.</p>}</section>
+      <section className="pulse-admin-card pulse-admin-recent" aria-labelledby="pulse-admin-recent-title"><div className="pulse-admin-compose-heading"><Campaign size={25} aria-hidden="true" /><h2 id="pulse-admin-recent-title">Recente aankondigingen</h2></div>{announcements.length ? <ul>{sortedAnnouncements.slice(0, 4).map(announcementRow)}</ul> : <p className="pulse-admin-empty">Nog geen opgeslagen of gepubliceerde aankondigingen.</p>}<button type="button" className="pulse-admin-view-all" onClick={() => { setAnnouncementSearch(''); setAnnouncementStatusFilter('all'); setSection('all-announcements'); }}>Bekijk alle aankondigingen <ChevronRight size={19} aria-hidden="true" /></button></section>
       </>}
+      {section === 'all-announcements' && <section className="pulse-admin-all-announcements" aria-labelledby="pulse-admin-all-title">
+        <div className="pulse-admin-all-heading"><div><h2 id="pulse-admin-all-title">{announcementStatusFilter === 'draft' ? 'Concepten' : announcementStatusFilter === 'scheduled' ? 'Geplande aankondigingen' : announcementStatusFilter === 'published' ? 'Verzonden aankondigingen' : 'Aankondigingen'}</h2><p>{announcementStatusFilter === 'draft' ? 'Alle opgeslagen concepten.' : announcementStatusFilter === 'scheduled' ? 'Alle ingeplande aankondigingen.' : announcementStatusFilter === 'published' ? 'Alle verzonden aankondigingen.' : 'Alle officiële Pulse-aankondigingen.'}</p></div><button type="button" onClick={() => setSection('announcements')}>Terug</button></div>
+        <label className="pulse-admin-search" htmlFor="pulse-announcement-search"><Search size={20} aria-hidden="true" /><input id="pulse-announcement-search" type="search" value={announcementSearch} onChange={(event) => setAnnouncementSearch(event.target.value)} placeholder="Zoek in aankondigingen" /></label>
+        <section className="pulse-admin-card pulse-admin-recent" aria-label="Alle aankondigingen">{searchedAnnouncements.length ? <ul>{searchedAnnouncements.map(announcementRow)}</ul> : <p className="pulse-admin-empty">Geen aankondigingen gevonden.</p>}</section>
+      </section>}
     </div>
     {(showPublishPreview || showPublishConfirmation) && draft && <div className="pulse-admin-dialog-backdrop" role="presentation">
       <section className="pulse-admin-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-publish-dialog-title">
@@ -406,11 +430,5 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <div className="pulse-admin-dialog-actions"><button type="button" className="btn-secondary" disabled={publishing} onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>Terug</button>{showPublishConfirmation ? <button type="button" className="btn-primary" disabled={publishing} onClick={publishIntent === 'schedule' ? scheduleDraft : publishDraft}>{publishing ? 'Bevestigen…' : publishIntent === 'schedule' ? 'Ja, plan in' : 'Ja, publiceer nu'}</button> : <button type="button" className="btn-primary" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(true); }}>Doorgaan naar bevestigen</button>}</div>
       </section>
     </div>}
-    <nav className="pulse-admin-nav" aria-label="Pulse Beheer-secties">
-      <button type="button" className={section === 'overview' ? 'is-active' : ''} onClick={() => setSection('overview')}><Home size={23} /><span>Overzicht</span></button>
-      <button type="button" className={section === 'announcements' ? 'is-active' : ''} onClick={() => setSection('announcements')}><Campaign size={23} /><span>Aankondigingen</span></button>
-      <button type="button" className={section === 'planning' ? 'is-active' : ''} onClick={() => setSection('planning')}><Calendar size={23} /><span>Planning</span></button>
-      <button type="button" className={section === 'audit' ? 'is-active' : ''} onClick={() => setSection('audit')}><Shield size={23} /><span>Auditlog</span></button>
-    </nav>
   </section>;
 }

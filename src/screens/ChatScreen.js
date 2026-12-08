@@ -1182,7 +1182,16 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
           setAllStarredReturnToSettings(Boolean(options.returnToSettings));
           setShowAllStarredMessages(true);
         }}
-        onOpenPulseAdmin={() => { setShowPulseAdmin(true); setActiveConv(null); }}
+        onOpenPulseAdmin={() => {
+          // Pulse Beheer is a foreground surface. When it is opened from
+          // Instellingen while the officiële Pulse-chat is still selected,
+          // explicitly close that chat/profile first; otherwise the render
+          // priority keeps the system chat visible above Pulse Beheer.
+          setShowPulseSystemChat(false);
+          setShowPulseSystemProfile(false);
+          setShowPulseAdmin(true);
+          setActiveConv(null);
+        }}
         isPulseAdmin={isPulseAdmin}
         onLeaveGroup={(conv) => openConversationAndRun(conv, leaveGroup)}
         conversationActionsRequest={headerConversationActions}

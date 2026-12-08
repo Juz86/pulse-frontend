@@ -21605,9 +21605,7 @@ img.pulse-system-brand-logo {
   flex-direction:column;
 }
 .pulse-admin-content {
-  /* Alleen dit middendeel mag scrollen. De beheerbalk blijft daardoor een
-     vast onderdeel onderaan, ook wanneer het formulier of de recente lijst
-     langer is dan het venster. */
+  /* Alleen dit middendeel mag scrollen. */
   flex: 1 1 0;
   min-height: 0;
   width:100%;
@@ -21615,7 +21613,7 @@ img.pulse-system-brand-logo {
   min-width:0;
   box-sizing:border-box;
   margin:0 auto;
-  padding:clamp(18px, 3vw, 34px) clamp(18px, 3vw, 34px) 104px;
+  padding:clamp(18px, 3vw, 34px);
   display:grid;
   gap:18px;
   overflow-y:auto;
@@ -21664,6 +21662,9 @@ img.pulse-system-brand-logo {
 .pulse-admin-compose-card .btn-primary { min-height:48px; margin-top:8px; border-radius:11px; box-shadow:0 7px 16px rgba(103,50,214,.27); }
 .pulse-admin-compose-card .pulse-admin-assistant-note { display:none; }
 .pulse-admin-preview { border-color:rgba(109,74,255,.28); }
+.pulse-admin-preview .pulse-admin-card-heading { align-items:center; }
+.pulse-admin-preview-close { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; margin-left:auto; flex:0 0 auto; border:0; border-radius:50%; background:#eee9ff; color:#4d3d7a; cursor:pointer; }
+.pulse-admin-preview-close:hover { background:#e3d9ff; color:#371c89; }
 .pulse-admin-preview-status { margin-top:16px; padding:11px 12px; border-radius:12px; background:#f2efff; color:#544092; font-size:13px; line-height:1.4; }
 .pulse-admin-correction-note { margin:14px 0 0; color:#645d78; font-size:13px; line-height:1.45; }
 .pulse-admin-preview-actions { display:flex; gap:10px; margin-top:16px; }
@@ -21673,6 +21674,9 @@ img.pulse-system-brand-logo {
 .pulse-admin-overview .pulse-admin-stat-grid,
 .pulse-admin-dashboard-stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
 .pulse-admin-stat-grid > div { min-width:0; padding:12px 13px; border:1px solid rgba(109,74,255,.12); border-radius:16px; background:linear-gradient(135deg, #fbf9ff, #f4efff); }
+.pulse-admin-stat-card { min-width:0; padding:12px 13px; border:1px solid rgba(109,74,255,.12); border-radius:16px; background:linear-gradient(135deg, #fbf9ff, #f4efff); text-align:left; cursor:pointer; font:inherit; }
+.pulse-admin-stat-card--planned { background:linear-gradient(135deg,#f5fffb,#eafff5); }
+.pulse-admin-stat-card:hover { border-color:rgba(100,48,214,.35); background:#f4efff; }
 .pulse-admin-dashboard-stats > div:nth-child(2) { background:linear-gradient(135deg,#f5fffb,#eafff5); }
 .pulse-admin-stat-grid span { display:block; color:#4b465d; font-size:12px; font-weight:800; }
 .pulse-admin-stat-grid strong { display:block; margin-top:1px; color:#181028; font-size:25px; line-height:1; }
@@ -21729,30 +21733,26 @@ img.pulse-system-brand-logo {
 .pulse-admin-dialog-actions .btn-primary,
 .pulse-admin-dialog-actions .btn-secondary { width:auto; margin:0; padding:11px 16px; }
 .pulse-admin-empty { margin:0; color:#706982; }
-.pulse-admin-nav { position:relative; z-index:4; flex:0 0 auto; min-height:78px; display:grid; grid-template-columns:repeat(4, 1fr); border-top:1px solid rgba(89,67,158,.12); background:rgba(255,255,255,.96); box-shadow:0 -8px 24px rgba(45,28,93,.08); backdrop-filter:blur(14px); }
-.pulse-admin-nav button { border:0; background:transparent; color:#30284b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
-.pulse-admin-nav button.is-active { color:#6430d9; background:linear-gradient(180deg, rgba(121,72,255,.12), rgba(121,72,255,.02)); }
-.pulse-admin-nav button.is-active span { font-weight:800; }
+.pulse-admin-view-all { width:100%; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:12px; min-height:42px; border:1px solid rgba(100,48,214,.2); border-radius:12px; background:#f4efff; color:#5930bf; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.pulse-admin-view-all:hover { background:#eee5ff; }
+.pulse-admin-all-announcements { display:grid; gap:14px; }
+.pulse-admin-all-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.pulse-admin-all-heading h2 { margin:0; color:#22153f; font-size:22px; }
+.pulse-admin-all-heading p { margin:3px 0 0; color:#716985; font-size:13px; }
+.pulse-admin-all-heading button { border:1px solid rgba(89,67,158,.2); border-radius:999px; background:#fff; color:#564188; padding:8px 12px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.pulse-admin-search { display:flex; align-items:center; gap:9px; min-width:0; box-sizing:border-box; min-height:48px; border:2px solid #7150ff; border-radius:15px; background:#fff; padding:0 14px; color:#665e94; }
+.pulse-admin-search input { min-width:0; width:100%; border:0; outline:0; background:transparent; color:#2c214c; font:inherit; font-size:15px; }
+.pulse-admin-search input::placeholder { color:#8b83aa; }
 @media (max-width: 700px) {
   .pulse-admin-overview .pulse-admin-stat-grid { gap:7px; }
   .pulse-admin-stat-grid > div { padding:12px 9px; }
   .pulse-admin-stat-grid strong { font-size:22px; }
-  .pulse-admin-nav { min-height:70px; }
   .pulse-admin-preview-actions { flex-direction:column; }
   .pulse-admin-dialog-backdrop { padding:12px; align-items:flex-start; }
   .pulse-admin-publish-dialog { margin:10px 0; padding:18px; border-radius:20px; }
   .pulse-admin-dialog-actions { flex-direction:column-reverse; }
   .pulse-admin-dialog-actions .btn-primary,
   .pulse-admin-dialog-actions .btn-secondary { width:100%; }
-}
-@media (min-width: 768px) {
-  /* Android-tablets rapporteren niet altijd een onderste veilige ruimte.
-     Reserveer daarom ook hier de bekende Pulse-navigatiemarge. */
-  html.pulse-platform-android .pulse-admin-nav {
-    min-height:calc(78px + var(--pulse-android-navigation-gap));
-    padding-bottom:var(--pulse-android-navigation-gap);
-    box-sizing:border-box;
-  }
 }
 .settings-notification-choice {
   width:100%;

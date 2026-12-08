@@ -449,11 +449,45 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     setShowPulseSystemChat(true); setShowPulseSystemProfile(false); setShowPulseAdmin(false); setActiveConv(null); onSystemChatHandled?.();
   }, [openSystemChat, onSystemChatHandled, setActiveConv]);
 
+  // Android sends its system back action through PulseNavigation. Keep the
+  // current surface in a ref so the listener is always able to close the
+  // foreground view instead of letting Android close the entire activity.
+  const nativeBackSurfaceRef = useRef({
+    hasConversation: false,
+    pulseAdmin: false,
+    pulseSystemChat: false,
+    pulseSystemProfile: false,
+  });
+
+  useEffect(() => {
+    nativeBackSurfaceRef.current = {
+      hasConversation: Boolean(activeConv?.id),
+      pulseAdmin: showPulseAdmin,
+      pulseSystemChat: showPulseSystemChat,
+      pulseSystemProfile: showPulseSystemProfile,
+    };
+  }, [activeConv?.id, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
+
   useEffect(() => {
     let mounted = true;
     let listener = null;
     addNativeChatBackListener(() => {
-      setActiveConv((current) => (current ? null : current));
+      const surface = nativeBackSurfaceRef.current;
+      if (surface.pulseSystemProfile) {
+        setShowPulseSystemProfile(false);
+        return;
+      }
+      if (surface.pulseAdmin) {
+        setShowPulseAdmin(false);
+        return;
+      }
+      if (surface.pulseSystemChat) {
+        setShowPulseSystemChat(false);
+        return;
+      }
+      if (surface.hasConversation) {
+        setActiveConv(null);
+      }
     }).then((handle) => {
       if (mounted) listener = handle;
       else handle?.remove?.();
@@ -466,8 +500,13 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   }, [setActiveConv]);
 
   useEffect(() => {
-    setNativeChatBackEnabled(Boolean(activeConv?.id));
-  }, [activeConv?.id]);
+    setNativeChatBackEnabled(Boolean(
+      activeConv?.id
+      || showPulseAdmin
+      || showPulseSystemChat
+      || showPulseSystemProfile
+    ));
+  }, [activeConv?.id, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
 
   useSwipeBack(chatMainRef, () => setActiveConv(null), Boolean(activeConv?.id) && !messageSelectionMode);
 

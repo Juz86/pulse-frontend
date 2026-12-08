@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
+import { useCallback, useEffect, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { storage } from '../firebase';
 import { ArrowLeft, Calendar, Campaign, Check, History, Home, Message, Shield, Sparkles } from './Icons';
 
 const ANNOUNCEMENT_TYPES = [
@@ -33,10 +31,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [announcements, setAnnouncements] = useState([]);
   const [auditEntries, setAuditEntries] = useState([]);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
-  const [imageError, setImageError] = useState('');
-  const imageInputRef = useRef(null);
+  const [generatingImage, setGeneratingImage] = useState(false);
+  const [imageGenerationError, setImageGenerationError] = useState(null);
 
   const requestHeaders = useCallback(async () => ({
     Authorization: `Bearer ${await user.getIdToken()}`,
@@ -65,66 +61,21 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     }
   }, [requestHeaders]);
 
-  useEffect(() => () => {
-    if (imagePreviewUrl.startsWith('blob:')) URL.revokeObjectURL(imagePreviewUrl);
-  }, [imagePreviewUrl]);
-
-  const prepareDraftImage = async (currentDraft) => {
-    if (!imageFile) return currentDraft;
-    if (!imageFile.type.startsWith('image/') || imageFile.size > 5 * 1024 * 1024) {
-      throw new Error('invalid_announcement_image');
-    }
-    const uniqueId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    const path = `announcements/${user.uid}/${uniqueId}-${imageFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const imageRef = storageRef(storage, path);
-    await uploadBytes(imageRef, imageFile, { contentType: imageFile.type });
-    return { ...currentDraft, imagePath: path, imageUrl: await getDownloadURL(imageRef) };
-  };
-
-  const selectImage = (event) => {
-    const nextFile = event.target.files?.[0] || null;
-    setImageError('');
-    if (!nextFile) return;
-    if (!nextFile.type.startsWith('image/') || nextFile.size > 5 * 1024 * 1024) {
-      setImageError('Kies een afbeelding van maximaal 5 MB.');
-      event.target.value = '';
-      return;
-    }
-    setImageFile(nextFile);
-    setImagePreviewUrl((current) => {
-      if (current.startsWith('blob:')) URL.revokeObjectURL(current);
-      return URL.createObjectURL(nextFile);
-    });
-  };
-
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreviewUrl((current) => {
-      if (current.startsWith('blob:')) URL.revokeObjectURL(current);
-      return '';
-    });
-    setDraft((current) => current ? { ...current, imageUrl: '', imagePath: '' } : current);
-    if (imageInputRef.current) imageInputRef.current.value = '';
-  };
-
   const saveDraft = async () => {
     if (!draft || !draft.title.trim() || !draft.body.trim()) throw new Error('invalid_announcement');
-    const preparedDraft = await prepareDraftImage(draft);
     const headers = await requestHeaders();
-    const url = preparedDraft.id
-      ? `${BACKEND_URL}/api/admin/announcements/${encodeURIComponent(preparedDraft.id)}`
+    const url = draft.id
+      ? `${BACKEND_URL}/api/admin/announcements/${encodeURIComponent(draft.id)}`
       : `${BACKEND_URL}/api/admin/announcements`;
     const response = await fetch(url, {
-      method: preparedDraft.id ? 'PUT' : 'POST',
+      method: draft.id ? 'PUT' : 'POST',
       headers,
-      body: JSON.stringify({ type: preparedDraft.type || type, title: preparedDraft.title, body: preparedDraft.body, imageUrl: preparedDraft.imageUrl || '', imagePath: preparedDraft.imagePath || '' }),
+      body: JSON.stringify({ type: draft.type || type, title: draft.title, body: draft.body, imageUrl: draft.imageUrl || '', imagePath: draft.imagePath || '' }),
     });
     const value = await response.json().catch(() => ({}));
     if (!response.ok || !value.id) throw new Error(value.error || 'announcement_save_failed');
-    const saved = { ...preparedDraft, id: value.id, type: preparedDraft.type || type };
+    const saved = { ...draft, id: value.id, type: draft.type || type };
     setDraft(saved);
-    setImageFile(null);
-    setImagePreviewUrl(saved.imageUrl || '');
     await loadAdminData();
     return saved;
   };
@@ -320,6 +271,37 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     }
   };
 
+  const generateImage = async () => {
+    if (!draft || generatingImage || !draft.title.trim() || !draft.body.trim()) return;
+    setGeneratingImage(true);
+    setImageGenerationError(null);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${BACKEND_URL}/api/admin/announcements/generate-image`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: draft.type || type,
+          prompt: prompt.trim() || `${draft.title}. ${draft.body}`,
+          title: draft.title,
+          body: draft.body,
+        }),
+      });
+      const value = await response.json().catch(() => ({}));
+      if (!response.ok || !value?.image?.imageUrl || !value?.image?.imagePath) {
+        throw new Error(value?.error || 'ai_image_generation_failed');
+      }
+      setDraft((current) => ({ ...current, imageUrl: value.image.imageUrl, imagePath: value.image.imagePath }));
+    } catch (error) {
+      const code = error?.message;
+      setImageGenerationError(code === 'ai_not_configured'
+        ? 'ChatGPT-afbeeldingen zijn nog niet geconfigureerd voor de Pulse-backend.'
+        : 'ChatGPT kon nu geen afbeelding maken. Probeer het straks opnieuw.');
+    } finally {
+      setGeneratingImage(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
     user.getIdToken().then(token => fetch(`${BACKEND_URL}/api/admin/announcements/access`, {
@@ -381,18 +363,13 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <input id="pulse-announcement-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
         <label htmlFor="pulse-announcement-body">Bericht</label>
         <textarea id="pulse-announcement-body" value={draft.body} onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))} />
-        <label htmlFor="pulse-announcement-image">Afbeelding <span className="pulse-admin-optional">(optioneel)</span></label>
-        <input ref={imageInputRef} id="pulse-announcement-image" type="file" accept="image/*" onChange={selectImage} />
         <div className="pulse-admin-image-actions">
-          <button type="button" className="btn-secondary" onClick={() => {
-            setImageFile(null);
-            setImagePreviewUrl('/announcements/online-veiligheid-ouders-test.png');
-            setDraft((current) => ({ ...current, imageUrl: '/announcements/online-veiligheid-ouders-test.png', imagePath: '' }));
-          }}>Gebruik testillustratie</button>
-          {(imageFile || imagePreviewUrl || draft.imageUrl) && <button type="button" className="btn-secondary" onClick={removeImage}>Afbeelding verwijderen</button>}
+          <button type="button" className="btn-secondary" disabled={generatingImage} onClick={generateImage}><Sparkles size={16} aria-hidden="true" />{generatingImage ? 'ChatGPT tekent…' : 'Afbeelding maken met ChatGPT'}</button>
+          {draft.imageUrl && <button type="button" className="btn-secondary" onClick={() => setDraft((current) => ({ ...current, imageUrl: '', imagePath: '' }))}>Afbeelding verwijderen</button>}
         </div>
-        {(imagePreviewUrl || draft.imageUrl) && <img className="pulse-admin-image-preview" src={imagePreviewUrl || draft.imageUrl} alt="Voorbeeld van aankondigingsafbeelding" />}
-        {imageError && <p className="pulse-admin-image-error" role="alert">{imageError}</p>}
+        {draft.imageUrl && <img className="pulse-admin-image-preview" src={draft.imageUrl} alt="Door ChatGPT gemaakte illustratie voor deze aankondiging" />}
+        <p className="pulse-admin-assistant-note">ChatGPT maakt één passende illustratie op lage kwaliteit. Controleer hem voordat je publiceert.</p>
+        {imageGenerationError && <p className="pulse-admin-image-error" role="alert">{imageGenerationError}</p>}
         <label htmlFor="pulse-announcement-schedule">Inplannen</label>
         <input id="pulse-announcement-schedule" type="datetime-local" min={localDateTimeValue(new Date(Date.now() + 60 * 1000))} value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} />
         <div className="pulse-admin-preview-actions"><button type="button" className="btn-secondary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={saveCurrentDraft}>{publishing ? 'Opslaan…' : 'Concept opslaan'}</button><button type="button" className="btn-secondary" disabled={publishing || !scheduleAt || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('schedule'); setShowPublishPreview(true); }}>Inplannen</button><button type="button" className="btn-secondary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishPreview(true); }}>Voorvertoning</button><button type="button" className="btn-primary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishConfirmation(true); }}>Publiceren</button></div>
@@ -408,7 +385,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <div className="pulse-admin-dialog-heading"><div><h2 id="pulse-admin-publish-dialog-title">{showPublishConfirmation ? (publishIntent === 'schedule' ? 'Planning bevestigen' : 'Publicatie bevestigen') : 'Voorvertoning'}</h2><p>Zo ziet deze aankondiging eruit voor gebruikers.</p></div><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>×</button></div>
         <div className="pulse-admin-output-preview">
           <div className="pulse-admin-output-label">Officiële Pulse-chat</div>
-          <article className="pulse-system-message pulse-admin-chat-preview"><div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${draft.type || type}`}>{ANNOUNCEMENT_TYPES.find((item) => item.value === (draft.type || type))?.label || 'Aankondiging'}</span><span>Nu</span></div>{(imagePreviewUrl || draft.imageUrl) && <img className="pulse-system-message-image" src={imagePreviewUrl || draft.imageUrl} alt="Voorbeeld van aankondigingsafbeelding" />}<strong>{draft.title}</strong><p>{draft.body}</p></article>
+          <article className="pulse-system-message pulse-admin-chat-preview"><div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${draft.type || type}`}>{ANNOUNCEMENT_TYPES.find((item) => item.value === (draft.type || type))?.label || 'Aankondiging'}</span><span>Nu</span></div>{draft.imageUrl && <img className="pulse-system-message-image" src={draft.imageUrl} alt="Voorbeeld van aankondigingsafbeelding" />}<strong>{draft.title}</strong><p>{draft.body}</p></article>
           <div className="pulse-admin-output-label">Pushmelding</div>
           <article className="pulse-admin-notification-preview"><img src="/logo192.png" alt="" /><div><strong>Pulse</strong><span>{draft.title}</span><small>Alleen voor gebruikers die aankondigingsmeldingen hebben toegestaan.</small></div></article>
         </div>

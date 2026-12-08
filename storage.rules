@@ -41,18 +41,6 @@ service firebase.storage {
           firestore.get(/databases/(default)/documents/conversations/$(convId)).data.members;
     }
 
-    // Official-announcement visuals are stored per uploader. The backend still
-    // checks that the authenticated admin owns the referenced storage path
-    // before the image can become part of a published announcement.
-    match /announcements/{uid}/{fileName} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.size <= 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
-      allow delete: if request.auth != null && request.auth.uid == uid;
-    }
-
     // ── Alles anders: geblokkeerd ─────────────────────────────────────────────
     match /{allPaths=**} {
       allow read, write: if false;

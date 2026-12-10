@@ -21614,12 +21614,18 @@ img.pulse-system-brand-logo {
   box-sizing:border-box;
   margin:0 auto;
   padding:clamp(18px, 3vw, 34px);
+  padding-bottom:calc(34px + env(safe-area-inset-bottom, 0px));
   display:grid;
   gap:18px;
   overflow-y:auto;
   overflow-x:hidden;
+  scroll-padding-bottom:calc(34px + env(safe-area-inset-bottom, 0px));
   overscroll-behavior-x:none;
   touch-action:pan-y;
+}
+html.pulse-platform-android .pulse-admin-content {
+  padding-bottom:calc(34px + var(--pulse-android-navigation-gap));
+  scroll-padding-bottom:calc(34px + var(--pulse-android-navigation-gap));
 }
 .pulse-admin-card {
   min-width:0;
@@ -21671,6 +21677,7 @@ img.pulse-system-brand-logo {
 .pulse-admin-preview-actions .btn-primary,
 .pulse-admin-preview-actions .btn-secondary { flex:1; margin-top:0; }
 .pulse-admin-preview-actions .btn-secondary { display:flex; align-items:center; justify-content:center; }
+.pulse-admin-preview-actions .pulse-admin-delete-draft { color:#b12a4a; border-color:rgba(177,42,74,.3); }
 .pulse-admin-overview .pulse-admin-stat-grid,
 .pulse-admin-dashboard-stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
 .pulse-admin-stat-grid > div { min-width:0; padding:12px 13px; border:1px solid rgba(109,74,255,.12); border-radius:16px; background:linear-gradient(135deg, #fbf9ff, #f4efff); }
@@ -21695,21 +21702,16 @@ img.pulse-system-brand-logo {
 .pulse-admin-plan-actions button { border:1px solid rgba(89,67,158,.2); border-radius:999px; background:#fff; color:#554087; padding:7px 10px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
 .pulse-admin-plan-actions button:last-child { color:#b12a4a; border-color:rgba(177,42,74,.24); }
 .pulse-admin-recent ul { margin:0; padding:0; list-style:none; }
-.pulse-admin-recent li { min-width:0; display:flex; align-items:center; gap:9px; padding:10px 0; border-top:1px solid rgba(89,67,158,.12); }
+.pulse-admin-recent li { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:10px 0; border-top:1px solid rgba(89,67,158,.12); }
 .pulse-admin-recent li:first-child { border-top:0; padding-top:0; }
 .pulse-admin-recent li > div { min-width:0; flex:1; }
 .pulse-admin-recent li strong, .pulse-admin-recent li small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pulse-admin-recent li strong { color:#281e48; font-size:15px; }
 .pulse-admin-recent li small { margin-top:3px; color:#726b80; font-size:13px; }
 .pulse-admin-open-draft { align-self:center; border:0; border-radius:999px; background:#eee9ff; color:#5940c6; padding:7px 10px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
-.pulse-admin-item-menu { position:relative; flex:0 0 auto; }
-.pulse-admin-item-menu summary { display:flex; align-items:center; justify-content:center; width:30px; height:30px; list-style:none; border-radius:50%; color:#665e78; cursor:pointer; }
-.pulse-admin-item-menu summary::-webkit-details-marker { display:none; }
-.pulse-admin-item-menu[open] summary { background:#eee9ff; color:#6034ce; transform:rotate(90deg); }
-.pulse-admin-item-menu > button,
-.pulse-admin-item-actions { position:absolute; z-index:3; top:36px; right:0; min-width:122px; padding:9px; border:1px solid rgba(89,67,158,.16); border-radius:12px; background:#fff; box-shadow:0 12px 25px rgba(37,21,88,.16); }
-.pulse-admin-item-menu > button { color:#554087; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
-.pulse-admin-item-actions { display:grid; gap:6px; }
+.pulse-admin-item-menu { display:flex; align-items:center; justify-content:center; width:30px; height:30px; flex:0 0 auto; padding:0; border:0; border-radius:50%; background:transparent; color:#665e78; cursor:pointer; }
+.pulse-admin-item-menu.is-open { background:#eee9ff; color:#6034ce; transform:rotate(90deg); }
+.pulse-admin-item-actions { display:flex; flex:0 0 100%; justify-content:flex-end; gap:6px; box-sizing:border-box; padding:2px 0 1px; }
 .pulse-admin-item-actions button { border:1px solid rgba(89,67,158,.2); border-radius:999px; background:#fff; color:#554087; padding:6px 9px; font:inherit; font-size:11px; font-weight:800; cursor:pointer; }
 .pulse-admin-item-actions button:last-child { color:#b12a4a; border-color:rgba(177,42,74,.24); }
 .pulse-admin-dialog-backdrop { position:absolute; z-index:12; inset:0; display:flex; align-items:center; justify-content:center; padding:22px; overflow:auto; background:rgba(25,14,54,.58); backdrop-filter:blur(5px); }
@@ -21736,13 +21738,10 @@ img.pulse-system-brand-logo {
 .pulse-admin-view-all { width:100%; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:12px; min-height:42px; border:1px solid rgba(100,48,214,.2); border-radius:12px; background:#f4efff; color:#5930bf; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 .pulse-admin-view-all:hover { background:#eee5ff; }
 .pulse-admin-all-announcements { display:grid; gap:14px; }
-.pulse-admin-all-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.pulse-admin-all-heading { display:flex; align-items:center; gap:12px; }
 .pulse-admin-all-heading h2 { margin:0; color:#22153f; font-size:22px; }
 .pulse-admin-all-heading p { margin:3px 0 0; color:#716985; font-size:13px; }
-.pulse-admin-all-heading button { border:1px solid rgba(89,67,158,.2); border-radius:999px; background:#fff; color:#564188; padding:8px 12px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
-.pulse-admin-search { display:flex; align-items:center; gap:9px; min-width:0; box-sizing:border-box; min-height:48px; border:2px solid #7150ff; border-radius:15px; background:#fff; padding:0 14px; color:#665e94; }
-.pulse-admin-search input { min-width:0; width:100%; border:0; outline:0; background:transparent; color:#2c214c; font:inherit; font-size:15px; }
-.pulse-admin-search input::placeholder { color:#8b83aa; }
+.pulse-admin-announcement-search { min-width:0; box-sizing:border-box; border:1px solid rgba(89,67,158,.12); border-radius:14px; background:rgba(255,255,255,.9); box-shadow:0 7px 17px rgba(57,39,105,.05); }
 @media (max-width: 700px) {
   .pulse-admin-overview .pulse-admin-stat-grid { gap:7px; }
   .pulse-admin-stat-grid > div { padding:12px 9px; }

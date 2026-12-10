@@ -9,6 +9,12 @@ const ANNOUNCEMENT_TYPES = [
   { value: 'update', label: 'Aankondiging' },
 ];
 
+const ANNOUNCEMENT_AUDIENCES = [
+  { value: 'all', label: 'Alle accounts' },
+  { value: 'parent', label: 'Alleen ouderaccounts' },
+  { value: 'child', label: 'Alleen kindaccounts' },
+];
+
 function inferredAnnouncementType(instruction) {
   const value = String(instruction || '').toLocaleLowerCase('nl-NL');
   if (/storing|onderhoud|niet beschikbaar|probleem/.test(value)) return 'storing';
@@ -93,11 +99,11 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     const response = await fetch(url, {
       method: draftToSave.id ? 'PUT' : 'POST',
       headers,
-      body: JSON.stringify({ type: draftToSave.type || type, title: draftToSave.title, body: cleanedBody, imageUrl: draftToSave.imageUrl || '', imagePath: draftToSave.imagePath || '' }),
+      body: JSON.stringify({ type: draftToSave.type || type, title: draftToSave.title, body: cleanedBody, audience: draftToSave.audience || 'all', imageUrl: draftToSave.imageUrl || '', imagePath: draftToSave.imagePath || '' }),
     });
     const value = await response.json().catch(() => ({}));
     if (!response.ok || !value.id) throw new Error(value.error || 'announcement_save_failed');
-    const saved = { ...draftToSave, id: value.id, type: draftToSave.type || type, body: cleanedBody };
+    const saved = { ...draftToSave, id: value.id, type: draftToSave.type || type, audience: draftToSave.audience || 'all', body: cleanedBody };
     setDraft(saved);
     await loadAdminData();
     return saved;
@@ -147,7 +153,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       if (!response.ok) throw new Error(value.error || 'announcement_cancel_schedule_failed');
       if (openForEditing) {
         const savedContent = splitIllustrationInstruction(item.body);
-        setDraft({ id: item.id, type: item.type, title: item.title, body: savedContent.body, imagePrompt: savedContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '' });
+        setDraft({ id: item.id, type: item.type, title: item.title, body: savedContent.body, audience: item.audience || 'all', imagePrompt: savedContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '' });
         setType(item.type);
         setSection('announcements');
       }
@@ -200,7 +206,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       const value = await response.json().catch(() => ({}));
       if (!response.ok || !value.id) throw new Error(value.error || 'announcement_correction_failed');
       const sourceContent = splitIllustrationInstruction(item.body);
-      setDraft({ id: value.id, type: item.type, title: item.title, body: sourceContent.body, imagePrompt: sourceContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '', correctionOf: item.id });
+      setDraft({ id: value.id, type: item.type, title: item.title, body: sourceContent.body, audience: item.audience || 'all', imagePrompt: sourceContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '', correctionOf: item.id });
       setType(item.type);
       setSection('announcements');
       setPublishResult({ ok: true, correction: true });
@@ -301,7 +307,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       if (!response.ok || !value?.draft?.title || !value?.draft?.body) throw new Error(value?.error || 'ai_generation_failed');
       setType(generatedType);
       const generatedContent = splitIllustrationInstruction(value.draft.body);
-      const generatedDraft = { type: generatedType, title: value.draft.title, body: generatedContent.body, imagePrompt: generatedContent.imagePrompt };
+      const generatedDraft = { type: generatedType, title: value.draft.title, body: generatedContent.body, audience: 'all', imagePrompt: generatedContent.imagePrompt };
       setDraft(generatedDraft);
       try {
         await saveDraft(generatedDraft);
@@ -408,7 +414,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       if (item.status === 'draft') {
         setOpenAnnouncementMenu(null);
         const savedContent = splitIllustrationInstruction(item.body);
-        setDraft({ ...item, body: savedContent.body, imagePrompt: savedContent.imagePrompt });
+        setDraft({ ...item, audience: item.audience || 'all', body: savedContent.body, imagePrompt: savedContent.imagePrompt });
         setType(item.type);
         setSection('announcements');
         return;
@@ -468,6 +474,11 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <input id="pulse-announcement-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
         <label htmlFor="pulse-announcement-body">Bericht</label>
         <textarea id="pulse-announcement-body" value={draft.body} onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))} />
+        <label htmlFor="pulse-announcement-audience">Doelgroep</label>
+        <select id="pulse-announcement-audience" value={draft.audience || 'all'} onChange={(event) => setDraft((current) => ({ ...current, audience: event.target.value }))}>
+          {ANNOUNCEMENT_AUDIENCES.map((audience) => <option key={audience.value} value={audience.value}>{audience.label}</option>)}
+        </select>
+        <p className="pulse-admin-assistant-note">Alleen accounts in deze doelgroep zien de officiële aankondiging en ontvangen, volgens hun meldingsvoorkeur, een pushmelding.</p>
         <div className="pulse-admin-image-actions">
           <button type="button" className="btn-secondary" disabled={generatingImage} onClick={generateImage}><Sparkles size={16} aria-hidden="true" />{generatingImage ? 'ChatGPT tekent…' : 'Afbeelding maken met ChatGPT'}</button>
           {draft.imageUrl && <button type="button" className="btn-secondary" onClick={() => setDraft((current) => ({ ...current, imageUrl: '', imagePath: '' }))}>Afbeelding verwijderen</button>}
@@ -499,7 +510,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
           <div className="pulse-admin-output-label">Pushmelding</div>
           <article className="pulse-admin-notification-preview"><img src="/logo192.png" alt="" /><div><strong>Pulse</strong><span>{draft.title}</span><small>Alleen voor gebruikers die aankondigingsmeldingen hebben toegestaan.</small></div></article>
         </div>
-        {showPublishConfirmation && <div className="pulse-admin-confirmation-copy"><Shield size={18} aria-hidden="true" /><p>{publishIntent === 'schedule' ? `Dit bericht wordt ingepland voor ${new Intl.DateTimeFormat('nl-NL', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(scheduleAt))}. Op dat moment verschijnt het in de officiële Pulse-chat en volgt de pushmelding.` : 'Met publiceren verschijnt het bericht in de officiële Pulse-chat en wordt een pushmelding verstuurd volgens de meldingsvoorkeuren van iedere gebruiker.'}</p></div>}
+        {showPublishConfirmation && <div className="pulse-admin-confirmation-copy"><Shield size={18} aria-hidden="true" /><p>{publishIntent === 'schedule' ? `Dit bericht wordt ingepland voor ${new Intl.DateTimeFormat('nl-NL', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(scheduleAt))}. Op dat moment verschijnt het in de officiële Pulse-chat en volgt de pushmelding.` : 'Met publiceren verschijnt het bericht in de officiële Pulse-chat en wordt een pushmelding verstuurd volgens de meldingsvoorkeuren.'} <strong>Doelgroep: {ANNOUNCEMENT_AUDIENCES.find((audience) => audience.value === (draft.audience || 'all'))?.label || 'Alle accounts'}.</strong></p></div>}
         <div className="pulse-admin-dialog-actions"><button type="button" className="btn-secondary" disabled={publishing} onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>Terug</button>{showPublishConfirmation ? <button type="button" className="btn-primary" disabled={publishing} onClick={publishIntent === 'schedule' ? scheduleDraft : publishDraft}>{publishing ? 'Bevestigen…' : publishIntent === 'schedule' ? 'Ja, plan in' : 'Ja, publiceer nu'}</button> : <button type="button" className="btn-primary" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(true); }}>Doorgaan naar bevestigen</button>}</div>
       </section>
     </div>}

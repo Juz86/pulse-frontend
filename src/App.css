@@ -20926,7 +20926,10 @@ html.pulse-high-contrast .msg-text {
      right safe-area inset in landscape. Reserve it explicitly so controls
      never render beneath Back, Home or Recents. */
   html.pulse-platform-android {
-    --pulse-android-navigation-right: 56px;
+    /* Samsung reserveert zelf al een deel van de navigatierail. 40px houdt
+       interactieve Pulse-elementen veilig, zonder een onnodig brede lege
+       strook naast de chatlijst te maken. */
+    --pulse-android-navigation-right: 40px;
     --safe-right: max(var(--pulse-android-navigation-right), env(safe-area-inset-right));
   }
 
@@ -21919,13 +21922,20 @@ html.pulse-platform-android .pulse-admin-content {
 @media (pointer: coarse) and (orientation: landscape) {
   html.pulse-platform-android .app-root {
     box-sizing: border-box;
-    padding-right: var(--pulse-android-navigation-right, 56px);
+    padding-right: var(--pulse-android-navigation-right, 40px);
   }
 
   html.pulse-platform-android .app-screen {
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
+  }
+
+  /* De Android-navigatiestrook heeft geen extra paarse scheidingslijn nodig.
+     De gereserveerde ruimte houdt de bediening veilig en oogt rustiger. */
+  html.pulse-platform-android .sidebar,
+  html.pulse-platform-android .chat-side-panel {
+    border-right: 0;
   }
 
   /* Profielpagina's zijn een voorgrondsscherm. Laat hun achtergrond de
@@ -21937,6 +21947,6 @@ html.pulse-platform-android .pulse-admin-content {
     right: 0;
     width: 100vw;
     max-width: 100vw;
-    padding-right: calc(18px + var(--pulse-android-navigation-right, 56px));
+    padding-right: calc(18px + var(--pulse-android-navigation-right, 40px));
   }
 }

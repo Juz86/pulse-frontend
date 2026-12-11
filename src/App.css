@@ -280,7 +280,6 @@ html.pulse-platform-android {
   --radius:   16px;
 }
 
-
 html {
   width: 100%;
   max-width: 100%;
@@ -21013,6 +21012,7 @@ html.pulse-high-contrast .msg-text {
   transform:none;
 }
 
+
 .hp-hero {
   min-height:720px;
   align-items:flex-start;
@@ -21872,4 +21872,71 @@ html.pulse-platform-android .pulse-admin-content {
   .pulse-system-profile-search { right:18px; width:50px; height:50px; }
   .pulse-system-profile-content { padding:40px 32px 36px; }
   .pulse-system-profile-card { margin-top:50px; padding:25px 28px 18px; border-radius:28px; }
+}
+
+/* Keep portrait touch devices in a single pane. This is intentionally at
+   the end of the stylesheet so legacy responsive blocks cannot restore the
+   desktop split layout in Android WebView. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .app-screen {
+    --pulse-sidebar-width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-screen .sidebar,
+  .app-screen .chat-main {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    min-height: var(--vvh, 100dvh);
+    height: var(--vvh, 100dvh);
+    flex: 0 0 100%;
+    transition: transform .25s ease;
+  }
+  .app-screen .sidebar {
+    z-index: 10;
+    transform: translateX(0);
+    border-right: 0;
+  }
+  .app-screen .chat-main {
+    z-index: 10;
+    transform: translateX(100%);
+  }
+  .app-screen.chat-open .sidebar { transform: translateX(-100%); }
+  .app-screen.chat-open .chat-main { transform: translateX(0); }
+  .app-screen.chat-open .sidebar:has(.contact-profile-panel) {
+    z-index: 100;
+    transform: translateX(0);
+  }
+}
+
+/* Android toont in ligstand de drie systeemknoppen als een rechter rail.
+   Reserveer die rail één keer op het hoogste appniveau. Elke pagina erft
+   daardoor dezelfde heldere grens — chat, Instellingen, Profiel, Beheer en
+   alle toekomstige schermen — zonder per pagina aparte afstanden te maken. */
+@media (pointer: coarse) and (orientation: landscape) {
+  html.pulse-platform-android .app-root {
+    box-sizing: border-box;
+    padding-right: var(--pulse-android-navigation-right, 56px);
+  }
+
+  html.pulse-platform-android .app-screen {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Profielpagina's zijn een voorgrondsscherm. Laat hun achtergrond de
+     volledige breedte bedekken, zodat het vorige gesprek niet zichtbaar
+     blijft in de gereserveerde navigatiestrook. De inhoud zelf houdt rechts
+     wel veilige afstand tot de Android-knoppen. */
+  html.pulse-platform-android .contact-profile-panel.profile-page-shell--scroll {
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-width: 100vw;
+    padding-right: calc(18px + var(--pulse-android-navigation-right, 56px));
+  }
 }

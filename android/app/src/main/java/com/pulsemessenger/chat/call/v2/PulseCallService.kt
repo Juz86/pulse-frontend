@@ -8,6 +8,8 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.BroadcastReceiver
 import android.content.pm.ServiceInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -54,6 +56,7 @@ class PulseCallService : Service() {
     private var launchJob: Job? = null
     private var terminalJob: Job? = null
     private var stateJob: Job? = null
+    private var videoStateJob: Job? = null
     private var foregroundCallId: String? = null
     private var foregroundDisplayName: String? = null
     private var foregroundPhotoUrl: String? = null
@@ -69,6 +72,15 @@ class PulseCallService : Service() {
     private var videoUpgradeGuardSessionId: String? = null
     private var videoUpgradeNotBeforeElapsedRealtimeMs = 0L
     private var videoUpgradeActivationGuardSessionId: String? = null
+    private val screenStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val sessionId = coordinator.state.value.sessionId ?: return
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> orchestrator.requestCameraCaptureActive(sessionId, false)
+                Intent.ACTION_USER_PRESENT -> orchestrator.requestCameraCaptureActive(sessionId, true)
+            }
+        }
+    }
 
     private enum class NotificationAction { ANSWER, DISCONNECT }
 
@@ -99,6 +111,15 @@ class PulseCallService : Service() {
                 PulseCallUiEvents.reportFailure(this, sessionId, reason)
             },
         )
+        ContextCompat.registerReceiver(
+            this,
+            screenStateReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_USER_PRESENT)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         networkMonitor = AndroidPulseNetworkMonitor(this) {
             serviceScope.launch {
                 coordinator.state.value.sessionId?.let(orchestrator::onNetworkChanged)
@@ -106,6 +127,11 @@ class PulseCallService : Service() {
         }
         stateJob = serviceScope.launch {
             coordinator.state.collectLatest(::onCallStateChanged)
+        }
+        videoStateJob = serviceScope.launch {
+            PulseCallVideoState.state.collectLatest { videoState ->
+                refreshMediaForegroundForVideoState(videoState)
+            }
         }
     }
 
@@ -124,6 +150,8 @@ class PulseCallService : Service() {
             ACTION_SELECT_AUDIO_ROUTE -> selectAudioRoute(intent)
             ACTION_TOGGLE_MUTE -> toggleMute(intent)
             ACTION_TOGGLE_VIDEO -> toggleVideo(intent)
+            ACTION_PAUSE_CAMERA_CAPTURE -> setCameraCaptureActive(intent, false)
+            ACTION_RESUME_CAMERA_CAPTURE -> setCameraCaptureActive(intent, true)
             ACTION_REQUEST_VIDEO_UPGRADE -> requestVideoUpgrade(intent)
             ACTION_ACCEPT_VIDEO_UPGRADE -> acceptVideoUpgrade(intent)
             ACTION_REJECT_VIDEO_UPGRADE -> rejectVideoUpgrade(intent)
@@ -143,11 +171,13 @@ class PulseCallService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(screenStateReceiver) }
         stopIncomingAlert()
         avatarJob?.cancel()
         launchJob?.cancel()
         terminalJob?.cancel()
         stateJob?.cancel()
+        videoStateJob?.cancel()
         stopNetworkMonitoring()
         if (::orchestrator.isInitialized) {
             serviceScope.launch {
@@ -423,6 +453,11 @@ class PulseCallService : Service() {
         orchestrator.requestSwitchCamera(sessionId)
     }
 
+    private fun setCameraCaptureActive(intent: Intent, active: Boolean) {
+        val sessionId = intent.requiredString(EXTRA_SESSION_ID) ?: return
+        orchestrator.requestCameraCaptureActive(sessionId, active)
+    }
+
     private fun dispatchPendingNotificationAction(snapshot: PulseCallSnapshot) {
         val pending = pendingNotificationAction ?: return
         if (snapshot.sessionId != pending.first || !snapshot.telecomRegistered) return
@@ -431,12 +466,25 @@ class PulseCallService : Service() {
     }
 
     private fun promoteToMediaForeground(): Boolean {
+        return refreshMediaForegroundForVideoState(PulseCallVideoState.state.value)
+    }
+
+    /**
+     * Keep the declared foreground-service types aligned with actual capture.
+     * A video call whose camera is paused remains a phone/microphone call and
+     * does not retain the camera foreground-service type.
+     */
+    private fun refreshMediaForegroundForVideoState(videoState: PulseVideoTrackSnapshot): Boolean {
         if (!hasRecordAudioPermission()) {
             Log.w(TAG, "Microphone foreground promotion rejected: permission missing")
             return false
         }
-        val videoCall = coordinator.state.value.mediaType == PulseCallMediaType.VIDEO
-        if (videoCall && !hasCameraPermission()) {
+        val snapshot = coordinator.state.value
+        val cameraCaptureActive = snapshot.mediaType == PulseCallMediaType.VIDEO &&
+            snapshot.sessionId != null &&
+            snapshot.sessionId == videoState.sessionId &&
+            videoState.cameraCaptureActive
+        if (cameraCaptureActive && !hasCameraPermission()) {
             Log.w(TAG, "Camera foreground promotion rejected: permission missing")
             return false
         }
@@ -450,11 +498,11 @@ class PulseCallService : Service() {
                 buildNotification(
                     displayName,
                     getString(R.string.pulse_call_notification_connecting),
-                    coordinator.state.value,
+                    snapshot,
                 ),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL or
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or
-                    if (videoCall) ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA else 0,
+                    if (cameraCaptureActive) ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA else 0,
             )
             true
         }.getOrElse { error ->
@@ -1005,6 +1053,8 @@ class PulseCallService : Service() {
         const val ACTION_SELECT_AUDIO_ROUTE = "com.pulsemessenger.chat.call.v2.SELECT_AUDIO_ROUTE"
         const val ACTION_TOGGLE_MUTE = "com.pulsemessenger.chat.call.v2.TOGGLE_MUTE"
         const val ACTION_TOGGLE_VIDEO = "com.pulsemessenger.chat.call.v2.TOGGLE_VIDEO"
+        const val ACTION_PAUSE_CAMERA_CAPTURE = "com.pulsemessenger.chat.call.v2.PAUSE_CAMERA_CAPTURE"
+        const val ACTION_RESUME_CAMERA_CAPTURE = "com.pulsemessenger.chat.call.v2.RESUME_CAMERA_CAPTURE"
         const val ACTION_REQUEST_VIDEO_UPGRADE = "com.pulsemessenger.chat.call.v2.REQUEST_VIDEO_UPGRADE"
         const val ACTION_ACCEPT_VIDEO_UPGRADE = "com.pulsemessenger.chat.call.v2.ACCEPT_VIDEO_UPGRADE"
         const val ACTION_REJECT_VIDEO_UPGRADE = "com.pulsemessenger.chat.call.v2.REJECT_VIDEO_UPGRADE"

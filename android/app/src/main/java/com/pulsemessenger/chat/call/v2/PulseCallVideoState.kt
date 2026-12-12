@@ -10,9 +10,15 @@ data class PulseVideoTrackSnapshot(
     val sessionId: String? = null,
     val localTrack: VideoTrack? = null,
     val remoteTrack: VideoTrack? = null,
-    val cameraEnabled: Boolean = false,
+    /** The user's choice. This survives a temporary capture pause. */
+    val cameraEnabledByUser: Boolean = false,
+    /** Whether CameraVideoCapturer currently owns the physical camera. */
+    val cameraCaptureActive: Boolean = false,
     val usingFrontCamera: Boolean = true,
-)
+) {
+    /** Backwards-compatible UI alias: the camera control reflects user intent. */
+    val cameraEnabled: Boolean get() = cameraEnabledByUser
+}
 
 object PulseCallVideoState {
     private val eglBase = EglBase.create()
@@ -21,11 +27,18 @@ object PulseCallVideoState {
     val state: StateFlow<PulseVideoTrackSnapshot> = mutableState.asStateFlow()
     val eglContext: EglBase.Context get() = eglBase.eglBaseContext
 
-    fun begin(sessionId: String, localTrack: VideoTrack, usingFrontCamera: Boolean) {
+    fun begin(
+        sessionId: String,
+        localTrack: VideoTrack,
+        usingFrontCamera: Boolean,
+        cameraEnabledByUser: Boolean = localTrack.enabled(),
+        cameraCaptureActive: Boolean = false,
+    ) {
         mutableState.value = PulseVideoTrackSnapshot(
             sessionId = sessionId,
             localTrack = localTrack,
-            cameraEnabled = localTrack.enabled(),
+            cameraEnabledByUser = cameraEnabledByUser,
+            cameraCaptureActive = cameraCaptureActive,
             usingFrontCamera = usingFrontCamera,
         )
     }
@@ -39,7 +52,16 @@ object PulseCallVideoState {
     fun setCameraEnabled(sessionId: String, enabled: Boolean) {
         val current = mutableState.value
         if (current.sessionId != sessionId) return
-        mutableState.value = current.copy(cameraEnabled = enabled)
+        mutableState.value = current.copy(
+            cameraEnabledByUser = enabled,
+            cameraCaptureActive = if (enabled) current.cameraCaptureActive else false,
+        )
+    }
+
+    fun setCameraCaptureActive(sessionId: String, active: Boolean) {
+        val current = mutableState.value
+        if (current.sessionId != sessionId) return
+        mutableState.value = current.copy(cameraCaptureActive = active)
     }
 
     fun setUsingFrontCamera(sessionId: String, usingFrontCamera: Boolean) {

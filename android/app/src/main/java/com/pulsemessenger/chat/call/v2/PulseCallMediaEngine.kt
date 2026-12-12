@@ -100,6 +100,11 @@ interface PulseCallMediaEngine {
     suspend fun setMuted(muted: Boolean)
     suspend fun upgradeToVideo(): Boolean = false
     suspend fun setVideoEnabled(enabled: Boolean): Boolean = false
+    /**
+     * Pauses or resumes the physical camera capture without changing the
+     * user's camera preference or recreating the peer connection.
+     */
+    suspend fun setCameraCaptureActive(active: Boolean): Boolean = false
     suspend fun switchCamera(): Boolean = false
     suspend fun close()
 }

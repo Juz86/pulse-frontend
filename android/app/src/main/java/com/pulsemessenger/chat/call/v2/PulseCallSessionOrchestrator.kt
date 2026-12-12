@@ -507,6 +507,25 @@ class PulseCallSessionOrchestrator(
         }
     }
 
+    fun requestCameraCaptureActive(sessionId: String, active: Boolean) {
+        scope.launch {
+            cameraMutex.withLock {
+                val snapshot = coordinator.state.value
+                if (snapshot.sessionId != sessionId ||
+                    snapshot.mediaType != PulseCallMediaType.VIDEO ||
+                    snapshot.state !in setOf(PulseCallState.CONNECTING, PulseCallState.ACTIVE)
+                ) return@withLock
+                if (mediaSessions?.setCameraCaptureActive(sessionId, active) == true) {
+                    PulseCallDiagnostics.event(
+                        "CAMERA_CAPTURE_ACTIVE_CHANGED",
+                        sessionId,
+                        status = active.toString(),
+                    )
+                }
+            }
+        }
+    }
+
     fun requestVideoUpgrade(sessionId: String) {
         scope.launch {
             val snapshot = coordinator.state.value

@@ -104,7 +104,6 @@ import org.webrtc.VideoTrack
 @RequiresApi(Build.VERSION_CODES.O)
 class PulseCallActivity : ComponentActivity() {
     private var pendingVideoPermissionAction: (() -> Unit)? = null
-    private var openPulseAfterPictureInPicture = false
     private val videoPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { permissions ->
@@ -118,6 +117,13 @@ class PulseCallActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
 
+        // Leaving a video activity without PiP means that the UI is no longer
+        // visible (for example after locking the screen). Keep the call alive
+        // as audio, but release the physical camera until the user returns.
+        if (!isChangingConfigurations && !isInPictureInPictureMode) {
+            activeVideoCallId()?.let { sendCallAction(PulseCallService.ACTION_PAUSE_CAMERA_CAPTURE, it) }
+        }
+
         // A completed-call card is useful while it is on screen, but must not
         // remain as a stale activity behind Pulse. Otherwise a later lifecycle
         // event such as a rotation can bring that old card back over the screen
@@ -126,6 +132,29 @@ class PulseCallActivity : ComponentActivity() {
             PulseCallCoordinator.instance.state.value.terminalPresentation() != null
         ) {
             finish()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!isInPictureInPictureMode) {
+            activeVideoCallId()?.let { sendCallAction(PulseCallService.ACTION_RESUME_CAMERA_CAPTURE, it) }
+        }
+    }
+
+    override fun onDestroy() {
+        // Dismissing the PiP window finishes this activity. Do not end the
+        // call, but ensure its camera is not retained without visible video.
+        if (isFinishing && !isChangingConfigurations && !isInPictureInPictureMode) {
+            activeVideoCallId()?.let { sendCallAction(PulseCallService.ACTION_PAUSE_CAMERA_CAPTURE, it) }
+        }
+        super.onDestroy()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isInPictureInPictureMode) {
+            activeVideoCallId()?.let { enterVideoPictureInPicture() }
         }
     }
 
@@ -304,17 +333,23 @@ class PulseCallActivity : ComponentActivity() {
         if (callId.isBlank()) return
         PulseCallUiResumeRouter.suppressNextRestore(callId)
         PulseCallUiEvents.reportMinimized(this, callId, peerUid, displayName, mediaType)
-        if (mediaType == PulseCallMediaType.VIDEO && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            openPulseAfterPictureInPicture = true
-            val entered = enterPictureInPictureMode(
-                PictureInPictureParams.Builder()
-                    .setAspectRatio(Rational(9, 16))
-                    .build(),
-            )
-            if (entered) return
-            openPulseAfterPictureInPicture = false
+        if (mediaType == PulseCallMediaType.VIDEO && enterVideoPictureInPicture()) {
+            return
         }
         openPulseAfterMinimize()
+    }
+
+    private fun enterVideoPictureInPicture(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val snapshot = PulseCallCoordinator.instance.state.value
+        if (snapshot.mediaType != PulseCallMediaType.VIDEO ||
+            snapshot.state !in setOf(PulseCallState.CONNECTING, PulseCallState.ACTIVE)
+        ) return false
+        return enterPictureInPictureMode(
+            PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+                .build(),
+        )
     }
 
     override fun onPictureInPictureModeChanged(
@@ -322,9 +357,13 @@ class PulseCallActivity : ComponentActivity() {
         newConfig: android.content.res.Configuration,
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        if (isInPictureInPictureMode && openPulseAfterPictureInPicture) {
-            openPulseAfterPictureInPicture = false
-            openPulseAfterMinimize()
+    }
+
+    private fun activeVideoCallId(): String? {
+        val snapshot = PulseCallCoordinator.instance.state.value
+        return snapshot.sessionId?.takeIf {
+            snapshot.mediaType == PulseCallMediaType.VIDEO &&
+                snapshot.state in setOf(PulseCallState.CONNECTING, PulseCallState.ACTIVE)
         }
     }
 

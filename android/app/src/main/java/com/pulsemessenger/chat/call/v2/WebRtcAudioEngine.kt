@@ -80,7 +80,8 @@ class WebRtcAudioEngine(
     private var statsJob: Job? = null
     private var connectionFailureJob: Job? = null
     private var preparedLocalOffer: PulseSessionDescription? = null
-    private var cameraCaptureStarted = false
+    private var cameraCaptureActive = false
+    private var cameraEnabledByUser = false
     private var videoTrackBound = false
     private val pendingLocalIceCandidates: ArrayDeque<PulseIceCandidate> = ArrayDeque()
     private val iceCandidateBuffer = PulseIceCandidateBuffer()
@@ -144,9 +145,18 @@ class WebRtcAudioEngine(
             audioTrack?.setEnabled(true)
             if (config.mediaType == PulseCallMediaType.VIDEO) {
                 videoTrack?.setEnabled(true)
-                startCameraCaptureIfNeeded(config.sessionId, "ACCEPTED")
+                cameraEnabledByUser = true
+                check(startCameraCaptureIfNeeded(config.sessionId, "ACCEPTED")) {
+                    "Camera capture could not be started"
+                }
                 val localVideoTrack = checkNotNull(videoTrack)
-                PulseCallVideoState.begin(config.sessionId, localVideoTrack, usingFrontCamera)
+                PulseCallVideoState.begin(
+                    config.sessionId,
+                    localVideoTrack,
+                    usingFrontCamera,
+                    cameraEnabledByUser = cameraEnabledByUser,
+                    cameraCaptureActive = cameraCaptureActive,
+                )
             }
             val connection = peerConnectionOrThrow()
             if (config.role == PulseMediaRole.ANSWERER) {
@@ -279,12 +289,44 @@ class WebRtcAudioEngine(
         candidates.forEach { listener?.onLocalIceCandidate(it) }
     }
 
-    private fun startCameraCaptureIfNeeded(sessionId: String, phase: String) {
-        if (cameraCaptureStarted) return
+    private fun startCameraCaptureIfNeeded(sessionId: String, phase: String): Boolean {
+        if (cameraCaptureActive) return true
         PulseCallDiagnostics.event("CAMERA_CAPTURE_STARTED", sessionId, status = phase)
-        videoCapturer?.startCapture(VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_FPS)
-        cameraCaptureStarted = true
-        PulseCallDiagnostics.event("CAMERA_CAPTURE_READY", sessionId, status = phase)
+        return runCatching {
+            checkNotNull(videoCapturer) { "Video capturer is unavailable" }
+                .startCapture(VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_FPS)
+            cameraCaptureActive = true
+            PulseCallVideoState.setCameraCaptureActive(sessionId, true)
+            PulseCallDiagnostics.event("CAMERA_CAPTURE_READY", sessionId, status = phase)
+            true
+        }.getOrElse { error ->
+            cameraCaptureActive = false
+            PulseCallVideoState.setCameraCaptureActive(sessionId, false)
+            PulseCallDiagnostics.event(
+                "CAMERA_CAPTURE_START_FAILED",
+                sessionId,
+                status = error.javaClass.simpleName,
+            )
+            false
+        }
+    }
+
+    private fun stopCameraCaptureIfNeeded(sessionId: String, phase: String): Boolean {
+        if (!cameraCaptureActive) return true
+        return runCatching {
+            videoCapturer?.stopCapture()
+            cameraCaptureActive = false
+            PulseCallVideoState.setCameraCaptureActive(sessionId, false)
+            PulseCallDiagnostics.event("CAMERA_CAPTURE_STOPPED", sessionId, status = phase)
+            true
+        }.getOrElse { error ->
+            PulseCallDiagnostics.event(
+                "CAMERA_CAPTURE_STOP_FAILED",
+                sessionId,
+                status = error.javaClass.simpleName,
+            )
+            false
+        }
     }
 
     override suspend fun applyRemoteDescription(description: PulseSessionDescription) =
@@ -411,8 +453,15 @@ class WebRtcAudioEngine(
         }
         config = currentConfig.copy(mediaType = PulseCallMediaType.VIDEO)
         localVideoTrack.setEnabled(true)
-        startCameraCaptureIfNeeded(currentConfig.sessionId, "AUDIO_UPGRADE")
-        PulseCallVideoState.begin(currentConfig.sessionId, localVideoTrack, usingFrontCamera)
+        cameraEnabledByUser = true
+        if (!startCameraCaptureIfNeeded(currentConfig.sessionId, "AUDIO_UPGRADE")) return@onMediaThread false
+        PulseCallVideoState.begin(
+            currentConfig.sessionId,
+            localVideoTrack,
+            usingFrontCamera,
+            cameraEnabledByUser = cameraEnabledByUser,
+            cameraCaptureActive = cameraCaptureActive,
+        )
         PulseCallDiagnostics.event("VIDEO_UPGRADE_READY", currentConfig.sessionId)
         if (currentConfig.role == PulseMediaRole.OFFERER) {
             createAndPublishLocalDescription(SessionDescription.Type.OFFER)
@@ -423,8 +472,36 @@ class WebRtcAudioEngine(
     override suspend fun setVideoEnabled(enabled: Boolean): Boolean = onMediaThread {
         val sessionId = config?.sessionId ?: return@onMediaThread false
         val track = videoTrack ?: return@onMediaThread false
-        track.setEnabled(enabled)
-        PulseCallVideoState.setCameraEnabled(sessionId, enabled)
+        if (enabled) {
+            cameraEnabledByUser = true
+            if (!startCameraCaptureIfNeeded(sessionId, "USER_ENABLED")) return@onMediaThread false
+            track.setEnabled(true)
+        } else {
+            track.setEnabled(false)
+            cameraEnabledByUser = false
+            if (!stopCameraCaptureIfNeeded(sessionId, "USER_DISABLED")) return@onMediaThread false
+        }
+        PulseCallVideoState.setCameraEnabled(sessionId, cameraEnabledByUser)
+        true
+    }
+
+    override suspend fun setCameraCaptureActive(active: Boolean): Boolean = onMediaThread {
+        val sessionId = config?.sessionId ?: return@onMediaThread false
+        val track = videoTrack ?: return@onMediaThread false
+        if (!cameraEnabledByUser) {
+            if (!active) {
+                track.setEnabled(false)
+                stopCameraCaptureIfNeeded(sessionId, "NO_USER_CAMERA")
+            }
+            return@onMediaThread true
+        }
+        if (active) {
+            if (!startCameraCaptureIfNeeded(sessionId, "LIFECYCLE_RESUME")) return@onMediaThread false
+            track.setEnabled(true)
+        } else {
+            track.setEnabled(false)
+            if (!stopCameraCaptureIfNeeded(sessionId, "LIFECYCLE_PAUSE")) return@onMediaThread false
+        }
         true
     }
 
@@ -826,7 +903,8 @@ class WebRtcAudioEngine(
             publishLocalSignals.set(false)
         }
         preparedLocalOffer = null
-        cameraCaptureStarted = false
+        cameraCaptureActive = false
+        cameraEnabledByUser = false
         cancelConnectionFailure()
         peerConnection = null
         audioTrack = null

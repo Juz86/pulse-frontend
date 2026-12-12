@@ -21724,6 +21724,7 @@ html.pulse-platform-android .pulse-admin-content {
 .pulse-admin-plan-actions button:last-child { color:#b12a4a; border-color:rgba(177,42,74,.24); }
 .pulse-admin-recent ul { margin:0; padding:0; list-style:none; }
 .pulse-admin-recent li { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:10px 0; border-top:1px solid rgba(89,67,158,.12); }
+.pulse-admin-recent li.pulse-admin-announcement-row { padding-right:14px; padding-left:14px; }
 .pulse-admin-announcement-row { cursor:pointer; border-radius:12px; }
 .pulse-admin-announcement-row:hover { background:rgba(109,74,255,.045); }
 .pulse-admin-announcement-row:focus-visible { outline:2px solid #8064ee; outline-offset:2px; }
@@ -21877,6 +21878,16 @@ html.pulse-platform-android .pulse-admin-content {
   .pulse-system-profile-card { margin-top:50px; padding:25px 28px 18px; border-radius:28px; }
 }
 
+/* Laat de inhoud van Pulse Beheer op Android-telefoons op dezelfde visuele
+   hoogte beginnen als de kop van het chatoverzicht. De totale verticale
+   ruimte blijft gelijk: alleen de inhoud verschuift onder de statusbalk. */
+@media (max-width: 700px) and (orientation: portrait) {
+  html.pulse-platform-android .pulse-admin-hero {
+    padding-top:34px;
+    padding-bottom:2px;
+  }
+}
+
 /* Keep portrait touch devices in a single pane. This is intentionally at
    the end of the stylesheet so legacy responsive blocks cannot restore the
    desktop split layout in Android WebView. */
@@ -21923,6 +21934,19 @@ html.pulse-platform-android .pulse-admin-content {
   html.pulse-platform-android .app-root {
     box-sizing: border-box;
     padding-right: var(--pulse-android-navigation-right, 40px);
+    position: relative;
+  }
+
+  html.pulse-platform-android .app-root::after {
+    content: '';
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--pulse-android-navigation-right, 40px);
+    pointer-events: none;
+    background: #211e45;
   }
 
   html.pulse-platform-android .app-screen {

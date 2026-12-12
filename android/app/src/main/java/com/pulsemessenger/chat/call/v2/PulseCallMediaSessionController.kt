@@ -385,6 +385,11 @@ class PulseCallMediaSessionController(
         return runCatching { mediaSession.engine.setVideoEnabled(enabled) }.getOrDefault(false)
     }
 
+    suspend fun setCameraCaptureActive(sessionId: String, captureActive: Boolean): Boolean {
+        val mediaSession = active.get()?.takeIf { it.sessionId == sessionId } ?: return false
+        return runCatching { mediaSession.engine.setCameraCaptureActive(captureActive) }.getOrDefault(false)
+    }
+
     suspend fun upgradeToVideo(sessionId: String): Boolean {
         val mediaSession = active.get()?.takeIf { it.sessionId == sessionId } ?: return false
         return runCatching { mediaSession.engine.upgradeToVideo() }.getOrDefault(false)

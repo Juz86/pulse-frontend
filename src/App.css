@@ -61,6 +61,7 @@ html.pulse-platform-android {
   --pulse-android-status-inset: 28px;
   --pulse-android-navigation-gap: 16px;
   --pulse-footer-bottom-inset: calc(max(16px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
+  --pulse-native-call-bar-height: 60px;
 }
 
 .native-call-mini-bar {
@@ -69,39 +70,43 @@ html.pulse-platform-android {
   top: var(--pulse-android-status-inset, 0px);
   right: 0;
   left: 0;
-  min-height: 52px;
+  height: var(--pulse-native-call-bar-height, 60px);
+  min-height: var(--pulse-native-call-bar-height, 60px);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 12px;
+  padding: 6px 18px;
   border: 0;
   border-radius: 0;
-  background: #201c3c;
-  box-shadow: 0 5px 14px rgba(16, 11, 40, .34);
+  background: #10181d;
+  box-shadow: 0 4px 12px rgba(7, 12, 16, .28);
   color: #fff;
   font: inherit;
 }
 .native-call-mini-control {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, .1);
+  background: #283238;
   color: #fff;
 }
 .native-call-mini-control.is-active {
-  background: #ff6584;
+  background: #364249;
 }
 .native-call-mini-control--end {
-  background: #ff4763;
+  background: #f7054d;
 }
 .native-call-mini-copy {
   min-width: 0;
-  display: grid;
-  gap: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   flex: 1;
   border: 0;
   background: transparent;
@@ -111,8 +116,9 @@ html.pulse-platform-android {
 }
 .native-call-mini-copy strong,
 .native-call-mini-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.native-call-mini-copy strong { font-size: 14px; font-weight: 700; }
-.native-call-mini-copy small { color: #77f3aa; font-size: 12px; font-weight: 700; }
+.native-call-mini-copy strong { color: #77f3aa; font-size: 14px; font-weight: 700; }
+.native-call-mini-copy small { color: #77f3aa; font-size: 14px; font-weight: 700; }
+.native-call-mini-video-icon { color: #77f3aa; flex: 0 0 auto; }
 .conv-active-call-preview { align-items: center; color: #2dbf71; display: inline-flex; font-weight: 700; gap: 3px; min-width: 0; }
 .conv-active-call-preview .conv-call-preview-icon { color: currentColor; flex: 0 0 auto; }
 
@@ -126,6 +132,11 @@ html.pulse-platform-android {
 @media (max-width: 767px) {
   html.pulse-platform-android .chat-header {
     padding-top: calc(var(--pulse-android-status-inset) + 8px);
+  }
+  html.pulse-platform-android.pulse-native-call-minimized .chat-header {
+    padding-top: calc(
+      var(--pulse-android-status-inset) + var(--pulse-native-call-bar-height) + 8px
+    );
   }
 }
 
@@ -191,7 +202,11 @@ html.pulse-platform-android {
 }
 
 /* Telefoon landscape: compacter, geen clipping bij lage hoogte */
-@media (orientation: landscape) and (max-width: 1024px) and (max-height: 520px) {
+/* Alleen telefoons krijgen in ligstand de éénkoloms-navigatie. Een tablet
+   kan bij een lage beschikbare WebView-hoogte anders onterecht als telefoon
+   worden gezien, waardoor pagina's zoals Instellingen de chat-splitweergave
+   verliezen. */
+@media (orientation: landscape) and (max-width: 767px) and (max-height: 520px) {
   /* A phone can have a tablet-wide WebView in landscape. Keep its chat
      navigation single-pane until the user explicitly returns to the list. */
   .app-screen { position:relative; overflow:hidden; }
@@ -21493,15 +21508,19 @@ html.pulse-high-contrast .msg-text {
 .pulse-system-avatar { width:48px; height:48px; }
 .pulse-system-header-avatar { width:42px; height:42px; }
 .pulse-system-header-avatar--hero {
-  width:66px;
-  height:66px;
+  /* Zelfde avatarvlak als een normaal chatgesprek: compact, rond en direct
+     naast de terugknop. Het merklogo blijft zo herkenbaar zonder de kop te
+     domineren. */
+  width:56px;
+  height:56px;
+  border-radius:50%;
   background:linear-gradient(135deg, #c56cff 0%, #873ff2 58%, #5c22c6 100%);
-  box-shadow:0 12px 26px rgba(20,6,67,.33), inset 0 1px 0 rgba(255,255,255,.32);
+  box-shadow:0 14px 30px rgba(108,99,255,.18);
 }
 img.pulse-system-brand-logo {
   display:block;
   object-fit:cover;
-  border-radius:22%;
+  border-radius:50%;
   background:transparent;
 }
 .pulse-system-verified {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Mic, MicOff, PhoneEnd } from './Icons';
+import { Mic, MicOff, PhoneEnd, Video } from './Icons';
 
 function formatDuration(durationMs) {
   const totalSeconds = Math.max(0, Math.floor(Number(durationMs || 0) / 1000));
@@ -29,9 +29,7 @@ export default function NativeCallMiniBar({ call, onOpen, onToggleMute, onHangUp
   if (!callId) return null;
   const isVideo = String(call.mediaType).toUpperCase() === 'VIDEO';
 
-  const status = call.isConnected
-    ? `${isVideo ? 'Videogesprek' : 'Gesprek'} - ${formatDuration(elapsedMs)}`
-    : 'Verbinden...';
+  const durationLabel = call.isConnected ? formatDuration(elapsedMs) : 'Verbinden...';
   const MuteIcon = call.isMuted ? MicOff : Mic;
 
   return (
@@ -50,8 +48,9 @@ export default function NativeCallMiniBar({ call, onOpen, onToggleMute, onHangUp
         onClick={onOpen}
         aria-label={`Terug naar gesprek met ${call.displayName || 'contactpersoon'}`}
       >
+        {isVideo && <Video className="native-call-mini-video-icon" size={15} aria-hidden="true" />}
         <strong>{call.displayName || 'Contactpersoon'}</strong>
-        <small>{status}</small>
+        <small>· {durationLabel}</small>
       </button>
       <button
         type="button"

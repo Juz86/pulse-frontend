@@ -676,6 +676,21 @@ export default function useConversations({
             if (updated) { localStorage.setItem(`pulse_labels_${user.uid}`, JSON.stringify(stored)); setConvLabels(stored); }
           }
           const normalizedConversations = Array.isArray(data) ? data.map(normalizeConversationSummaryRecord) : [];
+          // De backend bewaart alleen leesmetadata per gesprek. Laad die bij
+          // iedere synchronisatie opnieuw, zodat ongelezen tellers ook na een
+          // herstart, reconnect of een gemist socket-event juist blijven.
+          if (Array.isArray(data)) {
+            setUnreadCounts((previous) => {
+              const next = { ...previous };
+              data.forEach((conversation) => {
+                if (!conversation || !Object.prototype.hasOwnProperty.call(conversation, 'unreadCounts')) return;
+                const count = Number(conversation.unreadCounts?.[user.uid] || 0);
+                if (Number.isFinite(count) && count > 0) next[conversation.id] = count;
+                else delete next[conversation.id];
+              });
+              return next;
+            });
+          }
           const cachedConversations = isV2QaEnabled
             ? readE2eeV2SafeCachedConversations(user.uid)
             : readCachedConversations(user.uid);

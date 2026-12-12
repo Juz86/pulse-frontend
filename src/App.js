@@ -403,6 +403,16 @@ function MainApp() {
     };
   }, [minimizedNativeCall?.callId]);
 
+  useEffect(() => {
+    // The native call bar is fixed at the top of the WebView. Give the chat
+    // header a real slot underneath it instead of letting it sit behind it.
+    document.documentElement.classList.toggle(
+      'pulse-native-call-minimized',
+      Boolean(minimizedNativeCall?.callId),
+    );
+    return () => document.documentElement.classList.remove('pulse-native-call-minimized');
+  }, [minimizedNativeCall?.callId]);
+
   useEffect(() => subscribeToFeatureFlags(BACKEND, setFeatureFlags), []);
 
   useEffect(() => {

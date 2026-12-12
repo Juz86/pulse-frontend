@@ -216,6 +216,11 @@ export default function useChat({
       }
 
       if (current?.id === convId) {
+        // Een bericht in het zichtbare gesprek is gelezen. Houd de
+        // servermetadata in sync, ook voor E2EE waar de inhoud lokaal blijft.
+        if (isIncomingFromOtherUser) {
+          socket?.emit('messages:read', { convId });
+        }
         if (hydratedMsg.protocol === ENCRYPTED_MESSAGE_PROTOCOL && isIncomingFromOtherUser && hydratedMsg.id) {
           messagingService.sendReceipt({ user, messageId: hydratedMsg.id, type: 'read' }).catch(() => {});
         }
@@ -275,7 +280,13 @@ export default function useChat({
       });
     };
 
-    const onTypingUpdate = ({ convId, conversationId, typing, isTyping, name, displayName }) => {
+    // Alleen de door de server genormaliseerde status gebruiken. Andere
+    // apparaten waarop hetzelfde account is ingelogd ontvangen ook room-events;
+    // zonder deze uid-controle werd je eigen invoer daar als "iemand typt"
+    // getoond.
+    const onTypingUpdate = ({ convId, conversationId, typing, isTyping, name, displayName, uid, userId, senderId }) => {
+      const senderUid = uid || userId || senderId;
+      if (senderUid && senderUid === user.uid) return;
       const resolvedConvId = convId || conversationId;
       const resolvedName = displayName || name;
       const typingActive = typeof typing === 'boolean' ? typing : (typeof isTyping === 'boolean' ? isTyping : true);
@@ -655,9 +666,6 @@ export default function useChat({
       socket.on('message:new',      onMessageReceived);
     }
     socket.on('typing:update',    onTypingUpdate);
-    socket.on('typing:start',     onTypingUpdate);
-    socket.on('typing:stop',      onTypingUpdate);
-    socket.on('typing',           onTypingUpdate);
     socket.on('message:status',   onMessageStatus);
     socket.on('friend:request',   onFriendRequest);
     socket.on('friend:accepted',  onFriendAccepted);
@@ -819,9 +827,6 @@ export default function useChat({
       detachE2eeV2QaLifecycle?.();
       detachE2eeV2QaResumeSync?.();
       socket.off('typing:update',    onTypingUpdate);
-      socket.off('typing:start',     onTypingUpdate);
-      socket.off('typing:stop',      onTypingUpdate);
-      socket.off('typing',           onTypingUpdate);
       socket.off('message:status',   onMessageStatus);
       socket.off('friend:request',   onFriendRequest);
       socket.off('friend:accepted',  onFriendAccepted);

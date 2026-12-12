@@ -104,6 +104,10 @@ import org.webrtc.VideoTrack
 @RequiresApi(Build.VERSION_CODES.O)
 class PulseCallActivity : ComponentActivity() {
     private var pendingVideoPermissionAction: (() -> Unit)? = null
+    // Android keeps this activity alive while it is minimized as PiP. Keep a
+    // dedicated render mode so PiP is a video surface, rather than a scaled
+    // copy of the complete call UI.
+    private var isPictureInPictureUi by mutableStateOf(false)
     private val videoPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { permissions ->
@@ -160,6 +164,7 @@ class PulseCallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isPictureInPictureUi = isInPictureInPictureMode
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -259,55 +264,64 @@ class PulseCallActivity : ComponentActivity() {
                     finalActiveDurationMs = liveSnapshot?.finalActiveDurationMs,
                     videoUpgradeRequestedByUid = liveSnapshot?.videoUpgradeRequestedByUid,
                 )
-                PulseCallScreen(
-                    state = uiState,
-                    audioRoutes = audioRoutes.takeIf { it.sessionId == callId }
-                        ?: PulseAudioRouteSnapshot(),
-                    videoSnapshot = videoSnapshot.takeIf { it.sessionId == callId }
-                        ?: PulseVideoTrackSnapshot(),
-                    onAccept = { acceptCall(callId, uiState.mediaType) },
-                    onDecline = { sendCallAction(PulseCallService.ACTION_DISCONNECT, callId) },
-                    onRejectVideoUpgrade = {
-                        sendCallAction(PulseCallService.ACTION_REJECT_VIDEO_UPGRADE, callId)
-                    },
-                    onHangUp = { sendCallAction(PulseCallService.ACTION_DISCONNECT, callId) },
-                    onToggleMute = { sendCallAction(PulseCallService.ACTION_TOGGLE_MUTE, callId) },
-                    onToggleVideo = {
-                        if (uiState.mediaType == PulseCallMediaType.VIDEO) {
-                            sendCallAction(PulseCallService.ACTION_TOGGLE_VIDEO, callId)
-                        } else if (uiState.videoUpgradeRequestedByUid != null &&
-                            uiState.videoUpgradeRequestedByUid == uiState.peerUid
-                        ) {
-                            acceptVideoUpgrade(callId)
-                        } else {
-                            requestVideoUpgrade(callId)
-                        }
-                    },
-                    onSwitchCamera = { sendCallAction(PulseCallService.ACTION_SWITCH_CAMERA, callId) },
-                    onAudioRouteSelected = { routeId ->
-                        sendAudioRouteAction(callId, routeId)
-                    },
-                    onMessage = {
-                        openConversation(uiState.peerUid, uiState.displayName)
-                    },
-                    onCallBack = {
-                        startCallBack(
-                            uiState.peerUid,
-                            uiState.displayName,
-                            uiState.photoUrl,
-                            uiState.mediaType,
-                        )
-                    },
-                    onMinimize = {
-                        minimizeCall(
-                            callId = callId,
-                            peerUid = uiState.peerUid,
-                            displayName = uiState.displayName,
-                            mediaType = uiState.mediaType,
-                        )
-                    },
-                    onClose = ::finishAndRemoveTask,
-                )
+                val activeVideoSnapshot = videoSnapshot.takeIf { it.sessionId == callId }
+                    ?: PulseVideoTrackSnapshot()
+                if (isPictureInPictureUi) {
+                    PulseVideoPictureInPicture(
+                        displayName = uiState.displayName,
+                        photoUrl = uiState.photoUrl,
+                        videoSnapshot = activeVideoSnapshot,
+                    )
+                } else {
+                    PulseCallScreen(
+                        state = uiState,
+                        audioRoutes = audioRoutes.takeIf { it.sessionId == callId }
+                            ?: PulseAudioRouteSnapshot(),
+                        videoSnapshot = activeVideoSnapshot,
+                        onAccept = { acceptCall(callId, uiState.mediaType) },
+                        onDecline = { sendCallAction(PulseCallService.ACTION_DISCONNECT, callId) },
+                        onRejectVideoUpgrade = {
+                            sendCallAction(PulseCallService.ACTION_REJECT_VIDEO_UPGRADE, callId)
+                        },
+                        onHangUp = { sendCallAction(PulseCallService.ACTION_DISCONNECT, callId) },
+                        onToggleMute = { sendCallAction(PulseCallService.ACTION_TOGGLE_MUTE, callId) },
+                        onToggleVideo = {
+                            if (uiState.mediaType == PulseCallMediaType.VIDEO) {
+                                sendCallAction(PulseCallService.ACTION_TOGGLE_VIDEO, callId)
+                            } else if (uiState.videoUpgradeRequestedByUid != null &&
+                                uiState.videoUpgradeRequestedByUid == uiState.peerUid
+                            ) {
+                                acceptVideoUpgrade(callId)
+                            } else {
+                                requestVideoUpgrade(callId)
+                            }
+                        },
+                        onSwitchCamera = { sendCallAction(PulseCallService.ACTION_SWITCH_CAMERA, callId) },
+                        onAudioRouteSelected = { routeId ->
+                            sendAudioRouteAction(callId, routeId)
+                        },
+                        onMessage = {
+                            openConversation(uiState.peerUid, uiState.displayName)
+                        },
+                        onCallBack = {
+                            startCallBack(
+                                uiState.peerUid,
+                                uiState.displayName,
+                                uiState.photoUrl,
+                                uiState.mediaType,
+                            )
+                        },
+                        onMinimize = {
+                            minimizeCall(
+                                callId = callId,
+                                peerUid = uiState.peerUid,
+                                displayName = uiState.displayName,
+                                mediaType = uiState.mediaType,
+                            )
+                        },
+                        onClose = ::finishAndRemoveTask,
+                    )
+                }
                 BackHandler(enabled = true) {
                     if (uiState.terminalPresentation != null) finishAndRemoveTask()
                 }
@@ -357,6 +371,7 @@ class PulseCallActivity : ComponentActivity() {
         newConfig: android.content.res.Configuration,
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        isPictureInPictureUi = isInPictureInPictureMode
     }
 
     private fun activeVideoCallId(): String? {
@@ -503,6 +518,63 @@ internal data class PulseCallUiState(
     val finalActiveDurationMs: Long?,
     val videoUpgradeRequestedByUid: String?,
 )
+
+/**
+ * Android renders this activity directly inside its PiP frame. Rendering the
+ * regular call page there made a tiny, unreadable copy of the Pulse controls
+ * and allowed the local preview to appear outside the frame. PiP intentionally
+ * contains only the remote picture and, when the user has enabled their
+ * camera, a contained self-view.
+ */
+@Composable
+private fun PulseVideoPictureInPicture(
+    displayName: String,
+    photoUrl: String?,
+    videoSnapshot: PulseVideoTrackSnapshot,
+) {
+    val avatar by rememberContactAvatar(photoUrl)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF101017)),
+    ) {
+        if (videoSnapshot.remoteTrack != null) {
+            PulseVideoRenderer(
+                track = videoSnapshot.remoteTrack,
+                mirror = false,
+                mediaOverlay = false,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            // A connection can briefly have no remote frames. Use the contact
+            // image instead of branding or encryption copy in that interval.
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                ContactAvatar(displayName, avatar, 72.dp)
+            }
+        }
+
+        if (videoSnapshot.localTrack != null &&
+            videoSnapshot.cameraEnabled &&
+            videoSnapshot.cameraCaptureActive
+        ) {
+            PulseVideoRenderer(
+                track = videoSnapshot.localTrack,
+                mirror = videoSnapshot.usingFrontCamera,
+                mediaOverlay = true,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp)
+                    .size(width = 62.dp, height = 82.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(10.dp)),
+            )
+        }
+    }
+}
 
 @Composable
 internal fun PulseCallScreen(

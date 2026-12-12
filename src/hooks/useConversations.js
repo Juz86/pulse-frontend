@@ -731,7 +731,7 @@ export default function useConversations({
         loadConversationsStateRef.current.promise = null;
       }
     }
-  }, [applySessionConversationSummaries, authFetch, conversationsRef, hydrateMissingConversationPreviews, isV2QaEnabled, readJsonResponse, setConvLabels, showErrToast, user.uid]);
+  }, [applySessionConversationSummaries, authFetch, conversationsRef, hydrateMissingConversationPreviews, isV2QaEnabled, readJsonResponse, setConvLabels, setUnreadCounts, showErrToast, user.uid]);
 
   // ── Gesprek openen ────────────────────────────────────────────────────────
   async function openConversation(conv) {

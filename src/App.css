@@ -21657,6 +21657,10 @@ img.pulse-system-brand-logo {
   padding-bottom:max(56px, calc(34px + env(safe-area-inset-bottom, 0px)));
   display:grid;
   gap:18px;
+  /* A flex-sized grid otherwise distributes spare viewport height over its
+     rows, stretching the statistic and announcement cards on tall tablets. */
+  align-content:start;
+  grid-auto-rows:max-content;
   overflow-y:auto;
   overflow-x:hidden;
   scroll-padding-bottom:max(56px, calc(34px + env(safe-area-inset-bottom, 0px)));

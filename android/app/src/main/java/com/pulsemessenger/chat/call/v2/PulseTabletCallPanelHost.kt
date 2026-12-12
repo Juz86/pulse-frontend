@@ -63,12 +63,20 @@ class PulseTabletCallPanelHost(private val activity: MainActivity) {
 
     fun onConfigurationChanged() {
         updateLayout()
-        if (requestedVisible && !PulseTabletCallPanelPolicy.shouldUsePanel(
-                activity.resources.configuration,
-            )
+        val snapshot = PulseCallCoordinator.instance.state.value
+        val callId = snapshot.sessionId.orEmpty()
+        val shouldMoveActiveCallToFullscreen = callId.isNotBlank() &&
+            snapshot.terminalPresentation() == null &&
+            (
+                snapshot.state in setOf(PulseCallState.CONNECTING, PulseCallState.ACTIVE) ||
+                    snapshot.direction == PulseCallDirection.INCOMING &&
+                    snapshot.state == PulseCallState.RINGING ||
+                    snapshot.direction == PulseCallDirection.OUTGOING &&
+                    snapshot.state in setOf(PulseCallState.PREPARING, PulseCallState.RINGING)
+                )
+        if (requestedVisible && shouldMoveActiveCallToFullscreen &&
+            !PulseTabletCallPanelPolicy.shouldUsePanel(activity.resources.configuration)
         ) {
-            val snapshot = PulseCallCoordinator.instance.state.value
-            val callId = snapshot.sessionId ?: return
             activity.startActivity(
                 PulseCallActivity.intent(
                     context = activity,

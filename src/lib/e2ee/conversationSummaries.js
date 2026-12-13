@@ -7,6 +7,7 @@ import {
   getEncryptedMessageDisplayText,
   getSharedContactDisplayText,
 } from './messageCopy';
+import { getForwardedAnnouncementDisplayText } from '../forwardedAnnouncement';
 
 function buildEmptyConversationAttachmentSummaryFields() {
   return {
@@ -357,10 +358,10 @@ function buildConversationBasePreview(
 
 function resolveConversationPreviewText(message = {}) {
   if (typeof message.lastMessage === 'string' && message.lastMessage) {
-    return message.lastMessage;
+    return getForwardedAnnouncementDisplayText(message.lastMessage) || message.lastMessage;
   }
   if (message.text) {
-    return message.text;
+    return getForwardedAnnouncementDisplayText(message.text) || message.text;
   }
   if (message.ciphertextAvailable) {
     return getEncryptedMessageDisplayText();

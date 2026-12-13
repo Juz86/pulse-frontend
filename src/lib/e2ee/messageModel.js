@@ -9,6 +9,7 @@ import {
   getEncryptedMessageDisplayText,
   getSharedContactDisplayText,
 } from './messageCopy';
+import { getForwardedAnnouncementDisplayText } from '../forwardedAnnouncement';
 import { resolveKnownPulseMessageType } from './messageTypeConstants';
 import { resolveSupportedOutgoingMessageType } from './messageTransportPayload';
 
@@ -152,6 +153,8 @@ export function patchPendingMessageAsFailed(msg) {
 
 export function getMessageDisplayText(msg) {
   if (!msg) return '';
+  const forwardedAnnouncementText = getForwardedAnnouncementDisplayText(msg.text);
+  if (forwardedAnnouncementText) return forwardedAnnouncementText;
   if (msg.type === 'contact') {
     return getSharedContactDisplayText(msg.sharedContact);
   }

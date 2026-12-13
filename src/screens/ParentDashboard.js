@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getInitials, getPulseActionErrorMessage, timeAgo, toMs } from '../utils';
-import { UserCheck, UserPlus2, UserX, PauseCircle, KeyRound, Trash2, Block, Activity, Users, UserPlus, EyeOn, EyeOff, Message, Phone, Video, ChevronDown, Check, Cancel, MagicEdit, Search } from '../components/Icons';
+import { UserCheck, UserPlus2, UserX, PauseCircle, KeyRound, Trash2, Block, Activity, Users, UserPlus, EyeOn, EyeOff, Message, Phone, Video, ChevronDown, Check, Cancel, MagicEdit, Search, ArrowRight } from '../components/Icons';
 import { BACKEND_URL as BACKEND } from '../services/socket';
 import { db } from '../firebase';
 import { ProfilePageShell } from '../components/ProfilePageShell';
@@ -1569,7 +1569,7 @@ export default function ParentDashboard({
           <span className="contact-profile-row-copy">
             <span className="contact-profile-row-title">{tab.label}</span>
           </span>
-          <span className="contact-profile-row-arrow" aria-hidden="true">›</span>
+          <ArrowRight className="contact-profile-row-arrow" size={18} aria-hidden="true" />
         </button>
       ))}
     </section>

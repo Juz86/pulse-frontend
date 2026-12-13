@@ -1,8 +1,17 @@
 import React from 'react';
-import { Check, CheckDouble, ChevronDown, Clock, ErrorIcon } from '../components/Icons';
+import { Campaign, Check, CheckDouble, ChevronDown, Clock, ErrorIcon, Lightbulb, Shield, Sparkles } from '../components/Icons';
 import MessageBubbleActions from './MessageBubbleActions';
 import { formatTime } from '../utils';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
+import { parseForwardedAnnouncement } from '../lib/forwardedAnnouncement';
+
+const FORWARDED_ANNOUNCEMENT_TYPES = {
+  tip: { label: 'Tip', Icon: Lightbulb },
+  veiligheid: { label: 'Veiligheid', Icon: Shield },
+  storing: { label: 'Storing', Icon: ErrorIcon },
+  update: { label: 'Update', Icon: Sparkles },
+  aankondiging: { label: 'Aankondiging', Icon: Campaign },
+};
 
 export default function TextMessageCard({
   msg,
@@ -18,6 +27,42 @@ export default function TextMessageCard({
   reactionPickerOpen,
   onCloseReactionPicker,
 }) {
+  const forwardedAnnouncement = parseForwardedAnnouncement(msg.text);
+  const announcementMeta = forwardedAnnouncement
+    ? (FORWARDED_ANNOUNCEMENT_TYPES[forwardedAnnouncement.type] || FORWARDED_ANNOUNCEMENT_TYPES.aankondiging)
+    : null;
+  const AnnouncementIcon = announcementMeta?.Icon || Campaign;
+
+  const renderStatus = () => (
+    <span className="msg-time">
+      {formatTime(msg.createdAt)}
+      {isOwn && status && (
+        status.failed
+          ? (
+            <button
+              type="button"
+              className="msg-ticks failed"
+              onClick={onRetry}
+              title="Opnieuw versturen"
+              aria-label="Bericht niet verzonden, probeer opnieuw"
+            >
+              <span className="sr-only">Niet verzonden.</span>
+              <span aria-hidden="true"><ErrorIcon size={12} /></span>
+            </button>
+          ) : (
+            <span className={`msg-ticks${status.read ? ' read' : ''}`} aria-label={`Bericht ${status.label}`}>
+              <span className="sr-only">{status.label}</span>
+              {status.icon === 'clock'
+                ? <span className={msg._retrying ? 'msg-clock-spin' : ''} aria-hidden="true"><Clock size={11} /></span>
+                : status.icon === 'double'
+                  ? <span aria-hidden="true"><CheckDouble size={11} /></span>
+                  : <span aria-hidden="true"><Check size={11} /></span>}
+            </span>
+          )
+      )}
+    </span>
+  );
+
   function handleMenuClick(event) {
     event.stopPropagation();
     onShowContextMenu({
@@ -55,37 +100,22 @@ export default function TextMessageCard({
         >
           <ChevronDown size={16} aria-hidden="true" />
         </button>
-        <span className="msg-bubble-text">
-          {renderedContent}
-          {msg.editedAt && <span className="msg-edited" aria-label="Bewerkt"><span aria-hidden="true">(bewerkt)</span></span>}
-          <span className="msg-time">
-            {formatTime(msg.createdAt)}
-            {isOwn && status && (
-              status.failed
-                ? (
-                  <button
-                    type="button"
-                    className="msg-ticks failed"
-                    onClick={onRetry}
-                    title="Opnieuw versturen"
-                    aria-label="Bericht niet verzonden, probeer opnieuw"
-                  >
-                    <span className="sr-only">Niet verzonden.</span>
-                    <span aria-hidden="true"><ErrorIcon size={12} /></span>
-                  </button>
-                ) : (
-                  <span className={`msg-ticks${status.read ? ' read' : ''}`} aria-label={`Bericht ${status.label}`}>
-                    <span className="sr-only">{status.label}</span>
-                    {status.icon === 'clock'
-                      ? <span className={msg._retrying ? 'msg-clock-spin' : ''} aria-hidden="true"><Clock size={11} /></span>
-                      : status.icon === 'double'
-                        ? <span aria-hidden="true"><CheckDouble size={11} /></span>
-                        : <span aria-hidden="true"><Check size={11} /></span>}
-                  </span>
-                )
-            )}
+        {forwardedAnnouncement && announcementMeta ? (
+          <article className="forwarded-announcement-card" aria-label={`Doorgestuurd van Pulse: ${forwardedAnnouncement.title}`}>
+            <div className="forwarded-announcement-source"><Campaign size={15} aria-hidden="true" />Doorgestuurd van Pulse</div>
+            {forwardedAnnouncement.imageUrl && <img src={forwardedAnnouncement.imageUrl} alt="Illustratie bij doorgestuurde Pulse-aankondiging" />}
+            <span className={`forwarded-announcement-type forwarded-announcement-type--${forwardedAnnouncement.type}`}><AnnouncementIcon size={14} aria-hidden="true" />{announcementMeta.label}</span>
+            <strong>{forwardedAnnouncement.title}</strong>
+            <p>{forwardedAnnouncement.body}</p>
+            <footer>{renderStatus()}</footer>
+          </article>
+        ) : (
+          <span className="msg-bubble-text">
+            {renderedContent}
+            {msg.editedAt && <span className="msg-edited" aria-label="Bewerkt"><span aria-hidden="true">(bewerkt)</span></span>}
+            {renderStatus()}
           </span>
-        </span>
+        )}
       </div>
       {receiptSummaryLabel && (
         <div

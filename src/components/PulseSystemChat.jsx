@@ -58,7 +58,7 @@ function AnnouncementCard({ item, unread = false, pinned = false, liking = false
   </article>;
 }
 
-export default function PulseSystemChat({ user, onClose, onOpenProfile }) {
+export default function PulseSystemChat({ user, onClose, onOpenProfile, onForwardAnnouncement }) {
   const [items, setItems] = useState([]);
   const [query, setQuery] = useState('');
   const [likingIds, setLikingIds] = useState(() => new Set());
@@ -130,15 +130,7 @@ export default function PulseSystemChat({ user, onClose, onOpenProfile }) {
     }
   };
 
-  const shareAnnouncement = async (item) => {
-    const text = `${item.title}\n\n${item.body}`;
-    try {
-      if (navigator.share) await navigator.share({ title: item.title, text });
-      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    } catch (error) {
-      if (error?.name !== 'AbortError') console.warn('announcement_share_failed', error);
-    }
-  };
+  const shareAnnouncement = (item) => onForwardAnnouncement?.(item);
 
   return <section className="chat-main pulse-system-chat" aria-label="Officiële Pulse-chat">
     <header className="pulse-system-hero">

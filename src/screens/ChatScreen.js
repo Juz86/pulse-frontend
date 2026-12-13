@@ -11,6 +11,7 @@ import AllStarredMessagesPanel from '../components/AllStarredMessagesPanel';
 import PulseAdminPanel from '../components/PulseAdminPanel';
 import PulseSystemChat from '../components/PulseSystemChat';
 import PulseSystemProfile from '../components/PulseSystemProfile';
+import { serializeForwardedAnnouncement } from '../lib/forwardedAnnouncement';
 import ChatSidebar from '../components/ChatSidebar';
 import MessageList from '../components/MessageList';
 import MsgContextMenu from '../components/MsgContextMenu';
@@ -1228,7 +1229,11 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         />
       )}
 
-      {showPulseSystemProfile ? <PulseSystemProfile onClose={() => setShowPulseSystemProfile(false)} onSearch={() => setShowPulseSystemProfile(false)} /> : showPulseSystemChat ? <PulseSystemChat user={user} onClose={() => setShowPulseSystemChat(false)} onOpenProfile={() => setShowPulseSystemProfile(true)} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
+      {showPulseSystemProfile ? <PulseSystemProfile onClose={() => setShowPulseSystemProfile(false)} onSearch={() => setShowPulseSystemProfile(false)} /> : showPulseSystemChat ? <PulseSystemChat user={user} onClose={() => setShowPulseSystemChat(false)} onOpenProfile={() => setShowPulseSystemProfile(true)} onForwardAnnouncement={(announcement) => {
+        const text = serializeForwardedAnnouncement(announcement);
+        if (!text) return;
+        setForwardMsg({ text, type: 'text', messageType: 'text', isPulseAnnouncementForward: true });
+      }} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (
           <div className="empty-state" role="status" aria-live="polite" aria-labelledby="chat-empty-title" aria-describedby="chat-empty-description">
             <div className="empty-icon" aria-hidden="true"><Message size={48} /></div>

@@ -7,6 +7,7 @@ import AvatarBuilder from '../components/AvatarBuilder';
 import UserAvatar from '../components/UserAvatar';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
+import { parseForwardedAnnouncement } from '../lib/forwardedAnnouncement';
 import useSwipeBack from '../hooks/useSwipeBack';
 
 function getFriendRequestId(request) {
@@ -137,7 +138,14 @@ export default function ChatModals({
   const [showAdminPicker, setShowAdminPicker] = useState(false);
   const [groupMemberAction, setGroupMemberAction] = useState(null);
   const [confirmCheckboxChecked, setConfirmCheckboxChecked] = useState(false);
+  const [forwardSearch, setForwardSearch] = useState('');
+  const [selectedForwardConversationId, setSelectedForwardConversationId] = useState(null);
   const groupInfoPanelRef = useRef(null);
+  useEffect(() => {
+    if (forwardMsg) return;
+    setForwardSearch('');
+    setSelectedForwardConversationId(null);
+  }, [forwardMsg]);
   const isGroupAdmin = (conversation, uid) => (
     Array.isArray(conversation?.adminIds)
       ? conversation.adminIds.includes(uid)
@@ -1827,40 +1835,90 @@ export default function ChatModals({
         </div>
       )}
 
-      {/* ── DOORSTUREN PANEEL ── */}
-      {forwardMsg && (
-        <div
-          className="pulse-sheet-backdrop pulse-sheet-backdrop--forward-message"
-          onClick={() => setForwardMsg(null)}
-        >
-          <aside
-            className="pulse-sheet pulse-sheet--forward-message forward-message-panel"
-            aria-labelledby="forward-message-title"
-            aria-describedby="forward-message-description"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="pulse-sheet-handle" aria-hidden="true" />
-            <div className="pulse-sheet-header pulse-sheet-header--forward-message">
-              <div id="forward-message-title" className="pulse-sheet-title pulse-sheet-title--forward-message">Doorsturen naar…</div>
-              <button type="button" className="pulse-sheet-close pulse-sheet-close--forward-message" aria-label="Sluiten" onClick={() => setForwardMsg(null)}><span aria-hidden="true">✕</span></button>
+      {/* ── DOORSTUREN ── */}
+      {forwardMsg && (() => {
+        const forwardedAnnouncement = parseForwardedAnnouncement(forwardMsg.text);
+        const candidates = conversations.filter((conversation) => {
+          if (conversation.id === activeConv?.id) return false;
+          const needle = forwardSearch.trim().toLocaleLowerCase('nl-NL');
+          return !needle || getConvName(conversation).toLocaleLowerCase('nl-NL').includes(needle);
+        });
+        const selectedConversation = conversations.find((conversation) => conversation.id === selectedForwardConversationId) || null;
+        return (
+          <aside className="forward-message-page" aria-labelledby="forward-message-title">
+            <div className="forward-message-page-topbar">
+              <button type="button" className="forward-message-page-back" onClick={() => setForwardMsg(null)} aria-label="Terug naar gesprek">
+                <ArrowLeftOutline size={28} aria-hidden="true" />
+              </button>
+              <h2 id="forward-message-title">Bericht doorsturen</h2>
+              <button
+                type="button"
+                className="forward-message-page-send"
+                disabled={!selectedConversation}
+                onClick={() => selectedConversation && forwardToConv(selectedConversation)}
+              >
+                Versturen
+              </button>
             </div>
-            <div id="forward-message-description" className="forward-message-preview">
-              {getMessageDisplayText(forwardMsg)}
-            </div>
-            <div className="forward-message-list">
-              {conversations.filter(c => c.id !== activeConv?.id).map(conv => (
-                <button key={conv.id} type="button" className="forward-message-row" onClick={() => forwardToConv(conv)}>
-                  <UserAvatar photoURL={getConvPhoto(conv)} displayName={getConvName(conv)} className="sm" decorative />
-                  <span>{getConvName(conv)}</span>
-                </button>
-              ))}
-              {conversations.filter(c => c.id !== activeConv?.id).length === 0 && (
-                <div className="group-info-empty" role="status">Geen andere gesprekken om naar door te sturen.</div>
-              )}
+            <div className="forward-message-page-body">
+              <section className="forward-message-selected-card" aria-labelledby="forward-message-description">
+                <span className="forward-message-selected-label">Te versturen bericht</span>
+                {forwardedAnnouncement ? (
+                  <div id="forward-message-description" className="forward-message-announcement-preview">
+                    <span>Doorgestuurd van Pulse · {forwardedAnnouncement.type}</span>
+                    <strong>{forwardedAnnouncement.title}</strong>
+                    <p>{forwardedAnnouncement.body}</p>
+                  </div>
+                ) : <p id="forward-message-description">{getMessageDisplayText(forwardMsg)}</p>}
+              </section>
+              <label className="forward-message-search">
+                <Search size={20} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={forwardSearch}
+                  onChange={(event) => setForwardSearch(event.target.value)}
+                  placeholder="Naam of groep zoeken"
+                  aria-label="Zoek een gesprek om het bericht naartoe te sturen"
+                />
+                {forwardSearch && (
+                  <button type="button" onClick={() => setForwardSearch('')} aria-label="Zoekopdracht wissen">
+                    <Cancel size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </label>
+              <section className="forward-message-directory" aria-label="Kies een gesprek">
+                <span className="forward-message-directory-label">Stuur naar</span>
+                <div className="forward-message-list">
+                  {candidates.map((conversation) => {
+                    const selected = conversation.id === selectedForwardConversationId;
+                    return (
+                      <button
+                        key={conversation.id}
+                        type="button"
+                        className={`forward-message-row${selected ? ' selected' : ''}`}
+                        aria-pressed={selected}
+                        onClick={() => setSelectedForwardConversationId(conversation.id)}
+                      >
+                        <UserAvatar photoURL={getConvPhoto(conversation)} displayName={getConvName(conversation)} className="sm" decorative />
+                        <span className="forward-message-row-copy">
+                          <strong>{getConvName(conversation)}</strong>
+                          <small>{conversation.isGroup ? 'Groepsgesprek' : 'Privégesprek'}</small>
+                        </span>
+                        <span className="forward-message-selection" aria-hidden="true">
+                          {selected && <Check size={17} />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {candidates.length === 0 && (
+                    <div className="group-info-empty" role="status">Geen gesprekken die overeenkomen met je zoekopdracht.</div>
+                  )}
+                </div>
+              </section>
             </div>
           </aside>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ── ERROR / INFO TOAST ── */}
       {errToast && (

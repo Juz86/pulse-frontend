@@ -2966,6 +2966,11 @@ export default function ChatSidebar({
           aria-expanded={parentPortalPageVisible}
           onClick={() => {
             if (parentPortalPageVisible) {
+              // When a child portal page is open, the footer action is a
+              // navigation action: return to the portal overview.  Keep the
+              // dashboard explicitly mounted; otherwise a stale close
+              // transition can expose Chats instead of the overview.
+              setShowParentDashboard?.(true);
               setParentPortalView('menu');
               return;
             }

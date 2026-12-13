@@ -57,6 +57,18 @@ export function buildForwardServicePayload(message = {}) {
   const messageType = getStructuredMessageType(message);
   const scopeError = getOutgoingMessageScopeError(messageType);
 
+  // Official announcements are forwarded as an encrypted text envelope. The
+  // recipient app renders the embedded, versioned card without introducing a
+  // new server-side message type or weakening the existing E2EE transport.
+  if (message.isPulseAnnouncementForward === true && messageType === 'text') {
+    return {
+      plaintext: message.text || '',
+      messageType: 'text',
+      scopeError: '',
+      sharedContact: null,
+    };
+  }
+
   if (messageType === 'text') {
     return {
       plaintext: `↪️ ${message.text || ''}`,

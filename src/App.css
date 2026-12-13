@@ -5509,6 +5509,52 @@ html.pulse-platform-android .chat-message-selection-bar {
   border-bottom-left-radius:5px;
   box-shadow:0 3px 9px rgba(67,52,96,.08);
 }
+/* Een gedeelde officiële aankondiging blijft inhoudelijk herkenbaar, maar
+   draagt nooit de officiële Pulse-afzender of het verificatievinkje. */
+.forwarded-announcement-card {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:min(280px, 72vw);
+  max-width:min(460px, 78vw);
+  color:#271d46;
+}
+.forwarded-announcement-source {
+  display:inline-flex;
+  align-items:center;
+  align-self:flex-start;
+  gap:5px;
+  color:#6752b9;
+  font-size:12px;
+  font-weight:800;
+}
+.forwarded-announcement-card img {
+  display:block;
+  width:100%;
+  max-height:260px;
+  border-radius:14px;
+  object-fit:cover;
+  background:#eee9ff;
+}
+.forwarded-announcement-type {
+  display:inline-flex;
+  align-items:center;
+  align-self:flex-start;
+  gap:5px;
+  padding:4px 9px;
+  border-radius:999px;
+  color:#6246d8;
+  background:#eee9ff;
+  font-size:12px;
+  font-weight:800;
+}
+.forwarded-announcement-type--veiligheid { color:#087b54; background:#ddf8ee; }
+.forwarded-announcement-type--storing { color:#b15b00; background:#fff0dd; }
+.forwarded-announcement-type--update { color:#175ab4; background:#e4efff; }
+.forwarded-announcement-card strong { color:#21173c; font-size:17px; line-height:1.25; }
+.forwarded-announcement-card p { margin:0; color:#403658; font-size:15px; line-height:1.5; white-space:pre-wrap; }
+.forwarded-announcement-card footer { display:flex; justify-content:flex-end; margin-top:2px; }
+.forwarded-announcement-card footer .msg-time { position:static; margin:0; }
 .typing-indicator-group {
   margin: 4px 0 8px;
 }
@@ -9322,47 +9368,222 @@ html.pulse-high-contrast .msg-text {
   padding: 32px 0;
   color: var(--text3);
 }
-.forward-message-panel {
+/* Doorsturen gebruikt dezelfde volledige, donkere Pulse-pagina als Contact
+   delen: een vaste balk, zoekveld en alleen de ontvangerslijst scrolt. */
+.forward-message-page {
+  position:fixed;
+  inset:0;
+  z-index:1300;
+  box-sizing:border-box;
   display:flex;
   flex-direction:column;
-}
-.forward-message-preview {
-  margin:4px 0 14px;
-  padding:12px 14px;
-  max-height:88px;
   overflow:hidden;
-  border-radius:14px;
-  background:rgba(19,17,50,.42);
-  border:1px solid rgba(255,255,255,.08);
-  color:rgba(255,255,255,.68);
-  font-size:13px;
+  color:#f8f7ff;
+  background:
+    radial-gradient(circle at 78% 8%, rgba(150,99,255,.28), transparent 26%),
+    linear-gradient(180deg, #302b70 0%, #262158 50%, #211d4c 100%);
+}
+.forward-message-page-topbar {
+  flex:0 0 auto;
+  min-height:84px;
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:50px minmax(0, 1fr) auto;
+  align-items:center;
+  gap:16px;
+  padding:calc(max(16px, env(safe-area-inset-top)) + 4px) clamp(22px, 4vw, 52px) 16px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  background:rgba(31,25,74,.42);
+}
+.forward-message-page-topbar h2 {
+  min-width:0;
+  margin:0;
+  overflow:hidden;
+  color:#fff;
+  font-family:'Inter',sans-serif;
+  font-size:clamp(22px, 3vw, 30px);
+  font-weight:800;
+  letter-spacing:-.025em;
+  text-align:center;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.forward-message-page-back {
+  width:50px;
+  height:50px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:50%;
+  padding:0;
+  color:#fff;
+  background:rgba(255,255,255,.09);
+  cursor:pointer;
+}
+.forward-message-page-send {
+  min-height:50px;
+  border:1px solid rgba(201,177,255,.72);
+  border-radius:20px;
+  padding:0 22px;
+  color:#fff;
+  background:linear-gradient(135deg,#8c5cf3,#6c3ec7);
+  box-shadow:0 10px 22px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.25);
+  font:inherit;
+  font-weight:800;
+  cursor:pointer;
+}
+.forward-message-page-send:disabled { opacity:.45; cursor:not-allowed; }
+.forward-message-page-body {
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding:20px clamp(22px, 4vw, 52px) calc(max(18px, env(safe-area-inset-bottom)) + 12px);
+}
+.forward-message-selected-card {
+  flex:0 0 auto;
+  padding:15px 18px;
+  border:1px solid rgba(176,155,242,.26);
+  border-radius:22px;
+  background:rgba(35,29,80,.76);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.forward-message-selected-label,
+.forward-message-directory-label {
+  display:block;
+  color:#c7bee6;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.forward-message-selected-card p {
+  display:-webkit-box;
+  margin:7px 0 0;
+  overflow:hidden;
+  color:#fff;
+  font-size:16px;
   line-height:1.45;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+}
+.forward-message-announcement-preview { display:flex; flex-direction:column; gap:4px; margin-top:7px; }
+.forward-message-announcement-preview > span { color:#bfb4e8; font-size:12px; font-weight:800; text-transform:capitalize; }
+.forward-message-announcement-preview strong { color:#fff; font-size:16px; }
+.forward-message-announcement-preview p { margin:0; color:#e5e0f5; font-size:14px; -webkit-line-clamp:2; }
+.forward-message-search {
+  flex:0 0 auto;
+  min-height:58px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 18px;
+  border:1px solid rgba(178,160,239,.34);
+  border-radius:22px;
+  color:#bdb3df;
+  background:rgba(45,39,101,.78);
+}
+.forward-message-search input {
+  min-width:0;
+  flex:1;
+  border:0;
+  outline:0;
+  color:#fff;
+  background:transparent;
+  font:inherit;
+}
+.forward-message-search input::placeholder { color:#a9a0cb; }
+.forward-message-search button {
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  padding:0;
+  color:#d8d1f4;
+  background:transparent;
+  cursor:pointer;
+}
+.forward-message-directory {
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
 }
 .forward-message-list {
+  flex:1 1 auto;
   display:flex;
   flex-direction:column;
-  gap:2px;
+  gap:4px;
   overflow-y:auto;
   min-height:0;
-  padding:4px 0 12px;
+  padding:2px 0 12px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
 .forward-message-row {
   width:100%;
   display:flex;
   align-items:center;
-  gap:12px;
-  padding:12px 4px;
-  border:0;
-  border-bottom:1px solid rgba(255,255,255,.075);
+  gap:14px;
+  box-sizing:border-box;
+  padding:12px 14px;
+  border:1px solid transparent;
+  border-radius:16px;
   background:transparent;
   color:#f8f7ff;
-  font-size:14px;
-  font-weight:750;
   text-align:left;
   cursor:pointer;
 }
 .forward-message-row:hover {
-  background:rgba(255,255,255,.035);
+  background:rgba(255,255,255,.08);
+}
+.forward-message-row.selected {
+  border-color:rgba(180,158,255,.34);
+  background:rgba(134,102,237,.22);
+}
+.forward-message-row-copy {
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.forward-message-row-copy strong {
+  overflow:hidden;
+  color:#fff;
+  font-size:17px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.forward-message-row-copy small { color:#c5bddf; font-size:13px; }
+.forward-message-selection {
+  width:28px;
+  height:28px;
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  border:2px solid rgba(235,231,255,.58);
+  border-radius:50%;
+  color:#fff;
+}
+.forward-message-row.selected .forward-message-selection {
+  border:0;
+  background:linear-gradient(135deg,#8c7bff,#7160f5);
+  box-shadow:0 5px 12px rgba(113,96,245,.34);
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .forward-message-page-topbar { min-height:64px; padding-top:10px; padding-bottom:10px; }
+  .forward-message-page-body { gap:12px; padding-top:12px; padding-bottom:12px; }
+  .forward-message-selected-card { padding:10px 14px; }
+  .forward-message-selected-card p { -webkit-line-clamp:2; font-size:14px; }
+  .forward-message-search { min-height:48px; }
+  .forward-message-row { padding:8px 12px; }
 }
 .new-chat-search-row {
   align-items:stretch;
@@ -20967,6 +21188,17 @@ html.pulse-high-contrast .msg-text {
     width: auto;
   }
 
+  /* Houd de hoofdfooter op brede telefoons even compact als in staanstand.
+     De vijf tabs blijven naast elkaar, maar de balk strekt niet meer over de
+     volledige ligstandbreedte uit. */
+  html.pulse-platform-android .sidebar > .sidebar-footer:not(.sidebar-footer--contact-profile-floating):not(.sidebar-footer--context-panel-floating) {
+    left: 50%;
+    right: auto;
+    width: calc(100% - 24px);
+    max-width: 360px;
+    transform: translateX(-50%);
+  }
+
   html.pulse-platform-android .chat-side-panel {
     left: 0;
     right: var(--pulse-android-navigation-right);
@@ -21507,6 +21739,13 @@ html.pulse-high-contrast .msg-text {
   font:inherit;
 }
 .conv-item--pulse-system::after { left:66px; }
+
+/* Gesprekken onderscheiden zich via avatar, witruimte en actieve staat.
+   Laat geen horizontale rijscheidingslijnen zien, ongeacht licht/donker of
+   staan-/ligstand. De onderrand van de chat-header blijft afzonderlijk. */
+.conv-list .conv-item::after {
+  display: none;
+}
 .pulse-system-avatar,
 .pulse-system-header-avatar {
   display:inline-flex;
@@ -21663,10 +21902,21 @@ img.pulse-system-brand-logo {
   flex:0 0 auto;
 }
 .pulse-system-hero-info:hover { background:rgba(255,255,255,.18); }
-.pulse-system-search { display:flex; align-items:center; gap:10px; padding:12px clamp(16px, 3vw, 34px); border-bottom:1px solid rgba(89,67,158,.12); background:rgba(255,255,255,.9); color:#625394; }
+.pulse-system-search { display:flex; align-items:center; gap:10px; padding:12px clamp(16px, 3vw, 34px); border-bottom:1px solid rgba(89,67,158,.12); background:rgba(255,255,255,.9); color:#625394; flex:0 0 auto; }
 .pulse-system-search input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:var(--text); font:inherit; }
 .pulse-system-search input::placeholder { color:#8b83aa; }
-.pulse-system-list { padding:20px clamp(16px, 3vw, 34px); }
+/* Houd de officiële Pulse-chat gelijk aan een gewoon gesprek: de kop en
+   zoekbalk blijven staan, alleen de berichtenlijst scrolt. */
+.pulse-system-list {
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:20px clamp(16px, 3vw, 34px);
+}
+.pulse-system-list::-webkit-scrollbar { width:4px; }
+.pulse-system-list::-webkit-scrollbar-thumb { background:rgba(67,52,96,.20); border-radius:4px; }
 .pulse-system-day-group, .pulse-system-pinned-section { display:grid; gap:12px; margin-bottom:22px; }
 .pulse-system-date-chip { justify-self:center; display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:#eee9ff; color:#56458e; padding:5px 11px; font-size:12px; font-weight:800; box-shadow:0 3px 8px rgba(68,45,134,.08); }
 .pulse-system-message { max-width:min(620px, 92%); border:1px solid rgba(109, 74, 255, .18); box-shadow:0 8px 22px rgba(56,43,101,.06); }
@@ -22112,6 +22362,16 @@ html.pulse-platform-android .pulse-system-profile-content {
 
   html.pulse-platform-android .app-root:has(.sidebar--light-home)::after {
     background: #fbfaff;
+  }
+
+  /* Instellingen gebruikt een verticale paarse verloopachtergrond. De
+     gereserveerde Android-navigatiestrook moet datzelfde verloop krijgen;
+     een effen --bg-kleur ernaast leest op ligstand als een grijsblauwe
+     scheidingslijn. */
+  html.pulse-platform-android .app-root:has(.sidebar--settings-open)::after {
+    background: linear-gradient(180deg, #3a3175 0%, #2d2860 45%, #262150 100%);
+    border: 0;
+    box-shadow: none;
   }
 
   html.pulse-platform-android .app-screen {

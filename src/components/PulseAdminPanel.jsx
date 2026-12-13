@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { ArrowLeft, Calendar, Campaign, Check, ChevronRight, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
+import { ArrowLeft, Calendar, Campaign, Check, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'tip', label: 'Tip' },
@@ -14,6 +14,13 @@ const ANNOUNCEMENT_AUDIENCES = [
   { value: 'parent', label: 'Alleen ouderaccounts' },
   { value: 'child', label: 'Alleen kindaccounts' },
 ];
+
+const ANNOUNCEMENT_TYPE_ICONS = {
+  tip: Lightbulb,
+  veiligheid: Shield,
+  storing: ErrorIcon,
+  update: Campaign,
+};
 
 function inferredAnnouncementType(instruction) {
   const value = String(instruction || '').toLocaleLowerCase('nl-NL');
@@ -418,7 +425,10 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     }
     setOpenAnnouncementMenu((current) => current === item.id ? null : item.id);
   };
-  const announcementRow = (item) => <li key={item.id} className="pulse-admin-announcement-row" role="button" tabIndex={0} onClick={(event) => {
+  const announcementRow = (item) => {
+    const typeInfo = ANNOUNCEMENT_TYPES.find((typeItem) => typeItem.value === item.type) || ANNOUNCEMENT_TYPES[3];
+    const TypeIcon = ANNOUNCEMENT_TYPE_ICONS[item.type] || Campaign;
+    return <li key={item.id} className="pulse-admin-announcement-row" role="button" tabIndex={0} onClick={(event) => {
     if (event.target.closest('button')) return;
     openAnnouncement(item);
   }} onKeyDown={(event) => {
@@ -426,11 +436,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     event.preventDefault();
     openAnnouncement(item);
   }}>
-    <span className={`pulse-system-type pulse-system-type--${item.type}`}>{item.type === 'tip' && <Lightbulb size={15} aria-hidden="true" />}{ANNOUNCEMENT_TYPES.find(typeItem => typeItem.value === item.type)?.label || 'Aankondiging'}</span>
+    <span className={`pulse-system-type pulse-system-type--${item.type} pulse-admin-announcement-type-icon`} role="img" aria-label={typeInfo.label} title={typeInfo.label}><TypeIcon size={21} aria-hidden="true" /></span>
     <div><strong>{item.pinned && '📌 '}{item.title}</strong><small>{item.status === 'draft' ? 'Concept' : item.status === 'scheduled' ? `Gepland: ${dateText(item.scheduledAt)}` : item.status === 'retracted' ? 'Ingetrokken' : `Verzonden: ${dateText(item.publishedAt)}`}</small></div>
     {!(item.status === 'published' && openAnnouncementMenu === item.id) && <button type="button" className="pulse-admin-item-menu" aria-label={item.status === 'draft' ? `Concept ${item.title} openen` : `Acties voor ${item.title}`} aria-expanded={item.status === 'draft' ? undefined : false} onClick={() => openAnnouncement(item)}><ChevronRight size={23} /></button>}
     {openAnnouncementMenu === item.id && item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" aria-label={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} title={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} onClick={() => { setOpenAnnouncementMenu(null); setAnnouncementPinned(item, !item.pinned); }}><Pin size={17} aria-hidden="true" /></button><button type="button" aria-label="Corrigeren" title="Corrigeren" onClick={() => { setOpenAnnouncementMenu(null); createCorrection(item); setSection('announcements'); }}><MagicEdit size={17} aria-hidden="true" /></button><button type="button" aria-label="Intrekken" title="Intrekken" onClick={() => { setOpenAnnouncementMenu(null); retractAnnouncement(item); }}><Trash2 size={18} aria-hidden="true" /></button></div>}
   </li>;
+  };
   const returnToAdminHome = () => {
     setSection('announcements');
     setAnnouncementSearch('');

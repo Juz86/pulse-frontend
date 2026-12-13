@@ -3650,11 +3650,18 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
+  width: 100%;
+  align-items: stretch;
   flex-direction: column;
   overflow-y: auto;
   padding: 0 0 1px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+.sidebar-parent-portal-scroll > .parent-actions-list--embedded {
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
 }
 .sidebar-settings-sheet-scroll .pulse-sheet-list--sidebar-actions {
   display: flex;
@@ -20952,11 +20959,11 @@ html.pulse-high-contrast .msg-text {
     padding-right: var(--pulse-android-navigation-right);
   }
 
-  /* The list uses the sidebar's padded content area, but the fixed footer
-     used width:100% and therefore stretched back underneath Android's
-     landscape navigation rail. Anchor it to the same usable area. */
+  /* app-root already reserves Android's landscape navigation rail. Keep the
+     footer inside that same usable width; applying the inset here as well
+     made it unnecessarily narrower than the settings and portal rows. */
   html.pulse-platform-android .sidebar > .sidebar-footer:not(.sidebar-footer--contact-profile-floating):not(.sidebar-footer--context-panel-floating) {
-    right: var(--pulse-android-navigation-right);
+    right: 0;
     width: auto;
   }
 
@@ -20972,6 +20979,12 @@ html.pulse-high-contrast .msg-text {
   html.pulse-platform-android .sidebar-footer--group-info-floating {
     right: calc(18px + var(--pulse-android-navigation-right));
     width: auto;
+  }
+
+  /* Ouderportaal already has the desired compact clearance before Android's
+     right navigation rail. Let the normal Chats sidebar use that same edge. */
+  html.pulse-platform-android .sidebar.sidebar--light-home {
+    padding-right: 20px;
   }
 
   .app-screen .sidebar,
@@ -21539,24 +21552,57 @@ img.pulse-system-brand-logo {
 .pulse-system-header-copy { min-width:0; }
 .pulse-system-header-copy > div { margin-top:2px; color:var(--text3); font-size:12px; }
 .pulse-system-header-copy--hero { flex:1; min-width:0; }
-.pulse-system-header-copy--hero > strong { color:#fff; font-size:clamp(22px, 3vw, 36px); line-height:1.06; }
-.pulse-system-header-copy--hero > :not(strong) { display:block; margin-top:5px; color:rgba(255,255,255,.86); font-size:clamp(13px, 1.55vw, 18px); }
-.pulse-system-header-copy--hero .pulse-system-verified { width:20px; height:20px; background:#a8f5d4; color:#164b3f; vertical-align:4px; }
+.pulse-system-header-copy--hero > strong {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#fff;
+  font-family:'Inter',sans-serif;
+  font-size:clamp(18px, 2vw, 22px);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.pulse-system-header-copy--hero > :not(strong) {
+  display:block;
+  margin-top:2px;
+  color:rgba(255,255,255,.86);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.pulse-system-header-copy--hero .pulse-system-verified { width:16px; height:16px; background:#a8f5d4; color:#164b3f; vertical-align:middle; }
 .pulse-system-header-copy--hero .pulse-system-verified--blue { background:#3e8dff; color:#fff; }
 .pulse-system-hero,
 .pulse-admin-hero {
-  min-height:126px;
+  min-height:76px;
   box-sizing:border-box;
   display:flex;
   align-items:center;
-  gap:16px;
-  padding:24px clamp(22px, 4vw, 58px);
+  gap:clamp(12px, 1.9vw, 18px);
+  padding:10px clamp(14px, 2.2vw, 22px);
   color:#fff;
   position:relative;
   overflow:hidden;
   background:radial-gradient(circle at 16% 0%, rgba(184,101,255,.72), transparent 30%), linear-gradient(118deg, #1c0d4d 0%, #3c197f 53%, #6f2dca 100%);
   box-shadow:inset 0 -1px 0 rgba(255,255,255,.16), 0 8px 22px rgba(51,24,112,.18);
   color-scheme:dark;
+}
+/* De officiële Pulse-chat gebruikt dezelfde compacte headermaat als een
+   gewoon gesprek. Alleen de paarse merkachtergrond blijft onderscheidend. */
+@media (min-width:768px) {
+  .pulse-system-hero { min-height:85px; height:85px; }
+}
+.pulse-admin-hero {
+  min-height:126px;
+  gap:16px;
+  padding:24px clamp(22px, 4vw, 58px);
 }
 .pulse-system-hero::after,
 .pulse-admin-hero::after {
@@ -21587,8 +21633,8 @@ img.pulse-system-brand-logo {
   cursor:pointer;
 }
 .pulse-hero-back {
-  width:48px;
-  height:48px;
+  width:50px;
+  height:50px;
   border:1px solid rgba(255,255,255,.22);
   border-radius:50%;
   background:rgba(255,255,255,.1);
@@ -21600,7 +21646,23 @@ img.pulse-system-brand-logo {
   flex:0 0 auto;
 }
 .pulse-hero-back:hover { background:rgba(255,255,255,.18); }
-.pulse-system-hero-info { margin-left:auto; display:inline-flex; border:0; padding:8px; background:transparent; color:#fff; opacity:.96; cursor:pointer; }
+.pulse-system-hero-info {
+  width:50px;
+  height:50px;
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:50%;
+  padding:0;
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  opacity:.96;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.pulse-system-hero-info:hover { background:rgba(255,255,255,.18); }
 .pulse-system-search { display:flex; align-items:center; gap:10px; padding:12px clamp(16px, 3vw, 34px); border-bottom:1px solid rgba(89,67,158,.12); background:rgba(255,255,255,.9); color:#625394; }
 .pulse-system-search input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:var(--text); font:inherit; }
 .pulse-system-search input::placeholder { color:#8b83aa; }
@@ -21612,6 +21674,44 @@ img.pulse-system-brand-logo {
 .pulse-system-message--pinned { border-color:rgba(91,204,148,.46); box-shadow:0 10px 26px rgba(34,135,92,.12); }
 .pulse-system-message strong { color:#21173c; font-size:clamp(17px, 2vw, 22px); line-height:1.2; }
 .pulse-system-message p { margin:10px 0 0; color:#403658; white-space:pre-wrap; line-height:1.55; font-size:clamp(14px, 1.65vw, 17px); }
+.pulse-system-message-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  min-height:34px;
+  margin:14px -6px -6px 0;
+}
+.pulse-system-message-action {
+  min-width:36px;
+  height:34px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  padding:0 8px;
+  border:1px solid rgba(80,66,118,.2);
+  border-radius:999px;
+  background:rgba(255,255,255,.68);
+  color:#777083;
+  cursor:pointer;
+  transition:background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.pulse-system-message-action:hover:not(:disabled),
+.pulse-system-message-action:focus-visible:not(:disabled) {
+  border-color:rgba(109,74,255,.42);
+  background:#f4f0ff;
+  color:#6246d8;
+}
+.pulse-system-message-action:active:not(:disabled) { transform:scale(.94); }
+.pulse-system-message-action:disabled { opacity:.55; cursor:wait; }
+.pulse-system-message-action.is-liked {
+  border-color:rgba(109,74,255,.32);
+  background:#eee9ff;
+  color:#6246d8;
+  font-weight:800;
+}
+.pulse-system-message-action span { font-size:13px; line-height:1; }
 .pulse-system-message-image { display:block; width:100%; max-height:320px; object-fit:cover; border-radius:16px; margin:0 0 15px; background:#eee9ff; }
 .pulse-system-message-meta { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; color:#665e78; font-size:12px; }
 .pulse-system-message-flags { display:inline-flex; align-items:center; justify-content:flex-end; gap:7px; min-width:0; }
@@ -21749,6 +21849,14 @@ html.pulse-platform-android .pulse-admin-content {
 .pulse-admin-recent li { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:10px 0; border-top:1px solid rgba(89,67,158,.12); }
 .pulse-admin-recent li.pulse-admin-announcement-row { padding-right:14px; padding-left:14px; }
 .pulse-admin-announcement-row { cursor:pointer; border-radius:12px; }
+.pulse-admin-announcement-row .pulse-admin-announcement-type-icon {
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  justify-content:center;
+  padding:0;
+  border-radius:14px;
+}
 .pulse-admin-announcement-row:hover { background:rgba(109,74,255,.045); }
 .pulse-admin-announcement-row:focus-visible { outline:2px solid #8064ee; outline-offset:2px; }
 .pulse-admin-recent li:first-child { border-top:0; padding-top:0; }
@@ -21827,7 +21935,9 @@ html.pulse-platform-android .pulse-admin-content {
     linear-gradient(180deg, #262358 0%, #221f4e 100%);
 }
 .pulse-system-profile-header {
-  min-height:96px;
+  min-height:85px;
+  height:85px;
+  box-sizing:border-box;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -21839,7 +21949,15 @@ html.pulse-platform-android .pulse-admin-content {
   border-bottom:1px solid rgba(255,255,255,.08);
   background:rgba(31,28,73,.94);
 }
-.pulse-system-profile-header h1 { margin:0; color:#fff; font-size:28px; line-height:1; }
+.pulse-system-profile-header h1 {
+  margin:0;
+  color:#fff;
+  font-family:'Inter',sans-serif;
+  font-size:clamp(18px, 2vw, 22px);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.02em;
+}
 .pulse-system-profile-back {
   position:absolute;
   left:28px;
@@ -21887,18 +22005,36 @@ html.pulse-platform-android .pulse-admin-content {
 .pulse-system-profile-card p { margin:0 0 34px; }
 .pulse-system-profile-card a { display:block; padding-top:19px; border-top:1px solid rgba(255,255,255,.12); color:#a95bff; text-decoration:none; overflow-wrap:anywhere; }
 @media (max-width: 700px) {
-  .pulse-system-hero,
-  .pulse-admin-hero { min-height:112px; padding:18px 18px; gap:12px; }
-  .pulse-system-header-avatar--hero { width:54px; height:54px; }
-  .pulse-hero-back { width:42px; height:42px; }
-  .pulse-system-header-copy--hero > strong { font-size:24px; }
-  .pulse-system-header-copy--hero > :not(strong) { font-size:13px; }
-  .pulse-system-profile-header { min-height:78px; }
-  .pulse-system-profile-header h1 { font-size:23px; }
+  .pulse-system-hero { min-height:76px; padding:10px 14px; gap:12px; }
+  .pulse-admin-hero { min-height:112px; padding:18px; gap:12px; }
+  .pulse-system-header-avatar--hero { width:56px; height:56px; }
+  .pulse-system-profile-header { min-height:76px; height:76px; }
+  .pulse-system-profile-header h1 { font-size:20px; }
   .pulse-system-profile-back { left:18px; width:50px; height:50px; }
   .pulse-system-profile-search { right:18px; width:50px; height:50px; }
   .pulse-system-profile-content { padding:40px 32px 36px; }
   .pulse-system-profile-card { margin-top:50px; padding:25px 28px 18px; border-radius:28px; }
+}
+
+/* Gebruik op Android-tablets exact dezelfde statusbalkreserve als de gewone
+   chat- en profielheaders. Zo beginnen terugknop, titel en zoekknop op één
+   rustige horizontale lijn. */
+@media (min-width:768px) {
+  html.pulse-platform-android .pulse-system-profile-header {
+    min-height:calc(85px + var(--pulse-android-status-inset));
+    height:calc(85px + var(--pulse-android-status-inset));
+    padding-top:var(--pulse-android-status-inset);
+  }
+}
+
+/* De officiële Account-pagina heeft geen vaste footer. Reserveer daarom in
+   de eigen scrollruimte dezelfde Android-onderrand als Pulse Beheer, zodat
+   de laatste kaart of link nooit achter de systeemnavigatie eindigt. */
+html.pulse-platform-android .pulse-system-profile {
+  scroll-padding-bottom:calc(max(56px, env(safe-area-inset-bottom, 0px)) + var(--pulse-android-navigation-gap));
+}
+html.pulse-platform-android .pulse-system-profile-content {
+  padding-bottom:calc(max(56px, env(safe-area-inset-bottom, 0px)) + var(--pulse-android-navigation-gap));
 }
 
 /* Laat de inhoud van Pulse Beheer op Android-telefoons op dezelfde visuele
@@ -21969,7 +22105,13 @@ html.pulse-platform-android .pulse-admin-content {
     bottom: 0;
     width: var(--pulse-android-navigation-right, 40px);
     pointer-events: none;
-    background: #211e45;
+    /* Match the page behind Android's navigation rail instead of forcing a
+       permanent purple strip in landscape. */
+    background: var(--bg);
+  }
+
+  html.pulse-platform-android .app-root:has(.sidebar--light-home)::after {
+    background: #fbfaff;
   }
 
   html.pulse-platform-android .app-screen {
@@ -21983,6 +22125,18 @@ html.pulse-platform-android .pulse-admin-content {
   html.pulse-platform-android .sidebar,
   html.pulse-platform-android .chat-side-panel {
     border-right: 0;
+  }
+
+  /* The sidebar also owns a decorative one-pixel trailing line and a desktop
+     shadow. On a phone these sit directly beside Android's navigation rail
+     and read as an unwanted grey divider. The rail remains reserved above;
+     only this visual seam is removed. */
+  html.pulse-platform-android .sidebar::after {
+    display: none;
+  }
+
+  html.pulse-platform-android .sidebar {
+    box-shadow: none;
   }
 
   /* Profielpagina's zijn een voorgrondsscherm. Laat hun achtergrond de

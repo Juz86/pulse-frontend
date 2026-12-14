@@ -1561,15 +1561,15 @@ export default function useConversations({
     setReactionPickerMsgId(null);
   }
 
-  async function forwardToConv(conv) {
+  async function forwardToConv(conv, { close = true, notify = true } = {}) {
     const socket = getSocket();
-    if ((!usesV2Protocol(conv) && !socket?.connected && !shouldUseServiceTransport(conv)) || !forwardMsg) return;
+    if ((!usesV2Protocol(conv) && !socket?.connected && !shouldUseServiceTransport(conv)) || !forwardMsg) return false;
     const recipientUserIds = getConversationRecipients(conv);
     const forwardPayload = buildForwardServicePayload(forwardMsg);
     const forwardScopeError = forwardPayload.scopeError;
     if (forwardScopeError) {
       showErrToast(forwardScopeError);
-      return;
+      return false;
     }
     if (usesV2Protocol(conv)) {
       try {
@@ -1584,11 +1584,11 @@ export default function useConversations({
         });
       } catch (error) {
         showErrToast(getE2eeSendErrorMessage(error, 'Doorsturen mislukt'));
-        return;
+        return false;
       }
-      setForwardMsg(null);
-      showErrToast('📋 Bericht doorgestuurd');
-      return;
+      if (close) setForwardMsg(null);
+      if (notify) showErrToast('📋 Bericht doorgestuurd');
+      return true;
     }
     const msg = buildSocketMessagePayload({
       conversationId: conv.id,
@@ -1611,7 +1611,7 @@ export default function useConversations({
         });
       } catch {
         showErrToast('Doorsturen mislukt');
-        return;
+        return false;
       }
     } else {
       socket.emit('message:send', {
@@ -1619,8 +1619,9 @@ export default function useConversations({
         message: msg,
       });
     }
-    setForwardMsg(null);
-    showErrToast('📋 Bericht doorgestuurd');
+    if (close) setForwardMsg(null);
+    if (notify) showErrToast('📋 Bericht doorgestuurd');
+    return true;
   }
 
   async function deleteMessage(msgId, scope) {

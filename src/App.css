@@ -9395,6 +9395,14 @@ html.pulse-high-contrast .msg-text {
   border-bottom:1px solid rgba(255,255,255,.12);
   background:rgba(31,25,74,.42);
 }
+/* Android WebView levert op telefoons niet betrouwbaar een CSS safe-area.
+   Reserveer daarom dezelfde statusbalkhoogte als de gewone chatheader. */
+@media (max-width:767px) {
+  html.pulse-platform-android .forward-message-page-topbar {
+    min-height:calc(84px + var(--pulse-android-status-inset));
+    padding-top:calc(var(--pulse-android-status-inset) + 4px);
+  }
+}
 .forward-message-page-topbar h2 {
   min-width:0;
   margin:0;
@@ -9413,11 +9421,14 @@ html.pulse-high-contrast .msg-text {
   height:50px;
   display:grid;
   place-items:center;
-  border:1px solid rgba(255,255,255,.18);
-  border-radius:50%;
+  border:0;
+  border-radius:18px;
   padding:0;
-  color:#fff;
-  background:rgba(255,255,255,.09);
+  color:#241741;
+  background:rgba(255,255,255,.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.82),
+    0 14px 30px rgba(15,8,48,.2);
   cursor:pointer;
 }
 .forward-message-page-send {
@@ -9438,8 +9449,8 @@ html.pulse-high-contrast .msg-text {
   min-height:0;
   display:flex;
   flex-direction:column;
-  gap:18px;
-  padding:20px clamp(22px, 4vw, 52px) calc(max(18px, env(safe-area-inset-bottom)) + 12px);
+  gap:12px;
+  padding:16px clamp(22px, 4vw, 52px) calc(max(18px, env(safe-area-inset-bottom)) + 12px);
 }
 .forward-message-selected-card {
   flex:0 0 auto;
@@ -9506,6 +9517,18 @@ html.pulse-high-contrast .msg-text {
   color:#d8d1f4;
   background:transparent;
   cursor:pointer;
+}
+/* De doorstuurzoeker volgt bewust exact de vaste, lichte Pulse Chat-zoekbalk
+   en begint direct onder de header, zonder extra kaart of tussenruimte. */
+.forward-message-page > .forward-message-search.pulse-system-search {
+  min-height:64px;
+  border:0;
+  border-bottom:1px solid rgba(89,67,158,.12);
+  border-radius:0;
+  box-shadow:none;
+}
+.forward-message-page > .forward-message-search.pulse-system-search button {
+  color:#625394;
 }
 .forward-message-directory {
   flex:1 1 auto;
@@ -9580,9 +9603,7 @@ html.pulse-high-contrast .msg-text {
 @media (orientation:landscape) and (max-height:520px) {
   .forward-message-page-topbar { min-height:64px; padding-top:10px; padding-bottom:10px; }
   .forward-message-page-body { gap:12px; padding-top:12px; padding-bottom:12px; }
-  .forward-message-selected-card { padding:10px 14px; }
-  .forward-message-selected-card p { -webkit-line-clamp:2; font-size:14px; }
-  .forward-message-search { min-height:48px; }
+  .forward-message-page > .forward-message-search.pulse-system-search { min-height:48px; }
   .forward-message-row { padding:8px 12px; }
 }
 .new-chat-search-row {
@@ -22176,9 +22197,15 @@ html.pulse-platform-android .pulse-admin-content {
 .settings-notification-choice-state { margin-left:auto; color:var(--text3); font-size:13px; font-weight:700; }
 .settings-notification-choice-state.is-on { color:#16845f; }
 .pulse-system-profile {
-  min-height:100%;
+  flex:1 1 auto;
+  width:100%;
+  height:100%;
+  min-height:0;
   box-sizing:border-box;
-  overflow:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
   color:#fff;
   background:
     radial-gradient(circle at top center, rgba(139,92,246,.24), transparent 28%),

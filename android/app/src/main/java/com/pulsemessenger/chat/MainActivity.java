@@ -3,7 +3,10 @@ package com.pulsemessenger.chat;
 import com.getcapacitor.BridgeActivity;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Build;
+import android.view.Window;
 
 import com.pulsemessenger.chat.call.v2.PulseCallFollowUpStore;
 import com.pulsemessenger.chat.call.v2.PulseCallUiResumeRouter;
@@ -28,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PulseWebUpdatePlugin.class);
         registerPlugin(PulseNavigationPlugin.class);
         super.onCreate(savedInstanceState);
+        removeAndroidNavigationDivider();
         tabletCallPanelHost = new PulseTabletCallPanelHost(this);
         tabletCallPanelHost.attach();
     }
@@ -54,6 +58,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        removeAndroidNavigationDivider();
         if (tabletCallPanelHost != null) {
             tabletCallPanelHost.onConfigurationChanged();
         }
@@ -74,5 +79,15 @@ public class MainActivity extends BridgeActivity {
         String displayName = intent.getStringExtra(EXTRA_CALL_CONTACT_NAME);
         if (peerUid == null || displayName == null) return;
         PulseCallFollowUpStore.INSTANCE.saveMessage(this, peerUid, displayName);
+    }
+
+    private void removeAndroidNavigationDivider() {
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.setNavigationBarDividerColor(Color.TRANSPARENT);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setNavigationBarContrastEnforced(false);
+        }
     }
 }

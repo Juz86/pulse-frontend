@@ -29,3 +29,31 @@ export async function addNativeChatBackListener(callback) {
     return { remove: async () => {} };
   }
 }
+
+export async function setNativeSystemBars({
+  statusBarColor,
+  navigationBarColor,
+  lightStatusIcons = false,
+  lightNavigationIcons = false,
+} = {}) {
+  if (!isAndroidNative()) return;
+  try {
+    await PulseNavigation.setSystemBars({
+      statusBarColor,
+      navigationBarColor,
+      lightStatusIcons,
+      lightNavigationIcons,
+    });
+  } catch {
+    // Browsers do not expose Android system bars.
+  }
+}
+
+export async function resetNativeSystemBars() {
+  if (!isAndroidNative()) return;
+  try {
+    await PulseNavigation.resetSystemBars();
+  } catch {
+    // Browsers do not expose Android system bars.
+  }
+}

@@ -6573,6 +6573,19 @@ html.pulse-platform-android .chat-message-selection-bar {
   cursor:pointer;
   padding:0;
   flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  color:var(--text);
+  line-height:1;
+}
+.reply-preview-close:hover,
+.reply-preview-close:focus-visible {
+  background:rgba(124,108,255,.28);
+  border-color:rgba(169,140,255,.68);
+  outline:none;
 }
 
 .chat-input-area {

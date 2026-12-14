@@ -1,4 +1,5 @@
 // src/components/Icons.js
+import { MdReply as MdReplyIcon } from 'react-icons/md';
 // Pulse's canonical icon catalog: filled icons for primary actions and
 // outlined icons for secondary navigation and utility actions.
 export { MdAdd           as Plus }          from 'react-icons/md';
@@ -58,7 +59,15 @@ export { MdFavorite      as Heart }          from 'react-icons/md';
 export { MdThumbUp       as ThumbUp }        from 'react-icons/md';
 export { MdNotifications    as Bell }        from 'react-icons/md';
 export { MdNotificationsOff as BellOff }     from 'react-icons/md';
-export { MdForward          as Forward }     from 'react-icons/md';
+/* A forward action needs a curved arrow pointing right. Material's Reply
+   glyph has the right visual weight; mirror it so it cannot be confused
+   with the left-facing Beantwoorden action. */
+export const Forward = ({ style, ...props }) => (
+  <MdReplyIcon
+    {...props}
+    style={{ ...style, transform: `${style?.transform ? `${style.transform} ` : ''}scaleX(-1)` }}
+  />
+);
 export { MdArrowBack       as ArrowLeft }    from 'react-icons/md';
 export { MdOutlineArrowBack as ArrowLeftOutline } from 'react-icons/md';
 export { MdChevronRight    as ChevronRight } from 'react-icons/md';

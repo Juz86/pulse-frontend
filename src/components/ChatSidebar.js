@@ -433,6 +433,7 @@ export default function ChatSidebar({
   const convSheetHistoryPushedRef = useRef(false);
   const moreActionsSheetHistoryPushedRef = useRef(false);
   const contactSheetHistoryPushedRef = useRef(false);
+  const parentPortalHistoryPushedRef = useRef(false);
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
   const refreshStorageReport = useCallback(async () => {
@@ -2689,6 +2690,11 @@ export default function ChatSidebar({
   }, [closeRequestsSheet, navigateBackToMoreActions, requestsReturnToSettings, setProfileTab, setShowProfile]);
 
   const closeParentPortalSheet = useCallback(() => {
+    if (parentPortalHistoryPushedRef.current) {
+      parentPortalHistoryPushedRef.current = false;
+      window.history.back();
+      return;
+    }
     if (parentPortalSheetCloseTimeoutRef.current) {
       window.clearTimeout(parentPortalSheetCloseTimeoutRef.current);
       parentPortalSheetCloseTimeoutRef.current = null;
@@ -2700,8 +2706,30 @@ export default function ChatSidebar({
 
   const dismissParentPortalSheet = useCallback(() => {
     if (parentPortalSheetClosing || !parentPortalPageVisible) return;
+    if (parentPortalHistoryPushedRef.current) {
+      parentPortalHistoryPushedRef.current = false;
+      window.history.back();
+      return;
+    }
     setParentPortalSheetClosing(true);
   }, [parentPortalSheetClosing, parentPortalPageVisible]);
+
+  /* Android's physical Back button maps to browser history inside the
+     WebView. Give Ouderportaal its own entry, just like the other Pulse
+     sheets, so Back closes the portal before Android backgrounds Pulse. */
+  useEffect(() => {
+    if (!showParentDashboard) return undefined;
+    const onPopState = () => {
+      parentPortalHistoryPushedRef.current = false;
+      setParentPortalSheetClosing(true);
+    };
+    window.addEventListener('popstate', onPopState);
+    if (!parentPortalHistoryPushedRef.current) {
+      window.history.pushState({ pulseSheet: 'parent-portal' }, '');
+      parentPortalHistoryPushedRef.current = true;
+    }
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [showParentDashboard]);
 
   useEffect(() => {
     if (!moreActionsMenuClosing) return undefined;

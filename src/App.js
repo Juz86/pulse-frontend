@@ -572,6 +572,8 @@ function MainApp() {
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
+    let viewportOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
+    let restingViewportHeight = vv.height;
     const isTextEditingElement = (element) => {
       if (!element) return false;
       if (element.tagName === 'TEXTAREA') return !element.readOnly && !element.disabled;
@@ -589,7 +591,15 @@ function MainApp() {
       const activeElement = document.activeElement;
       const isEditing = isTextEditingElement(activeElement);
       const viewportHeight = Math.max(1, Math.round(vv.height));
+      const nextOrientation = window.innerWidth >= window.innerHeight ? 'landscape' : 'portrait';
+      if (nextOrientation !== viewportOrientation) {
+        viewportOrientation = nextOrientation;
+        restingViewportHeight = vv.height;
+      }
+      if (!isEditing) restingViewportHeight = Math.max(restingViewportHeight, vv.height);
+      const keyboardOpen = isEditing && vv.height < (restingViewportHeight - 120);
       document.documentElement.style.setProperty('--vvh', `${viewportHeight}px`);
+      document.documentElement.classList.toggle('pulse-keyboard-open', keyboardOpen);
 
       if (isEditing) {
         window.cancelAnimationFrame(resetScrollFrame);
@@ -607,6 +617,7 @@ function MainApp() {
     window.addEventListener('focusout', update);
     return () => {
       window.cancelAnimationFrame(resetScrollFrame);
+      document.documentElement.classList.remove('pulse-keyboard-open');
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
       window.removeEventListener('focusin', update);

@@ -21176,6 +21176,33 @@ html.pulse-high-contrast .msg-text {
   }
 }
 
+/* Een telefoon kan in ligstand breder dan 768 CSS-pixels worden, maar houdt
+   een lage WebView. Baseer de statusbalkreserve daarom op de hoogte, niet
+   op de breedte. Zonder deze reserve tekenden tijd en statusiconen over het
+   Pulse-logo en de zoekactie in de chatlijst. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .sidebar-header {
+    min-height: calc(64px + var(--pulse-android-status-inset));
+    padding-top: calc(14px + var(--pulse-android-status-inset));
+    padding-bottom: 12px;
+  }
+}
+
+/* Een softwaretoetsenbord is tijdelijk de onderste bediening. De
+   app-footer mag dan niet erboven zweven (en de zoeklijst bedekken), maar
+   verdwijnt achter het toetsenbord. De reserveruimte verdwijnt tegelijk
+   zodat de gesprekkenlijst de vrijgekomen hoogte kan gebruiken. */
+html.pulse-keyboard-open .sidebar {
+  --sidebar-footer-clearance: 16px;
+}
+html.pulse-keyboard-open .sidebar > .sidebar-footer,
+html.pulse-keyboard-open .sidebar-footer--context-panel-floating,
+html.pulse-keyboard-open .sidebar-footer--contact-profile-floating,
+html.pulse-keyboard-open .sidebar-footer--group-info-floating {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Phone landscape remains single-pane while a conversation is open. This is
    deliberately last: wide phones can otherwise match tablet layout rules. */
 @media (orientation: landscape) and (max-width: 1024px) and (max-height: 520px) {

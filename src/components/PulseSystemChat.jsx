@@ -38,22 +38,25 @@ function AnnouncementCard({ item, unread = false, pinned = false, liking = false
     {item.imageUrl && <img className="pulse-system-message-image" src={item.imageUrl} alt="Illustratie bij deze officiële aankondiging" />}
     <strong>{item.title}</strong><p>{item.body}</p>
     <footer className="pulse-system-message-actions" aria-label={`Acties voor ${item.title}`}>
-      <button
-        type="button"
-        className={`pulse-system-message-action${item.likedByCurrentUser ? ' is-liked' : ''}`}
-        onClick={() => onToggleLike(item)}
-        disabled={liking}
-        aria-pressed={item.likedByCurrentUser === true}
-        aria-label={item.likedByCurrentUser ? 'Like verwijderen' : 'Like geven'}
-        title={item.likedByCurrentUser ? 'Like verwijderen' : 'Like geven'}
-      ><ThumbUp size={19} aria-hidden="true" />{Number(item.likeCount || 0) > 0 && <span>{item.likeCount}</span>}</button>
-      <button
-        type="button"
-        className="pulse-system-message-action"
-        onClick={() => onShare(item)}
-        aria-label="Aankondiging delen"
-        title="Delen"
-      ><Share size={20} aria-hidden="true" /></button>
+      {item.correctedAt && <span className="pulse-system-message-edited">Gewijzigd op {formatDate(item.correctedAt)}</span>}
+      <span className="pulse-system-message-action-buttons">
+        <button
+          type="button"
+          className={`pulse-system-message-action${item.likedByCurrentUser ? ' is-liked' : ''}`}
+          onClick={() => onToggleLike(item)}
+          disabled={liking}
+          aria-pressed={item.likedByCurrentUser === true}
+          aria-label={item.likedByCurrentUser ? 'Like verwijderen' : 'Like geven'}
+          title={item.likedByCurrentUser ? 'Like verwijderen' : 'Like geven'}
+        ><ThumbUp size={19} aria-hidden="true" />{Number(item.likeCount || 0) > 0 && <span>{item.likeCount}</span>}</button>
+        <button
+          type="button"
+          className="pulse-system-message-action"
+          onClick={() => onShare(item)}
+          aria-label="Aankondiging delen"
+          title="Delen"
+        ><Share size={20} aria-hidden="true" /></button>
+      </span>
     </footer>
   </article>;
 }

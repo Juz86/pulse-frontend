@@ -21953,10 +21953,23 @@ img.pulse-system-brand-logo {
 .pulse-system-message-actions {
   display:flex;
   align-items:center;
-  justify-content:flex-end;
+  justify-content:space-between;
   gap:6px;
   min-height:34px;
   margin:14px -6px -6px 0;
+}
+.pulse-system-message-edited {
+  min-width:0;
+  color:#746b8e;
+  font-size:12px;
+  font-weight:650;
+  line-height:1.3;
+}
+.pulse-system-message-action-buttons {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-left:auto;
 }
 .pulse-system-message-action {
   min-width:36px;

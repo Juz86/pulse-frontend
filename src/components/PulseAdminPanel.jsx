@@ -97,6 +97,9 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
 
   const saveDraft = async (draftToSave = draft) => {
     if (!draftToSave || !draftToSave.title.trim() || !draftToSave.body.trim()) throw new Error('invalid_announcement');
+    // Een gepubliceerd bericht wordt nooit via de algemene conceptroute
+    // opgeslagen: die route maakt/actualiseert uitsluitend echte concepten.
+    if (draftToSave.editingAnnouncementId) throw new Error('announcement_correction_requires_publish');
     const cleanedBody = splitIllustrationInstruction(draftToSave.body).body;
     if (!cleanedBody) throw new Error('invalid_announcement');
     const headers = await requestHeaders();
@@ -117,7 +120,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   };
 
   const scheduleDraft = async () => {
-    if (!draft || publishing || !scheduleAt) return;
+    if (!draft || draft.editingAnnouncementId || publishing || !scheduleAt) return;
     const scheduledDate = new Date(scheduleAt);
     if (Number.isNaN(scheduledDate.getTime()) || scheduledDate.getTime() < Date.now() + 60 * 1000) {
       setPublishResult({ ok: false, message: 'Kies een tijd die minstens één minuut in de toekomst ligt.' });
@@ -203,26 +206,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
 
   const createCorrection = async (item) => {
     if (publishing || !item?.id) return;
-    if (!window.confirm('Er wordt een nieuw concept gemaakt. Pas dit aan en publiceer het als zichtbare correctie op het oorspronkelijke bericht. Doorgaan?')) return;
-    setPublishing(true);
+    if (!window.confirm('Je bewerkt deze bestaande aankondiging. Na publicatie blijven de oorspronkelijke publicatiedatum en likes behouden; gebruikers zien “Gewijzigd op”. Doorgaan?')) return;
     setPublishResult(null);
-    try {
-      const response = await fetch(`${BACKEND_URL}/api/admin/announcements/${encodeURIComponent(item.id)}/create-correction`, {
-        method: 'POST', headers: await requestHeaders(),
-      });
-      const value = await response.json().catch(() => ({}));
-      if (!response.ok || !value.id) throw new Error(value.error || 'announcement_correction_failed');
-      const sourceContent = splitIllustrationInstruction(item.body);
-      setDraft({ id: value.id, type: item.type, title: item.title, body: sourceContent.body, audience: item.audience || 'all', imagePrompt: sourceContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '', correctionOf: item.id });
-      setType(item.type);
-      setSection('announcements');
-      setPublishResult({ ok: true, correction: true });
-      await loadAdminData();
-    } catch (error) {
-      setPublishResult({ ok: false, message: error?.message || 'Correctie maken mislukt.' });
-    } finally {
-      setPublishing(false);
-    }
+    const sourceContent = splitIllustrationInstruction(item.body);
+    setDraft({ editingAnnouncementId: item.id, type: item.type, title: item.title, body: sourceContent.body, audience: item.audience || 'all', imagePrompt: sourceContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '' });
+    setType(item.type);
+    setSection('announcements');
   };
 
   const retractAnnouncement = async (item) => {
@@ -277,6 +266,24 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     setPublishing(true);
     setPublishResult(null);
     try {
+      if (draft.editingAnnouncementId) {
+        const cleanedBody = splitIllustrationInstruction(draft.body).body;
+        if (!cleanedBody) throw new Error('invalid_announcement');
+        const corrected = await fetch(`${BACKEND_URL}/api/admin/announcements/${encodeURIComponent(draft.editingAnnouncementId)}/correct`, {
+          method: 'POST',
+          headers: await requestHeaders(),
+          body: JSON.stringify({ type: draft.type || type, title: draft.title, body: cleanedBody, audience: draft.audience || 'all', imageUrl: draft.imageUrl || '', imagePath: draft.imagePath || '' }),
+        });
+        const correctedValue = await corrected.json().catch(() => ({}));
+        if (!corrected.ok) throw new Error(correctedValue.error || 'announcement_correction_failed');
+        setPublishResult({ ok: true, corrected: true, recipientCount: correctedValue.recipientCount || 0, sentCount: correctedValue.sentCount || 0 });
+        setDraft(null);
+        setShowPublishConfirmation(false);
+        setShowPublishPreview(false);
+        await loadAdminData();
+        onPublished?.();
+        return;
+      }
       const saved = await saveDraft();
       const headers = await requestHeaders();
       const published = await fetch(`${BACKEND_URL}/api/admin/announcements/${encodeURIComponent(saved.id)}/publish`, {
@@ -394,7 +401,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const auditDescription = (entry) => ({
     draft_created: 'Concept opgeslagen', draft_updated: 'Concept bijgewerkt', draft_deleted: 'Concept verwijderd', published: 'Aankondiging gepubliceerd',
     scheduled: 'Aankondiging ingepland', schedule_cancelled: 'Planning geannuleerd', scheduled_published: 'Ingeplande aankondiging gepubliceerd',
-    correction_created: 'Correctieconcept gemaakt', retracted: 'Aankondiging ingetrokken',
+    corrected: 'Aankondiging gewijzigd', retracted: 'Aankondiging ingetrokken',
     pinned: 'Aankondiging vastgepind', unpinned: 'Vastgepinde aankondiging losgemaakt',
   }[entry.action] || 'Aankondiging gewijzigd');
   const dateText = (value) => {
@@ -489,7 +496,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         {generationError && <div className="pulse-admin-preview-status pulse-admin-preview-status--error" role="alert">{generationError}</div>}
       </section>
       {draft && <section className="pulse-admin-card pulse-admin-preview" aria-labelledby="pulse-admin-preview-title">
-        <div className="pulse-admin-card-heading"><Shield size={20} aria-hidden="true" /><div><h2 id="pulse-admin-preview-title">Concept controleren</h2><p>Nog niet gepubliceerd.</p></div><button type="button" className="pulse-admin-preview-close" aria-label="Concept sluiten" onClick={() => { setDraft(null); setScheduleAt(''); setPublishResult(null); setImageGenerationError(null); }}><XIcon size={21} /></button></div>
+        <div className="pulse-admin-card-heading"><Shield size={20} aria-hidden="true" /><div><h2 id="pulse-admin-preview-title">{draft.editingAnnouncementId ? 'Aankondiging wijzigen' : 'Concept controleren'}</h2><p>{draft.editingAnnouncementId ? 'Wijzigingen worden pas na publicatie doorgevoerd.' : 'Nog niet gepubliceerd.'}</p></div><button type="button" className="pulse-admin-preview-close" aria-label="Concept sluiten" onClick={() => { setDraft(null); setScheduleAt(''); setPublishResult(null); setImageGenerationError(null); }}><XIcon size={21} /></button></div>
         <label htmlFor="pulse-announcement-title">Titel</label>
         <input id="pulse-announcement-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
         <label htmlFor="pulse-announcement-body">Bericht</label>
@@ -506,11 +513,10 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         {draft.imageUrl && <img className="pulse-admin-image-preview" src={draft.imageUrl} alt="Door ChatGPT gemaakte illustratie voor deze aankondiging" />}
         <p className="pulse-admin-assistant-note">ChatGPT maakt één passende illustratie op lage kwaliteit. Controleer hem voordat je publiceert.</p>
         {imageGenerationError && <p className="pulse-admin-image-error" role="alert">{imageGenerationError}</p>}
-        <label htmlFor="pulse-announcement-schedule">Inplannen</label>
-        <input id="pulse-announcement-schedule" type="datetime-local" min={localDateTimeValue(new Date(Date.now() + 60 * 1000))} value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} />
-        <div className="pulse-admin-preview-actions"><button type="button" className="btn-secondary pulse-admin-delete-draft" disabled={publishing} onClick={deleteDraft}>Verwijderen</button><button type="button" className="btn-secondary" disabled={publishing || !scheduleAt || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('schedule'); setShowPublishPreview(true); }}>Inplannen</button><button type="button" className="btn-secondary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishPreview(true); }}>Voorvertoning</button><button type="button" className="btn-primary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishConfirmation(true); }}>Publiceren</button></div>
-        {draft.correctionOf && <p className="pulse-admin-correction-note">Dit is een correctie op een eerder gepubliceerd officieel bericht. Het oorspronkelijke bericht blijft in de auditlog bewaard.</p>}
-        {publishResult?.ok && <div className="pulse-admin-preview-status" role="status">{publishResult.saved ? 'Concept veilig opgeslagen.' : publishResult.scheduled ? 'Aankondiging ingepland.' : publishResult.cancelled ? 'Planning geannuleerd; het concept is bewaard.' : publishResult.correction ? 'Correctieconcept gemaakt.' : publishResult.retracted ? 'Aankondiging ingetrokken.' : `Gepubliceerd. Push verstuurd naar ${publishResult.sentCount} van ${publishResult.recipientCount} gebruikers met aankondigingsmeldingen.`}</div>}
+        {!draft.editingAnnouncementId && <><label htmlFor="pulse-announcement-schedule">Inplannen</label><input id="pulse-announcement-schedule" type="datetime-local" min={localDateTimeValue(new Date(Date.now() + 60 * 1000))} value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} /></>}
+        <div className="pulse-admin-preview-actions"><button type="button" className="btn-secondary pulse-admin-delete-draft" disabled={publishing} onClick={deleteDraft}>{draft.editingAnnouncementId ? 'Annuleren' : 'Verwijderen'}</button>{!draft.editingAnnouncementId && <button type="button" className="btn-secondary" disabled={publishing || !scheduleAt || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('schedule'); setShowPublishPreview(true); }}>Inplannen</button>}<button type="button" className="btn-secondary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishPreview(true); }}>Voorvertoning</button><button type="button" className="btn-primary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishConfirmation(true); }}>Publiceren</button></div>
+        {draft.editingAnnouncementId && <p className="pulse-admin-correction-note">Je wijzigt een bestaand officieel bericht. Bij publicatie blijft de oorspronkelijke datum staan en zien gebruikers “Gewijzigd op”.</p>}
+        {publishResult?.ok && <div className="pulse-admin-preview-status" role="status">{publishResult.saved ? 'Concept veilig opgeslagen.' : publishResult.scheduled ? 'Aankondiging ingepland.' : publishResult.cancelled ? 'Planning geannuleerd; het concept is bewaard.' : publishResult.corrected ? `Aankondiging gewijzigd. Push verstuurd naar ${publishResult.sentCount} van ${publishResult.recipientCount} gebruikers met aankondigingsmeldingen.` : publishResult.retracted ? 'Aankondiging ingetrokken.' : `Gepubliceerd. Push verstuurd naar ${publishResult.sentCount} van ${publishResult.recipientCount} gebruikers met aankondigingsmeldingen.`}</div>}
         {publishResult && !publishResult.ok && <div className="pulse-admin-preview-status pulse-admin-preview-status--error" role="alert">Publiceren mislukt: {publishResult.message}</div>}
       </section>}
       <section className="pulse-admin-card pulse-admin-recent" aria-labelledby="pulse-admin-recent-title"><div className="pulse-admin-compose-heading"><Campaign size={25} aria-hidden="true" /><h2 id="pulse-admin-recent-title">Recente aankondigingen</h2></div>{recentAnnouncements.length ? <ul>{recentAnnouncements.slice(0, 4).map(announcementRow)}</ul> : <p className="pulse-admin-empty">Nog geen recente aankondigingen.</p>}<button type="button" className="pulse-admin-view-all" onClick={() => { setAnnouncementSearch(''); setAnnouncementStatusFilter('all'); setSection('all-announcements'); }}>Bekijk alle aankondigingen <ChevronRight size={19} aria-hidden="true" /></button></section>
@@ -522,14 +528,14 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     </div>
     {(showPublishPreview || showPublishConfirmation) && draft && <div className="pulse-admin-dialog-backdrop" role="presentation">
       <section className="pulse-admin-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-publish-dialog-title">
-        <div className="pulse-admin-dialog-heading"><div><h2 id="pulse-admin-publish-dialog-title">{showPublishConfirmation ? (publishIntent === 'schedule' ? 'Planning bevestigen' : 'Publicatie bevestigen') : 'Voorvertoning'}</h2><p>Zo ziet deze aankondiging eruit voor gebruikers.</p></div><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>×</button></div>
+        <div className="pulse-admin-dialog-heading"><div><h2 id="pulse-admin-publish-dialog-title">{showPublishConfirmation ? (publishIntent === 'schedule' ? 'Planning bevestigen' : draft.editingAnnouncementId ? 'Wijziging bevestigen' : 'Publicatie bevestigen') : 'Voorvertoning'}</h2><p>Zo ziet deze aankondiging eruit voor gebruikers.</p></div><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>×</button></div>
         <div className="pulse-admin-output-preview">
           <div className="pulse-admin-output-label">Officiële Pulse-chat</div>
           <article className="pulse-system-message pulse-admin-chat-preview"><div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${draft.type || type}`}>{ANNOUNCEMENT_TYPES.find((item) => item.value === (draft.type || type))?.label || 'Aankondiging'}</span><span>Nu</span></div>{draft.imageUrl && <img className="pulse-system-message-image" src={draft.imageUrl} alt="Voorbeeld van aankondigingsafbeelding" />}<strong>{draft.title}</strong><p>{draft.body}</p></article>
           <div className="pulse-admin-output-label">Pushmelding</div>
           <article className="pulse-admin-notification-preview"><img src="/logo192.png" alt="" /><div><strong>Pulse</strong><span>{draft.title}</span><small>Alleen voor gebruikers die aankondigingsmeldingen hebben toegestaan.</small></div></article>
         </div>
-        {showPublishConfirmation && <div className="pulse-admin-confirmation-copy"><Shield size={18} aria-hidden="true" /><p>{publishIntent === 'schedule' ? `Dit bericht wordt ingepland voor ${new Intl.DateTimeFormat('nl-NL', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(scheduleAt))}. Op dat moment verschijnt het in de officiële Pulse-chat en volgt de pushmelding.` : 'Met publiceren verschijnt het bericht in de officiële Pulse-chat en wordt een pushmelding verstuurd volgens de meldingsvoorkeuren.'} <strong>Doelgroep: {ANNOUNCEMENT_AUDIENCES.find((audience) => audience.value === (draft.audience || 'all'))?.label || 'Alle accounts'}.</strong></p></div>}
+        {showPublishConfirmation && <div className="pulse-admin-confirmation-copy"><Shield size={18} aria-hidden="true" /><p>{publishIntent === 'schedule' ? `Dit bericht wordt ingepland voor ${new Intl.DateTimeFormat('nl-NL', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(scheduleAt))}. Op dat moment verschijnt het in de officiële Pulse-chat en volgt de pushmelding.` : draft.editingAnnouncementId ? 'Met publiceren wordt dit bestaande bericht bijgewerkt. De oorspronkelijke publicatiedatum en likes blijven behouden; gebruikers zien “Gewijzigd op”.' : 'Met publiceren verschijnt het bericht in de officiële Pulse-chat en wordt een pushmelding verstuurd volgens de meldingsvoorkeuren.'} <strong>Doelgroep: {ANNOUNCEMENT_AUDIENCES.find((audience) => audience.value === (draft.audience || 'all'))?.label || 'Alle accounts'}.</strong></p></div>}
         <div className="pulse-admin-dialog-actions"><button type="button" className="btn-secondary" disabled={publishing} onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>Terug</button>{showPublishConfirmation ? <button type="button" className="btn-primary" disabled={publishing} onClick={publishIntent === 'schedule' ? scheduleDraft : publishDraft}>{publishing ? 'Bevestigen…' : publishIntent === 'schedule' ? 'Ja, plan in' : 'Ja, publiceer nu'}</button> : <button type="button" className="btn-primary" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(true); }}>Doorgaan naar bevestigen</button>}</div>
       </section>
     </div>}

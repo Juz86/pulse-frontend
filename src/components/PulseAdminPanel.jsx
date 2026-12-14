@@ -67,6 +67,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [loadingAdminData, setLoadingAdminData] = useState(false);
   const [generatingImage, setGeneratingImage] = useState(false);
   const [imageGenerationError, setImageGenerationError] = useState(null);
+  const [correctionCandidate, setCorrectionCandidate] = useState(null);
 
   const requestHeaders = useCallback(async () => ({
     Authorization: `Bearer ${await user.getIdToken()}`,
@@ -206,7 +207,13 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
 
   const createCorrection = async (item) => {
     if (publishing || !item?.id) return;
-    if (!window.confirm('Je bewerkt deze bestaande aankondiging. Na publicatie blijven de oorspronkelijke publicatiedatum en likes behouden; gebruikers zien “Gewijzigd op”. Doorgaan?')) return;
+    setCorrectionCandidate(item);
+  };
+
+  const confirmCorrection = () => {
+    const item = correctionCandidate;
+    if (!item?.id) return;
+    setCorrectionCandidate(null);
     setPublishResult(null);
     const sourceContent = splitIllustrationInstruction(item.body);
     setDraft({ editingAnnouncementId: item.id, type: item.type, title: item.title, body: sourceContent.body, audience: item.audience || 'all', imagePrompt: sourceContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '' });
@@ -526,6 +533,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <section className="pulse-admin-card pulse-admin-recent" aria-label="Alle aankondigingen">{searchedAnnouncements.length ? <ul>{searchedAnnouncements.map(announcementRow)}</ul> : <p className="pulse-admin-empty">Geen aankondigingen gevonden.</p>}</section>
       </section>}
     </div>
+    {correctionCandidate && <div className="pulse-admin-dialog-backdrop" role="presentation">
+      <section className="pulse-admin-publish-dialog pulse-admin-correction-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-correction-dialog-title">
+        <div className="pulse-admin-dialog-heading"><h2 id="pulse-admin-correction-dialog-title">Aankondiging wijzigen?</h2><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => setCorrectionCandidate(null)}>×</button></div>
+        <div className="pulse-admin-dialog-actions"><button type="button" className="btn-secondary" onClick={() => setCorrectionCandidate(null)}>Cancel</button><button type="button" className="btn-primary" onClick={confirmCorrection}><MagicEdit size={17} aria-hidden="true" />Wijzigen</button></div>
+      </section>
+    </div>}
     {(showPublishPreview || showPublishConfirmation) && draft && <div className="pulse-admin-dialog-backdrop" role="presentation">
       <section className="pulse-admin-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-publish-dialog-title">
         <div className="pulse-admin-dialog-heading"><div><h2 id="pulse-admin-publish-dialog-title">{showPublishConfirmation ? (publishIntent === 'schedule' ? 'Planning bevestigen' : draft.editingAnnouncementId ? 'Wijziging bevestigen' : 'Publicatie bevestigen') : 'Voorvertoning'}</h2><p>Zo ziet deze aankondiging eruit voor gebruikers.</p></div><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>×</button></div>

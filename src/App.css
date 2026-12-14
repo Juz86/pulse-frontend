@@ -21779,6 +21779,11 @@ html.pulse-high-contrast .msg-text {
   box-shadow:0 8px 18px rgba(109,74,255,.28);
 }
 .pulse-system-avatar { width:48px; height:48px; }
+img.pulse-system-avatar {
+  display:block;
+  border-radius:28%;
+  background:transparent;
+}
 .pulse-system-header-avatar { width:42px; height:42px; }
 .pulse-system-header-avatar--hero {
   /* Zelfde avatarvlak als een normaal chatgesprek: compact, rond en direct

@@ -1,6 +1,6 @@
 // src/components/ConversationItem.js
 import React from 'react';
-import { Check, Message, Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Video } from '../components/Icons';
+import { Check, Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Video } from '../components/Icons';
 import { buildConversationPreviewPresentation } from '../lib/e2ee/conversationSummaries';
 import UserAvatar from '../components/UserAvatar';
 import { formatConversationListTime } from '../utils';
@@ -156,7 +156,7 @@ function ConversationItemBase({
         aria-label="Open officiële Pulse-aankondigingen"
         onClick={onOpen}
       >
-        <span className="pulse-system-avatar" aria-hidden="true"><Message size={22} /></span>
+        <img className="pulse-system-avatar pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
         <span className="conv-info">
           <span className="conv-name-row">
             <span className="conv-name">Pulse <span className="pulse-system-verified"><Check size={11} /></span></span>

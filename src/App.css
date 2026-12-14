@@ -22463,3 +22463,200 @@ html.pulse-platform-android .pulse-system-profile-content {
     padding-right: calc(18px + var(--pulse-android-navigation-right, 40px));
   }
 }
+
+/* ── Gedeelde pagina-thema's ────────────────────────────────────────────
+   Instellingen, Portaal en Meer opties zijn geen chatoppervlakken. Houd
+   daarom hun pagina-, kaart- en tekstkleuren bij elkaar. Dit voorkomt dat
+   een nieuwe onderpagina per ongeluk een derde, afwijkende paarstint krijgt. */
+:root {
+  --pulse-page-bg: #fbfaff;
+  --pulse-page-surface: #ffffff;
+  --pulse-page-surface-muted: #f5f2fc;
+  --pulse-page-divider: #e5dff2;
+  --pulse-page-text: #241b43;
+  --pulse-page-text-muted: #706886;
+  --pulse-page-accent: #7548f5;
+  --pulse-page-accent-soft: #eee8ff;
+  --pulse-page-icon-bg: #f0ebfb;
+  --pulse-page-shadow: 0 14px 32px rgba(57, 42, 105, .10);
+}
+
+/* Settings and Meer opties */
+.settings-profile-page,
+.more-actions-page {
+  background: var(--pulse-page-bg);
+  color: var(--pulse-page-text);
+  border-right-color: var(--pulse-page-divider);
+  box-shadow: 22px 0 54px rgba(45, 33, 86, .12);
+}
+.settings-profile-page .contact-profile-topbar,
+.more-actions-page .contact-profile-topbar {
+  border-bottom: 1px solid var(--pulse-page-divider);
+  padding-bottom: 14px;
+}
+.settings-profile-page .contact-profile-heading,
+.more-actions-page .contact-profile-heading {
+  color: var(--pulse-page-text);
+}
+.settings-profile-page .contact-profile-nav-btn,
+.settings-profile-page .contact-profile-close-btn,
+.more-actions-page .contact-profile-nav-btn,
+.more-actions-page .contact-profile-close-btn {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.settings-profile-page .contact-profile-card,
+.more-actions-page .contact-profile-card {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  box-shadow: var(--pulse-page-shadow);
+}
+.settings-profile-page .contact-profile-card-danger {
+  background: #fff7fa;
+  border-color: #f6d9e2;
+}
+.settings-profile-page .contact-profile-hero--main {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  box-shadow: var(--pulse-page-shadow);
+}
+.settings-profile-page .contact-profile-name,
+.settings-profile-page .contact-profile-row-button,
+.more-actions-page .contact-profile-row-button {
+  color: var(--pulse-page-text);
+}
+.settings-profile-page .contact-profile-subtitle,
+.settings-profile-page .contact-profile-row-subtitle,
+.more-actions-page .contact-profile-row-subtitle {
+  color: var(--pulse-page-text-muted);
+}
+.settings-profile-page .contact-profile-row-button + .contact-profile-row-button,
+.more-actions-page .contact-profile-row-button + .contact-profile-row-button,
+.settings-profile-page .contact-profile-field + .contact-profile-field {
+  border-top-color: var(--pulse-page-divider);
+}
+.settings-profile-page .contact-profile-row-icon,
+.more-actions-page .contact-profile-row-icon {
+  background: var(--pulse-page-icon-bg);
+  color: var(--pulse-page-accent);
+}
+.settings-profile-page .contact-profile-row-arrow,
+.more-actions-page .contact-profile-row-arrow {
+  color: var(--pulse-page-text-muted);
+}
+.settings-profile-page .contact-profile-name-edit-trigger {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-accent);
+}
+.settings-profile-page .contact-profile-row-button--pulse-admin {
+  background: linear-gradient(90deg, #eee8ff, #f7f3ff) !important;
+  color: #5d35c7 !important;
+}
+.settings-profile-page .contact-profile-row-button--pulse-admin .contact-profile-row-icon {
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  color: #fff;
+}
+.settings-profile-page .contact-profile-row-button.danger {
+  color: #c2365b;
+}
+.settings-profile-page .contact-profile-row-button.danger .contact-profile-row-icon {
+  background: #fff0f4;
+  color: #c2365b;
+}
+
+/* Parent Portal and every embedded child page use the same surfaces. */
+.parent-dashboard-panel,
+.parent-root--embedded,
+.parent-container--embedded {
+  background: var(--pulse-page-bg);
+  color: var(--pulse-page-text);
+}
+.parent-container--embedded,
+.parent-embedded-content-shell,
+.parent-root--embedded .pd-content--sheet,
+.pd-content--embedded {
+  background: var(--pulse-page-bg);
+  border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
+.parent-root--embedded .parent-section-title,
+.parent-dashboard-panel .parent-section-title,
+.parent-dashboard-panel .parent-dashboard-meta-title,
+.contact-profile-panel .parent-dashboard-meta-title,
+.parent-root--embedded .analytics-section-title {
+  color: var(--pulse-page-text);
+}
+.parent-root--embedded .parent-section-sub,
+.parent-dashboard-panel .parent-section-sub,
+.parent-dashboard-panel .parent-portal-inline-sub,
+.parent-dashboard-panel .parent-dashboard-meta-subtitle,
+.contact-profile-panel .parent-dashboard-meta-subtitle,
+.parent-dashboard-panel .parent-portal-helper-text {
+  color: var(--pulse-page-text-muted);
+}
+.parent-root--embedded .parent-child-row,
+.parent-root--embedded .pd-contact-row,
+.parent-root--embedded .pd-location-card,
+.parent-root--embedded .analytics-profile-card,
+.parent-root--embedded .parent-usage-card,
+.parent-root--embedded .parent-top-contacts-card,
+.parent-root--embedded .parent-activity-log-card,
+.parent-dashboard-panel .parent-child-row,
+.parent-dashboard-panel .pd-contact-row,
+.parent-dashboard-panel .pd-location-card,
+.parent-dashboard-panel .analytics-profile-card,
+.parent-dashboard-panel .parent-usage-card,
+.parent-dashboard-panel .parent-top-contacts-card,
+.parent-dashboard-panel .parent-activity-log-card {
+  background: var(--pulse-page-surface);
+  border-color: var(--pulse-page-divider);
+  box-shadow: var(--pulse-page-shadow);
+}
+.parent-root--embedded .parent-input,
+.parent-root--embedded .coparent-invite-search,
+.parent-dashboard-panel .parent-input,
+.parent-dashboard-panel .coparent-invite-search {
+  background: var(--pulse-page-surface);
+  border-color: var(--pulse-page-divider);
+  color: var(--pulse-page-text);
+}
+.parent-root--embedded .parent-input::placeholder,
+.parent-dashboard-panel .parent-input::placeholder {
+  color: var(--pulse-page-text-muted);
+}
+.parent-root--embedded .parent-btn-outline,
+.parent-dashboard-panel .parent-btn-outline {
+  background: var(--pulse-page-surface-muted);
+  border-color: var(--pulse-page-divider);
+  color: var(--pulse-page-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pulse-page-bg: #17132d;
+    --pulse-page-surface: #211c3d;
+    --pulse-page-surface-muted: #2a244a;
+    --pulse-page-divider: #3a315d;
+    --pulse-page-text: #f6f2ff;
+    --pulse-page-text-muted: #bdb5d0;
+    --pulse-page-accent: #a98aff;
+    --pulse-page-accent-soft: #302653;
+    --pulse-page-icon-bg: #302653;
+    --pulse-page-shadow: 0 16px 34px rgba(0, 0, 0, .24);
+  }
+  .settings-profile-page .contact-profile-card-danger {
+    background: #321d36;
+    border-color: #60334d;
+  }
+  .settings-profile-page .contact-profile-row-button--pulse-admin {
+    background: linear-gradient(90deg, #34245e, #282044) !important;
+    color: #d3c5ff !important;
+  }
+  .settings-profile-page .contact-profile-row-button.danger .contact-profile-row-icon {
+    background: #3a2334;
+    color: #ff9ab2;
+  }
+}

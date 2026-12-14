@@ -928,6 +928,7 @@ export default function ChatSidebar({
       <ProfilePageShell
         panelRef={profilePanelRef}
         scrollContent
+        className="chat-side-panel contact-profile-panel more-actions-page"
         titleId="more-actions-title"
         title="Meer opties"
         description="Open extra acties vanuit dezelfde profielopbouw als instellingen."

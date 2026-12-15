@@ -146,14 +146,15 @@ export default function AvatarBuilder({ uid, currentOptions, currentPhotoURL, on
     <div style={{
       position:'fixed', inset:0, zIndex:9999,
       background:'rgba(0,0,0,0.7)', display:'flex', alignItems:'center', justifyContent:'center',
+      padding:'max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))',
     }} onClick={e => e.target === e.currentTarget && onClose()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="avatar-builder-title"
         style={{
-        background:bg, borderRadius:20, width:'min(480px, 100vw)',
-        height:'min(680px, 95dvh)', display:'flex', flexDirection:'column',
+        background:bg, borderRadius:20, width:'min(480px, calc(100vw - 32px))',
+        height:'min(680px, calc(100dvh - 24px))', display:'flex', flexDirection:'column',
         overflow:'hidden', boxShadow:'0 20px 60px rgba(0,0,0,0.5)',
       }}>
 

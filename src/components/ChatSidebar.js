@@ -11,13 +11,14 @@ import ConversationList from './ConversationList';
 import ParentDashboard from '../screens/ParentDashboard';
 import { formatConversationListTime, getInitials, HISTORY_RETENTION_OPTIONS, normalizeHistoryRules } from '../utils';
 import { clearPulseSafeCache, formatStorageBytes, getPulseStorageReport } from '../services/storageManagement';
+import { resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
 import chatDefaultPattern from '../assets/chatachtergrond.jpeg';
 
 function SidebarHistorySelect({ ariaLabel, value, options, onChange, disabled = false, style }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const selectedOption = options.find((option) => String(option.value) === String(value)) || options[0];
-  const resolvedTextColor = 'rgba(255,255,255,0.96)';
+  const resolvedTextColor = style?.color || '#241741';
 
   useEffect(() => {
     if (!open) return undefined;
@@ -548,6 +549,16 @@ export default function ChatSidebar({
   const parentPortalPageVisible = showParentDashboard || parentPortalSheetClosing;
   const contactActionsPageVisible = contactSheetVisible;
   const conversationActionsPageVisible = conversationSheetVisible;
+  useEffect(() => {
+    if (!embeddedSettingsActive) return undefined;
+    // De instellingenpagina heeft een lichte bovenkant. Vraag Android daarom
+    // om donkere statusbalkiconen, anders verdwijnen tijd/wifi/batterij.
+    setNativeSystemBars({
+      statusBarColor: '#fbfaff',
+      lightStatusIcons: true,
+    });
+    return () => { resetNativeSystemBars(); };
+  }, [embeddedSettingsActive]);
   const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || notificationsProfilePageVisible || storageProfilePageVisible || accessibilityProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
   const profileSections = useMemo(() => ([
     { id: 'styling', icon: <Palette size={18} aria-hidden="true" />, label: 'Vormgeving', description: 'Chatachtergrond en sfeer' },
@@ -716,7 +727,7 @@ export default function ChatSidebar({
                 </button>
               </div>
             )}
-            subtitle={settingsEmail || null}
+            subtitle={settingsEmail ? <span title={settingsEmail} aria-label={`E-mailadres: ${settingsEmail}`}>{settingsEmail}</span> : null}
             status={(
               <div className="contact-profile-status-row">
                 <button type="button" className="settings-avatar-builder-btn" onClick={() => setShowAvatarBuilder?.(true)}>
@@ -1233,7 +1244,6 @@ export default function ChatSidebar({
       className="chat-side-panel contact-profile-panel new-group-page-panel"
       titleId="new-group-title"
       title="Nieuwe groep"
-      hideTitle
       description="Start een groepsgesprek vanuit dezelfde profielopbouw."
       onBack={() => navigateBackToMoreActions(closeNewGroupSheet)}
       backLabel="Terug naar meer opties"
@@ -1988,7 +1998,7 @@ export default function ChatSidebar({
                 ? (pendingColor || (chatBg?.type === 'color' ? chatBg.value : '#000000'))
                 : chatBgTab === 'foto'
                   ? (pendingPhoto ? `url(${pendingPhoto.url}) center/cover` : chatBg?.type === 'photo' ? `url(${chatBg.url}) center/cover` : 'var(--bg)')
-                  : (chatBg?.type === 'photo' ? `url(${chatBg.url}) center/cover` : chatBg?.type === 'color' ? chatBg.value : `#eeeaf8 url(${chatDefaultPattern}) center top / 180px auto repeat`),
+                  : `#eeeaf8 url(${chatDefaultPattern}) center top / 180px auto repeat`,
               border: '1px solid rgba(140, 122, 214, 0.12)',
             }}
           >
@@ -2063,15 +2073,17 @@ export default function ChatSidebar({
                     disabled={chatBgLoading}
                     onClick={() => setPendingColor(color)}
                     style={{
-                      width: '36px',
-                      height: '36px',
+                      width: '48px',
+                      height: '48px',
                       borderRadius: '50%',
                       background: color,
-                      border: isActive ? '3px solid var(--accent)' : '2px solid var(--border)',
+                      border: '3px solid #fff',
+                      outline: isActive ? '3px solid #7548f5' : '1px solid rgba(45, 30, 86, .48)',
+                      outlineOffset: isActive ? '3px' : '1px',
                       cursor: 'pointer',
                       position: 'relative',
                       transition: 'all .15s',
-                      boxShadow: isActive ? '0 0 0 2px var(--bg),0 0 0 4px var(--accent)' : 'none',
+                      boxShadow: 'none',
                     }}
                   >
                     {isActive && <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '14px' }}>✓</span>}
@@ -4264,7 +4276,7 @@ export default function ChatSidebar({
                                   ? (pendingColor || (chatBg?.type === 'color' ? chatBg.value : '#000000'))
                                   : chatBgTab === 'foto'
                                     ? (pendingPhoto ? `url(${pendingPhoto.url}) center/cover` : chatBg?.type === 'photo' ? `url(${chatBg.url}) center/cover` : 'var(--bg)')
-                                    : (chatBg?.type === 'photo' ? `url(${chatBg.url}) center/cover` : chatBg?.type === 'color' ? chatBg.value : `#eeeaf8 url(${chatDefaultPattern}) center top / 180px auto repeat`),
+                                    : `#eeeaf8 url(${chatDefaultPattern}) center top / 180px auto repeat`,
                                 border: '1px solid rgba(140, 122, 214, 0.12)',
                               }}
                             >
@@ -4339,15 +4351,17 @@ export default function ChatSidebar({
                                         disabled={chatBgLoading}
                                         onClick={() => setPendingColor(color)}
                                         style={{
-                                          width: '36px',
-                                          height: '36px',
+                                          width: '48px',
+                                          height: '48px',
                                           borderRadius: '50%',
                                           background: color,
-                                          border: isActive ? '3px solid var(--accent)' : '2px solid var(--border)',
+                                          border: '3px solid #fff',
+                                          outline: isActive ? '3px solid #7548f5' : '1px solid rgba(45, 30, 86, .48)',
+                                          outlineOffset: isActive ? '3px' : '1px',
                                           cursor: 'pointer',
                                           position: 'relative',
                                           transition: 'all .15s',
-                                          boxShadow: isActive ? '0 0 0 2px var(--bg),0 0 0 4px var(--accent)' : 'none',
+                                          boxShadow: 'none',
                                         }}
                                       >
                                         {isActive && <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '14px' }}>✓</span>}

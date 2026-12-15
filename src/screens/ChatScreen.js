@@ -292,8 +292,11 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
 
   async function openConversationForMessageSelection(conv) {
     // Alleen een brede tablet/desktop in ligstand kan een profielpaneel naast
-    // de chat behouden. Staande tablets gebruiken bewust een volledig scherm.
-    if (!window.matchMedia('(min-width: 768px) and (orientation: landscape)').matches) {
+    // de chat behouden. Een brede telefoon in ligstand heeft een lage hoogte
+    // en blijft één schermvlak; sluit daar eerst Profiel zodat de selectie
+    // niet onzichtbaar onder het paneel wordt geactiveerd.
+    const keepsProfileBesideChat = window.matchMedia('(min-width: 768px) and (orientation: landscape) and (min-height: 521px)').matches;
+    if (!keepsProfileBesideChat) {
       setShowContactProfile(false);
       setContactProfileContact(null);
     }

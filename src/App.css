@@ -22452,16 +22452,12 @@ html.pulse-platform-android .pulse-system-profile-content {
     background: var(--bg);
   }
 
-  html.pulse-platform-android .app-root:has(.sidebar--light-home)::after {
-    background: #fbfaff;
-  }
-
-  /* Instellingen gebruikt een verticale paarse verloopachtergrond. De
-     gereserveerde Android-navigatiestrook moet datzelfde verloop krijgen;
-     een effen --bg-kleur ernaast leest op ligstand als een grijsblauwe
-     scheidingslijn. */
+  /* Chats en Instellingen volgen de kleurmodus van de app: een lichte
+     navigatierail in lichtmodus en de gedeelde donkere pagina-achtergrond
+     wanneer het apparaat in donkermodus staat. */
+  html.pulse-platform-android .app-root:has(.sidebar--light-home)::after,
   html.pulse-platform-android .app-root:has(.sidebar--settings-open)::after {
-    background: linear-gradient(180deg, #3a3175 0%, #2d2860 45%, #262150 100%);
+    background: var(--pulse-page-bg);
     border: 0;
     box-shadow: none;
   }
@@ -22553,6 +22549,34 @@ html.pulse-platform-android .pulse-system-profile-content {
   background: var(--pulse-page-surface);
   box-shadow: var(--pulse-page-shadow);
 }
+
+/* Instellingen-onderpagina's gebruiken een vlakke Pulse-opbouw.  Een paarse
+   slagschaduw tussen kaarten maakte Privacy, Vormgeving, Opslag,
+   Toegankelijkheid en Geblokkeerd onrustig in lichtmodus. */
+.settings-profile-page,
+.settings-profile-page .contact-profile-card,
+.settings-profile-page .profile-settings-section-card,
+.settings-profile-page .profile-settings-light-card,
+.settings-profile-page .storage-total-card,
+.settings-profile-page .storage-breakdown-card,
+.settings-profile-page .storage-safe-card,
+.settings-profile-page .accessibility-settings-card,
+.settings-profile-page .accessibility-note-card,
+.privacy-page-panel .privacy-account-picker-trigger {
+  box-shadow: none;
+}
+
+/* Verzoeken en het algemene overzicht Berichten met ster volgen dezelfde
+   vlakke, lichte pagina-stijl in plaats van zwevende paarse kaarten. */
+.friend-requests-page-panel,
+.friend-requests-page-panel .contact-profile-card,
+.friend-requests-page-panel .friend-requests-tabs,
+.all-starred-panel,
+.all-starred-panel__search,
+.all-starred-panel__icon,
+.all-starred-panel__badge {
+  box-shadow: none;
+}
 .settings-profile-page .contact-profile-card-danger {
   background: #fff7fa;
   border-color: #f6d9e2;
@@ -22560,7 +22584,7 @@ html.pulse-platform-android .pulse-system-profile-content {
 .settings-profile-page .contact-profile-hero--main {
   border-color: var(--pulse-page-divider);
   background: var(--pulse-page-surface);
-  box-shadow: var(--pulse-page-shadow);
+  box-shadow: none;
 }
 .settings-profile-page .contact-profile-name,
 .settings-profile-page .contact-profile-row-button,
@@ -22571,6 +22595,13 @@ html.pulse-platform-android .pulse-system-profile-content {
 .settings-profile-page .contact-profile-row-subtitle,
 .more-actions-page .contact-profile-row-subtitle {
   color: var(--pulse-page-text-muted);
+}
+.settings-profile-overview-page .contact-profile-subtitle {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .settings-profile-page .contact-profile-row-button + .contact-profile-row-button,
 .more-actions-page .contact-profile-row-button + .contact-profile-row-button,
@@ -22590,6 +22621,22 @@ html.pulse-platform-android .pulse-system-profile-content {
   border-color: var(--pulse-page-divider);
   background: var(--pulse-page-surface-muted);
   color: var(--pulse-page-accent);
+}
+.settings-profile-page .contact-profile-name-input.form-input {
+  border: 1px solid var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
+}
+.settings-profile-page .contact-profile-name-input.form-input:focus {
+  border-color: var(--pulse-page-accent);
+  box-shadow: 0 0 0 3px rgba(117,72,245,.16);
+  outline: none;
+}
+.settings-profile-page .contact-profile-name-save {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  color: #fff;
 }
 .settings-profile-page .contact-profile-row-button--pulse-admin {
   background: linear-gradient(90deg, #eee8ff, #f7f3ff) !important;
@@ -22674,6 +22721,113 @@ html.pulse-platform-android .pulse-system-profile-content {
   color: var(--pulse-page-text);
 }
 
+/* Ouderportaal opent als een volledige lichte profielpagina. Oude
+   donkerpaarse rij- en topbarregels waren hier nog actief, waardoor het
+   scherm eruitzag alsof er een grijze overlay boven lag. */
+.parent-dashboard-panel .contact-profile-topbar {
+  border-bottom: 1px solid var(--pulse-page-divider);
+}
+.parent-dashboard-panel .contact-profile-heading {
+  color: var(--pulse-page-text);
+}
+.parent-dashboard-panel .contact-profile-nav-btn,
+.parent-dashboard-panel .contact-profile-close-btn {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.parent-dashboard-panel .contact-profile-card--parent-actions {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  box-shadow: none;
+}
+.parent-dashboard-panel .contact-profile-card--parent-actions .contact-profile-row-button {
+  color: var(--pulse-page-text);
+}
+.parent-dashboard-panel .contact-profile-card--parent-actions .contact-profile-row-button + .contact-profile-row-button {
+  border-top-color: var(--pulse-page-divider);
+}
+.parent-dashboard-panel .contact-profile-card--parent-actions .contact-profile-row-icon {
+  background: var(--pulse-page-icon-bg);
+  color: var(--pulse-page-accent);
+}
+.parent-dashboard-panel .contact-profile-card--parent-actions .contact-profile-row-arrow {
+  color: var(--pulse-page-text-muted);
+}
+
+/* Leesbare lichte oppervlakken voor alle onderliggende Ouderportaal-pagina's.
+   Deze regels overschrijven de oude donkere portaltypografie zonder de
+   statuskleuren (online, fout en waarschuwing) te veranderen. */
+.parent-dashboard-panel .parent-portal-empty-state,
+.parent-dashboard-panel .parent-portal-helper-text,
+.parent-dashboard-panel .parent-portal-password-toggle,
+.parent-dashboard-panel .analytics-profile-username,
+.parent-dashboard-panel .analytics-profile-summary-item span,
+.parent-dashboard-panel .parent-top-contacts-empty,
+.parent-dashboard-panel .pd-location-details,
+.parent-dashboard-panel .pd-location-empty,
+.parent-dashboard-panel .pd-location-meta span,
+.parent-dashboard-panel .parent-child-meta,
+.parent-dashboard-panel .parent-activity-time,
+.parent-dashboard-panel .pd-contact-meta,
+.parent-dashboard-panel .pd-location-meta,
+.parent-dashboard-panel .parent-top-contact-copy span,
+.parent-dashboard-panel .parent-usage-label,
+.parent-dashboard-panel .parent-activity-text {
+  color: var(--pulse-page-text-muted);
+}
+.parent-dashboard-panel .analytics-profile-name,
+.parent-dashboard-panel .analytics-profile-summary-item strong,
+.parent-dashboard-panel .parent-top-contacts-column-title,
+.parent-dashboard-panel .parent-top-contacts-column-toggle,
+.parent-dashboard-panel .parent-top-contact-copy strong,
+.parent-dashboard-panel .pd-location-coords,
+.parent-dashboard-panel .pd-location-open-map,
+.parent-dashboard-panel .analytics-section-title,
+.parent-dashboard-panel .parent-child-name,
+.parent-dashboard-panel .pd-contact-name,
+.parent-dashboard-panel .pd-location-name,
+.parent-dashboard-panel .pd-location-meta strong {
+  color: var(--pulse-page-text);
+}
+.parent-dashboard-panel .parent-usage-stat,
+.parent-dashboard-panel .parent-activity-contact-row,
+.parent-dashboard-panel .parent-top-contact-pill,
+.parent-dashboard-panel .parent-activity-icon {
+  background: var(--pulse-page-surface-muted);
+  border-color: var(--pulse-page-divider);
+}
+.parent-dashboard-panel .parent-usage-value,
+.parent-dashboard-panel .parent-activity-contact-tag,
+.parent-dashboard-panel .parent-top-contact-rank {
+  color: var(--pulse-page-accent);
+}
+.parent-dashboard-panel .parent-activity-contact-tag,
+.parent-dashboard-panel .parent-top-contact-rank {
+  background: var(--pulse-page-accent-soft);
+}
+.parent-dashboard-panel .parent-activity-row {
+  border-bottom-color: var(--pulse-page-divider);
+}
+
+/* Geen paarse zweefschaduw in Ouderportaal. De hiërarchie komt hier uit
+   ruimte, vlakken en scheidingslijnen — niet uit elevatie. */
+.parent-dashboard-panel .contact-profile-card,
+.parent-dashboard-panel .parent-child-row,
+.parent-dashboard-panel .pd-contact-row,
+.parent-dashboard-panel .pd-location-card,
+.parent-dashboard-panel .analytics-profile-card,
+.parent-dashboard-panel .parent-usage-card,
+.parent-dashboard-panel .parent-top-contacts-card,
+.parent-dashboard-panel .parent-activity-log-card,
+.parent-dashboard-panel .parent-btn-primary,
+.parent-dashboard-panel .parent-btn-outline,
+.parent-dashboard-panel .parent-btn-outline--picker,
+.parent-dashboard-panel .parent-portal-picker-menu {
+  box-shadow: none;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --pulse-page-bg: #17132d;
@@ -22698,5 +22852,409 @@ html.pulse-platform-android .pulse-system-profile-content {
   .settings-profile-page .contact-profile-row-button.danger .contact-profile-row-icon {
     background: #3a2334;
     color: #ff9ab2;
+  }
+}
+
+/* ── Meer opties: onderliggende pagina's ────────────────────────────────
+   Deze schermen zijn volwaardige pagina's, geen donkere modals. Deel hun
+   oppervlak, tekstcontrast en vaste kop daarom met Meer opties zelf. De
+   eigen lijst blijft het enige scrollvlak zodat de zwevende navigatiebalk
+   nooit de laatste rij bedekt. */
+.new-chat-page-panel,
+.add-contact-page-panel,
+.new-group-page-panel,
+.friend-requests-page-panel {
+  background: var(--pulse-page-bg);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.new-chat-page-panel .contact-profile-topbar,
+.add-contact-page-panel .contact-profile-topbar,
+.new-group-page-panel .contact-profile-topbar,
+.friend-requests-page-panel .contact-profile-topbar {
+  border-bottom: 1px solid var(--pulse-page-divider);
+  padding-bottom: 14px;
+}
+
+.new-chat-page-panel .contact-profile-heading,
+.add-contact-page-panel .contact-profile-heading,
+.new-group-page-panel .contact-profile-heading,
+.friend-requests-page-panel .contact-profile-heading {
+  color: var(--pulse-page-text);
+}
+
+.new-chat-page-panel .contact-profile-nav-btn,
+.new-chat-page-panel .contact-profile-close-btn,
+.add-contact-page-panel .contact-profile-nav-btn,
+.add-contact-page-panel .contact-profile-close-btn,
+.new-group-page-panel .contact-profile-nav-btn,
+.new-group-page-panel .contact-profile-close-btn,
+.friend-requests-page-panel .contact-profile-nav-btn,
+.friend-requests-page-panel .contact-profile-close-btn {
+  width: 50px;
+  height: 50px;
+  border-color: var(--pulse-page-divider);
+  border-radius: 50%;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.new-chat-page-panel .contact-profile-nav-btn svg,
+.add-contact-page-panel .contact-profile-nav-btn svg,
+.new-group-page-panel .contact-profile-nav-btn svg,
+.friend-requests-page-panel .contact-profile-nav-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.25;
+}
+
+.new-chat-page-panel .new-chat-page-search,
+.add-contact-page-panel .add-contact-page-section,
+.new-group-page-panel .new-group-page-section,
+.friend-requests-page-panel .contact-profile-card--requests-list {
+  background: var(--pulse-page-surface);
+  border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
+
+.new-chat-page-panel .new-chat-page-search {
+  padding: 12px 0 16px;
+  margin-bottom: 0;
+}
+
+.new-chat-page-panel .new-chat-page-directory,
+.new-group-page-panel .new-group-page-section--members,
+.friend-requests-page-panel .contact-profile-card--requests-list {
+  background: transparent;
+}
+
+.new-chat-page-panel .new-chat-sheet-kicker,
+.add-contact-page-panel .contact-profile-field-label,
+.new-group-page-panel .contact-profile-field-label {
+  color: var(--pulse-page-text-muted);
+}
+
+.new-chat-page-panel .new-chat-sheet-result .conv-name,
+.new-group-page-panel .new-chat-sheet-result .conv-name,
+.friend-requests-page-panel .friend-request-person-name {
+  color: var(--pulse-page-text);
+}
+
+.new-chat-page-panel .new-chat-sheet-result .conv-preview,
+.new-group-page-panel .new-chat-sheet-result .conv-preview,
+.friend-requests-page-panel .friend-request-person-email,
+.new-chat-page-panel .new-chat-sheet-empty,
+.new-group-page-panel .new-group-page-search-empty,
+.friend-requests-page-panel .friend-requests-empty {
+  color: var(--pulse-page-text-muted);
+}
+
+.new-chat-page-panel .new-chat-sheet-result:hover,
+.new-group-page-panel .new-group-sheet-result:hover,
+.new-group-page-panel .new-group-sheet-result.selected:hover {
+  background: var(--pulse-page-surface-muted);
+}
+
+.add-contact-page-panel .new-chat-sheet-sub {
+  color: var(--pulse-page-text-muted);
+}
+
+.add-contact-page-panel .sheet-input-wrap,
+.add-contact-page-panel .label-chip,
+.new-group-page-panel .sheet-input-wrap,
+.new-group-page-panel .new-group-page-search,
+.friend-requests-page-panel .friend-requests-tabs,
+.friend-requests-page-panel .friend-request-row {
+  background: var(--pulse-page-surface-muted);
+  border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
+
+.add-contact-page-panel .sheet-form-input,
+.new-group-page-panel .sheet-form-input,
+.new-group-page-panel .new-group-page-search input {
+  color: var(--pulse-page-text);
+}
+
+.add-contact-page-panel .sheet-form-input::placeholder,
+.new-group-page-panel .new-group-page-search input::placeholder {
+  color: var(--pulse-page-text-muted);
+}
+
+.add-contact-page-panel .label-chip,
+.friend-requests-page-panel .friend-requests-tab {
+  color: var(--pulse-page-text-muted);
+}
+
+.new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result {
+  border-top-color: var(--pulse-page-divider);
+}
+
+/* De lijstreserve hoort bij de lijst zelf: zo blijft de navigatie zichtbaar
+   terwijl je op kleine schermen altijd tot de laatste contact- of
+   verzoekrij kunt scrollen. */
+.new-chat-page-panel .new-chat-page-contact-list,
+.new-group-page-panel .new-group-page-list-scroll,
+.friend-requests-page-panel .friend-requests-list {
+  padding-bottom: calc(var(--sidebar-footer-clearance) + max(12px, env(safe-area-inset-bottom)));
+  scroll-padding-bottom: calc(var(--sidebar-footer-clearance) + max(12px, env(safe-area-inset-bottom)));
+}
+
+/* Profielkaart: e-mailadressen mogen nooit buiten de kaart doorlopen.
+   De volledige waarde blijft beschikbaar als toegankelijke naam/titel in de
+   markup; op het scherm tonen we één rustige, afgekorte regel. */
+.contact-profile-hero--main .contact-profile-subtitle,
+.contact-profile-hero--main .contact-profile-subtitle > span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Houd de drie primaire profielacties duidelijk aanraakbaar, maar compacter
+   dan de grote dashboardtegels. Dit maakt de profielpagina rustiger zonder
+   Chat, Bel of Video minder toegankelijk te maken. */
+.contact-profile-quick-actions {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.contact-profile-quick-card {
+  min-height: 84px;
+  padding: 10px 8px;
+  border-radius: 20px;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.contact-profile-quick-icon {
+  width: 36px;
+  height: 36px;
+}
+
+/* Een contactprofiel hoort visueel bij Instellingen: dezelfde lichte
+   pagina-achtergrond, witte kaarten en rustige paarse accenten. De gedeelde
+   tokens schakelen in apparaat-donkermodus automatisch naar hun donkere
+   tegenhanger. */
+.contact-profile-page-panel {
+  background: var(--pulse-page-bg);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.contact-profile-page-panel .contact-profile-topbar {
+  border-bottom: 1px solid var(--pulse-page-divider);
+  padding-bottom: 14px;
+}
+
+.contact-profile-page-panel .contact-profile-heading,
+.contact-profile-page-panel .contact-profile-name,
+.contact-profile-page-panel .contact-profile-row-button {
+  color: var(--pulse-page-text);
+}
+
+.contact-profile-page-panel .contact-profile-nav-btn {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.contact-profile-page-panel .contact-profile-hero--main,
+.contact-profile-page-panel .contact-profile-card,
+.contact-profile-page-panel .contact-profile-quick-card {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  box-shadow: var(--pulse-page-shadow);
+}
+
+.contact-profile-page-panel .contact-profile-subtitle,
+.contact-profile-page-panel .contact-profile-row-subtitle {
+  color: var(--pulse-page-text-muted);
+}
+
+.contact-profile-page-panel .contact-profile-name-edit-trigger,
+.contact-profile-page-panel .contact-profile-row-icon {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-icon-bg);
+  color: var(--pulse-page-accent);
+  box-shadow: none;
+}
+
+.contact-profile-page-panel .contact-profile-row-arrow {
+  color: var(--pulse-page-text-muted);
+}
+
+.contact-profile-page-panel .contact-profile-quick-card,
+.contact-profile-page-panel .contact-profile-quick-icon {
+  color: var(--pulse-page-text);
+}
+
+.contact-profile-page-panel .contact-profile-card--profile-actions .contact-profile-row-button + .contact-profile-row-button,
+.contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button + .contact-profile-row-button {
+  border-top-color: var(--pulse-page-divider);
+}
+
+/* Contact delen volgt dezelfde pagina-thema's als Instellingen en Profiel.
+   Contactselectie blijft functioneel identiek, maar heeft geen afwijkende
+   donkere modalachtergrond meer in lichtmodus. */
+.share-contact-page-panel {
+  background: var(--pulse-page-bg);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.share-contact-page-panel .contact-profile-topbar {
+  border-bottom: 1px solid var(--pulse-page-divider);
+  padding-bottom: 14px;
+}
+
+.share-contact-page-panel .contact-profile-heading,
+.share-contact-page-panel .share-contact-page-selected .conv-name,
+.share-contact-page-panel .share-contact-page-directory .conv-name {
+  color: var(--pulse-page-text);
+}
+
+.share-contact-page-panel .contact-profile-nav-btn {
+  width: 50px;
+  height: 50px;
+  border-color: var(--pulse-page-divider);
+  border-radius: 50%;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.share-contact-page-panel .contact-profile-nav-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.25;
+}
+
+.share-contact-page-panel .new-chat-page-search,
+.share-contact-page-panel .search-box,
+.share-contact-page-panel .share-contact-page-selected {
+  background: var(--pulse-page-surface);
+  border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
+
+.share-contact-page-panel .search-box input,
+.share-contact-page-panel .share-contact-page-selected .conv-preview,
+.share-contact-page-panel .share-contact-page-directory .conv-preview {
+  color: var(--pulse-page-text-muted);
+}
+
+.share-contact-page-panel .search-box input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+
+.share-contact-page-panel .share-contact-page-row:hover,
+.share-contact-page-panel .share-contact-page-row.selected {
+  background: var(--pulse-page-surface-muted) !important;
+}
+
+.share-contact-page-panel .share-contact-page-selection {
+  border-color: var(--pulse-page-divider);
+  color: var(--pulse-page-accent);
+}
+
+/* De primaire actie blijft herkenbaar Pulse-paars maar wordt even hoog als
+   de andere headerknoppen, zodat de titel ruimte houdt. */
+.share-contact-page-panel .share-contact-page-submit {
+  height: 44px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+/* Op telefoons is gesprek-zoeken een echt voorgrondsscherm. De normale
+   chatheader mag nooit zichtbaar blijven onder een halftransparant zoekveld.
+   Dit geldt bewust voor zowel lig- als staanstand. */
+@media (max-width: 839px) {
+  .conversation-search-panel,
+  .conversation-search-panel--starred {
+    position: fixed;
+    z-index: 3800;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: auto;
+    color: #241741;
+    background: linear-gradient(180deg, #fcfbff 0%, #f6f2ff 100%);
+    box-shadow: none;
+  }
+
+  .conversation-search-panel__header,
+  .conversation-search-panel--starred .conversation-search-panel__header {
+    min-height: 76px;
+    display: flex;
+    flex: 0 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+    border-bottom: 1px solid rgba(112,92,191,.11);
+    background: #fcfbff;
+  }
+
+  .conversation-search-panel__search {
+    position: relative;
+    z-index: auto;
+    top: auto;
+    right: auto;
+    flex: 0 0 auto;
+    margin: 16px 18px;
+    border-color: #6c63ff;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .conversation-search-panel__results {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: rgba(255,255,255,.45);
+  }
+}
+
+@media (max-width: 839px) and (prefers-color-scheme: dark) {
+  .conversation-search-panel,
+  .conversation-search-panel--starred {
+    color: #f5effa;
+    background: linear-gradient(180deg, #211d28, #191620);
+  }
+
+  .conversation-search-panel__header,
+  .conversation-search-panel--starred .conversation-search-panel__header {
+    border-bottom-color: rgba(255,255,255,.08);
+    background: #211d28;
+  }
+
+  .conversation-search-panel__search {
+    border-color: #8068df;
+    background: #2a2532;
+  }
+
+  .conversation-search-panel__results {
+    background: rgba(20,18,24,.24);
+  }
+}
+
+/* In telefoon-ligstand ligt Androids drieknopsnavigatie rechts. Het
+   zoekscherm is fixed en krijgt daarom zelf dezelfde reservering als de
+   chatpagina, zodat geen bediening of resultaat achter die rail verdwijnt. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .conversation-search-panel,
+  html.pulse-platform-android .conversation-search-panel--starred {
+    inset: 0 var(--pulse-android-navigation-right, 40px) 0 0;
+    width: auto;
+    max-width: none;
   }
 }

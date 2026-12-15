@@ -76,14 +76,14 @@ android {
         applicationId "com.pulsemessenger.chat"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 133
-        versionName "1.0.77"
+        versionCode 134
+        versionName "1.0.78"
         if (pulseE2eeInternalPlayTest) {
             versionCode 91
             versionName "1.0.35-internal-e2ee"
         } else if (pulseE2eeGeneralAvailability) {
-            versionCode 133
-            versionName "1.0.77-e2ee-general"
+            versionCode 134
+            versionName "1.0.78-e2ee-general"
         }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // Public half of the signing key only. The private key is a Cloudflare

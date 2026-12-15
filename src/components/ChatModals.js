@@ -232,9 +232,11 @@ export default function ChatModals({
 
   function openSelectionFromProfile(contact) {
     // Alleen een brede tablet/desktop in ligstand kan het profiel werkelijk
-    // naast het gesprek tonen. In alle schermvullende weergaven moet de chat
-    // direct zichtbaar worden zodra de selectiemodus begint.
-    if (!window.matchMedia('(min-width: 768px) and (orientation: landscape)').matches) {
+    // naast het gesprek tonen. Een telefoon in ligstand kan óók breder dan
+    // 768 CSS-px rapporteren, maar heeft door zijn lage hoogte nog steeds
+    // één schermvlak. Sluit het profiel daar zodat selectiemodus zichtbaar is.
+    const keepsProfileBesideChat = window.matchMedia('(min-width: 768px) and (orientation: landscape) and (min-height: 521px)').matches;
+    if (!keepsProfileBesideChat) {
       setShowContactProfile(false);
       setContactProfileContact?.(null);
     }
@@ -934,6 +936,7 @@ export default function ChatModals({
         return (
             <ProfilePageShell
               scrollContent
+              className="chat-side-panel contact-profile-panel contact-profile-page-panel"
               titleId="contact-profile-title"
               title="Profiel"
               description={`Bekijk en bewerk de profielgegevens van ${name}.`}

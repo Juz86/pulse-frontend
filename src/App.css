@@ -4763,9 +4763,7 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 245, 255, 0.92) 100%);
   border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.82),
-    0 18px 44px rgba(31, 22, 68, 0.2);
+  box-shadow: none;
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   pointer-events: auto;
@@ -9146,7 +9144,10 @@ html.pulse-high-contrast .msg-text {
 .pulse-sheet--settings .profile-modal-back {
   width: 52px;
   height: 52px;
-  border-radius: 18px;
+  /* De terug- en sluitactie horen, net als de chatacties, een echte cirkel
+     te vormen. Een vaste radius van 18px liet ze op brede schermen als een
+     afgerond vierkant ogen. */
+  border-radius: 50%;
   border: none;
   display: inline-flex;
   align-items: center;
@@ -22726,6 +22727,9 @@ html.pulse-platform-android .pulse-system-profile-content {
    scherm eruitzag alsof er een grijze overlay boven lag. */
 .parent-dashboard-panel .contact-profile-topbar {
   border-bottom: 1px solid var(--pulse-page-divider);
+  /* Zelfde ademruimte als Instellingen: de 50px acties mogen nooit tegen
+     de scheidingslijn van de vaste topbar aanliggen. */
+  padding-bottom: 14px;
 }
 .parent-dashboard-panel .contact-profile-heading {
   color: var(--pulse-page-text);
@@ -23035,6 +23039,79 @@ html.pulse-platform-android .pulse-system-profile-content {
 .contact-profile-quick-icon {
   width: 36px;
   height: 36px;
+}
+
+/* ── Gedeelde veilige onderruimte voor pagina's met de vaste footer ────
+   De footer verandert van hoogte tussen staand en liggend. Een vaste 104px
+   reserve liet lijsten op lage telefoons achter de navigatiebalk verdwijnen.
+   ChatSidebar meet daarom de werkelijke ruimte tot de footer en alle
+   zelfstandige scrollvlakken gebruiken hier dezelfde waarde. */
+.sidebar--settings-open {
+  --pulse-page-footer-clearance: max(
+    var(--sidebar-footer-clearance, 104px),
+    calc(var(--sidebar-local-sheet-bottom, 0px) + 14px)
+  );
+}
+
+/* Meer opties heeft, net als Instellingen, één echt scrollvlak. */
+.more-actions-page.profile-page-shell--scroll {
+  padding-bottom: 0;
+}
+.more-actions-page .profile-page-scroll-content {
+  padding-bottom: var(--pulse-page-footer-clearance);
+  scroll-padding-bottom: var(--pulse-page-footer-clearance);
+}
+
+/* Alle lijsten van Meer opties blijven volledig boven de footer bereikbaar. */
+.new-chat-page-directory .new-chat-page-contact-list,
+.new-group-page-panel .new-group-page-list-scroll,
+.friend-requests-page-panel .friend-requests-list,
+.share-contact-page-panel .share-contact-page-list-scroll {
+  padding-bottom: var(--pulse-page-footer-clearance);
+  scroll-padding-bottom: var(--pulse-page-footer-clearance);
+}
+
+/* Formulieren en Ouderportaal-schermen gebruiken dezelfde gemeten reserve. */
+.add-contact-page-panel .profile-page-scroll-content,
+.parent-dashboard-panel .profile-page-scroll-content {
+  padding-bottom: var(--pulse-page-footer-clearance);
+  scroll-padding-bottom: var(--pulse-page-footer-clearance);
+}
+
+/* De footer is bewust vlak: ook bij Nieuwe chat mag geen oude slagschaduw
+   terugkomen. */
+.sidebar:has(.new-chat-page-panel) .sidebar-footer-tabbar {
+  box-shadow: none;
+}
+
+/* De terug- en sluitknoppen in het hele Ouderportaal gebruiken dezelfde
+   rustige ronde maat als Instellingen. */
+.parent-dashboard-panel .contact-profile-nav-btn,
+.parent-dashboard-panel .contact-profile-close-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+/* Nieuwe chat en Nieuwe groep zijn lichte instellingenpagina's. Oude
+   donkere zoekvelden bleven in ligstand zichtbaar door specifieke regels
+   hoger in het stylesheet. */
+.new-chat-page-panel .search-box,
+.new-chat-page-panel .new-chat-page-search .search-box,
+.new-group-page-panel .new-group-page-search {
+  background: var(--pulse-page-surface-muted);
+  border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
+.new-chat-page-panel .search-box input,
+.new-group-page-panel .new-group-page-search input {
+  color: var(--pulse-page-text);
+  -webkit-text-fill-color: var(--pulse-page-text);
+}
+.new-chat-page-panel .search-box input::placeholder,
+.new-group-page-panel .new-group-page-search input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
 }
 
 /* Een contactprofiel hoort visueel bij Instellingen: dezelfde lichte

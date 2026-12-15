@@ -3015,6 +3015,17 @@ export default function ChatSidebar({
               setParentPortalView('menu');
               return;
             }
+            // Wissel vanuit Meer direct naar het Portaal. closeFooterPanels()
+            // gebruikt voor sheets browser-history; dat liet de WebView eerst
+            // naar Chats terugvallen voordat het Portaal werd gemount.
+            if (moreFooterActive) {
+              setMoreActionsMenuClosing(false);
+              setMoreActionsMenuOpen(false);
+              setParentPortalSheetClosing(false);
+              setParentPortalView('menu');
+              setShowParentDashboard?.(true);
+              return;
+            }
             closeFooterPanels();
             if (parentPortalSheetCloseTimeoutRef.current) {
               window.clearTimeout(parentPortalSheetCloseTimeoutRef.current);
@@ -3046,6 +3057,17 @@ export default function ChatSidebar({
           onClick={() => {
             if (moreActionsSheetVisible) {
               dismissMoreActionsSheet();
+              return;
+            }
+            // Ook de omgekeerde richting is een directe paginawissel. Zo
+            // opent Meer vanuit Ouderportaal altijd Meer opties, zonder een
+            // history-terugstap die de gebruiker op Chats laat belanden.
+            if (parentPortalPageVisible) {
+              setParentPortalSheetClosing(false);
+              setShowParentDashboard?.(false);
+              setParentPortalView('menu');
+              setMoreActionsMenuClosing(false);
+              setMoreActionsMenuOpen(true);
               return;
             }
             closeFooterPanels();

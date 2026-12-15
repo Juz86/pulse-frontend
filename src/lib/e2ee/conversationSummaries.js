@@ -512,7 +512,10 @@ export function applyConversationReactionSummaryToList(
     targetText = '',
   } = {}
 ) {
-  return sortConversationSummaryList(conversations.map((conversation) => {
+  // Een reactie verandert alleen de reactiegegevens van het doelbericht.
+  // Hij is geen nieuw chatbericht: de lijstvolgorde, tijd en zichtbare
+  // voorvertoning blijven dus gekoppeld aan het laatste echte bericht.
+  return conversations.map((conversation) => {
     if (conversation.id !== conversationId) return conversation;
 
     const reactionStillPresent = Boolean(
@@ -544,9 +547,8 @@ export function applyConversationReactionSummaryToList(
             lastReactionReactorId: reactorId,
             lastReactionAt: updatedAt || new Date().toISOString(),
             lastReactionTargetText: resolvedTargetText || null,
-            updatedAt: updatedAt || new Date().toISOString(),
           }
         : buildEmptyConversationReactionSummaryFields()),
     };
-  }));
+  });
 }

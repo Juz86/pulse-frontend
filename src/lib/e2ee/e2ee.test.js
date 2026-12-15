@@ -1308,7 +1308,7 @@ describe('e2ee attachment helpers', () => {
     )[0].lastMessage).toBe('Versleuteld bericht');
   });
 
-  test('applyConversationReactionSummaryToList stores the most recent reaction preview', () => {
+  test('applyConversationReactionSummaryToList preserves the last real-message order', () => {
     expect(applyConversationReactionSummaryToList([
       { id: 'conv-1', updatedAt: '2026-01-01T10:00:00.000Z', lastMessage: 'Hallo' },
       { id: 'conv-2', updatedAt: '2026-01-01T09:00:00.000Z', lastMessage: 'Ander' },
@@ -1321,8 +1321,13 @@ describe('e2ee attachment helpers', () => {
       targetText: 'Hallo',
     })).toEqual([
       {
+        id: 'conv-1',
+        updatedAt: '2026-01-01T10:00:00.000Z',
+        lastMessage: 'Hallo',
+      },
+      {
         id: 'conv-2',
-        updatedAt: '2026-01-01T11:00:00.000Z',
+        updatedAt: '2026-01-01T09:00:00.000Z',
         lastMessage: 'Ander',
         lastReactionMessageId: 'message-2',
         lastReactionEmoji: '❤️',
@@ -1330,7 +1335,6 @@ describe('e2ee attachment helpers', () => {
         lastReactionAt: '2026-01-01T11:00:00.000Z',
         lastReactionTargetText: 'Hallo',
       },
-      { id: 'conv-1', updatedAt: '2026-01-01T10:00:00.000Z', lastMessage: 'Hallo' },
     ]);
   });
 

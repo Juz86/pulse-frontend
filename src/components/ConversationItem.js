@@ -49,17 +49,6 @@ function ConversationItemBase({
     && !conv.isGroup
     && conversationPreview.isCallSummary
     && conversationPreview.callKind === 'missed_incoming';
-  const reactionPreviewText = React.useMemo(() => {
-    if (!conv.lastReactionEmoji || !conv.lastReactionReactorId) return '';
-    const reactorName = conv.lastReactionReactorId === currentUid
-      ? 'Je'
-      : (conv.memberNames?.[conv.lastReactionReactorId] || 'Iemand');
-    const targetText = String(conv.lastReactionTargetText || 'een bericht')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 72);
-    return `${reactorName} reageerde met ${conv.lastReactionEmoji} op: “${targetText || 'een bericht'}”`;
-  }, [conv.lastReactionEmoji, conv.lastReactionReactorId, conv.lastReactionTargetText, conv.memberNames, currentUid]);
   const handleKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -289,8 +278,8 @@ function ConversationItemBase({
                     ? <PhoneEnd className="conv-call-preview-icon conv-call-preview-icon--negative" aria-hidden="true" />
                     : <PhoneOutgoing className="conv-call-preview-icon" aria-hidden="true" />
               )}
-              <span className={`conv-preview-text${reactionPreviewText ? ' conv-reaction-preview' : ''}`}>
-                {reactionPreviewText || conversationPreview.previewText || conv.lastMessage || 'Start een gesprek…'}
+              <span className="conv-preview-text">
+                {conversationPreview.previewText || conv.lastMessage || 'Start een gesprek…'}
               </span>
               {conversationPreview.showRemoteAttachmentBadge && (
                 <>

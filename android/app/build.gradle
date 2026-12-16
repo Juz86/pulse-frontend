@@ -82,7 +82,7 @@ android {
             versionCode 91
             versionName "1.0.35-internal-e2ee"
         } else if (pulseE2eeGeneralAvailability) {
-            versionCode 135
+            versionCode 136
             versionName "1.0.80-e2ee-general"
         }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

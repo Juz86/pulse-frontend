@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ArrowLeftOutline } from './Icons';
+import { PulseBackArrow } from './Icons';
 import PulseIconButton from './PulseIconButton';
 import useSwipeBack from '../hooks/useSwipeBack';
 
@@ -34,7 +34,7 @@ export function ProfilePageShell({
     >
       <div className="contact-profile-topbar">
         <PulseIconButton
-          Icon={ArrowLeftOutline}
+          Icon={PulseBackArrow}
           className="contact-profile-nav-btn"
           label={backLabel}
           title="Terug"

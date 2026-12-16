@@ -155,13 +155,28 @@ public final class PulseE2eeV2Provider {
         );
         byte[] encoded = engine.utf8(requireText(plaintext, "e2ee_plaintext_required"));
         if (store.containsSession(remote)) {
-            return engine.encrypt(store, local, remote, encoded);
+            try {
+                return engine.encrypt(store, local, remote, encoded);
+            } catch (Exception error) {
+                // A stale record can survive in the local index after an
+                // interrupted app update or storage recovery. Only recover
+                // when the server just supplied a new public bundle; preserve
+                // the trusted remote identity while rebuilding the session.
+                if (remoteBundle == null || !isMissingSessionError(error)) throw error;
+                store.clearRemoteSession(remoteUserId, remoteSignalDeviceId);
+                return engine.establishAndEncrypt(store, local, remote, remoteBundle, encoded);
+            }
         }
         if (remoteBundle == null) throw new IllegalArgumentException("e2ee_remote_bundle_required");
         if (remoteBundle.signalDeviceId != remoteSignalDeviceId) {
             throw new IllegalArgumentException("e2ee_remote_device_id_mismatch");
         }
         return engine.establishAndEncrypt(store, local, remote, remoteBundle, encoded);
+    }
+
+    private static boolean isMissingSessionError(Exception error) {
+        String message = String.valueOf(error.getMessage()).toLowerCase();
+        return message.contains("session") && message.contains("not found");
     }
 
     public synchronized String decryptText(

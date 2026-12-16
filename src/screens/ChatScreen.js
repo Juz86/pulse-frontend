@@ -104,6 +104,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [deleteConfirm,  setDeleteConfirm]  = useState(null); // { msgId, isOwn }
   const [showStarredMsgs, setShowStarredMsgs] = useState(false);
   const [showAllStarredMessages, setShowAllStarredMessages] = useState(false);
+  const [hydratedStarredMessages, setHydratedStarredMessages] = useState([]);
+  const [loadingAllStarredMessages, setLoadingAllStarredMessages] = useState(false);
   const [showPulseAdmin, setShowPulseAdmin] = useState(false);
   const [showPulseSystemChat, setShowPulseSystemChat] = useState(false);
   const [showPulseSystemProfile, setShowPulseSystemProfile] = useState(false);
@@ -427,7 +429,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const {
     conversations, setConversations, activeConv, setActiveConv,
     messages, setMessages, loadingConvs, loadingMsgs, hasMore, loadingMore, currentDeviceId,
-    loadConversations, openConversation, deleteConversation, clearConversationHistoryHard, loadMoreMessages,
+    loadConversations, openConversation, deleteConversation, clearConversationHistoryHard, loadMoreMessages, fetchConversationMessages,
     sendMessage, stopTyping, retryMessage, retryAllFailed, toggleReaction,
     sendContactCardToConversation,
     forwardToConv, deleteMessage,
@@ -906,19 +908,76 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       photoURL: contact?.photoURL || '',
     };
   }, [contactsByUid, getContactDisplayName]);
-  const allStarredMessages = useMemo(() => conversations.flatMap((conversation) => {
-    const source = conversation.id === activeConv?.id
-      ? messages
-      : readCachedMessages(user.uid, conversation.id);
-    return source
-      .filter((message) => starredMsgs.includes(message.id))
-      .map((message) => ({
-        conversation,
-        conversationName: getConvName(conversation),
-        senderName: message.senderName || '',
-        message,
-      }));
-  }).sort((left, right) => new Date(right.message.createdAt || 0) - new Date(left.message.createdAt || 0)), [activeConv?.id, conversations, getConvName, messages, starredMsgs, user.uid]);
+  const loadAllStarredMessages = useCallback(async () => {
+    if (!starredMsgs.length) {
+      setHydratedStarredMessages([]);
+      return;
+    }
+
+    setLoadingAllStarredMessages(true);
+    const starredIds = new Set(starredMsgs);
+    const resolved = [];
+
+    // E2EE-v2 slaat de berichtgeschiedenis alleen versleuteld op. Haal voor
+    // het steroverzicht daarom per gesprek de lokale, beveiligde geschiedenis
+    // op in plaats van een leesbare localStorage-cache te gebruiken.
+    for (const conversation of conversations) {
+      let source = conversation.id === activeConv?.id
+        ? messages
+        : (msgCache.current[conversation.id] || readCachedMessages(user.uid, conversation.id));
+      if (!source.some((message) => starredIds.has(message?.id))) {
+        try {
+          // Bewaar alleen in het geheugen; fetchConversationMessages gebruikt
+          // voor E2EE de native versleutelde geschiedenis op dit apparaat.
+          source = await fetchConversationMessages(conversation.id, { limit: 120 });
+          msgCache.current[conversation.id] = source;
+        } catch {
+          // Een niet-beschikbaar gesprek mag de overige sterberichten niet
+          // blokkeren. Het verschijnt zodra de beveiligde historie beschikbaar is.
+        }
+      }
+      source
+        .filter((message) => starredIds.has(message?.id))
+        .forEach((message) => {
+          resolved.push({
+            conversation,
+            conversationName: getConvName(conversation),
+            senderName: message.senderName || '',
+            message,
+          });
+        });
+    }
+
+    setHydratedStarredMessages(resolved);
+    setLoadingAllStarredMessages(false);
+  }, [activeConv?.id, conversations, fetchConversationMessages, getConvName, messages, starredMsgs, user.uid]);
+
+  const allStarredMessages = useMemo(() => {
+    const byMessage = new Map();
+    const add = (item) => {
+      if (!item?.conversation?.id || !item?.message?.id) return;
+      byMessage.set(`${item.conversation.id}:${item.message.id}`, item);
+    };
+
+    conversations.forEach((conversation) => {
+      const source = conversation.id === activeConv?.id
+        ? messages
+        : (msgCache.current[conversation.id] || readCachedMessages(user.uid, conversation.id));
+      source
+        .filter((message) => starredMsgs.includes(message?.id))
+        .forEach((message) => add({
+          conversation,
+          conversationName: getConvName(conversation),
+          senderName: message.senderName || '',
+          message,
+        }));
+    });
+    hydratedStarredMessages.forEach(add);
+
+    return [...byMessage.values()].sort((left, right) => (
+      new Date(right.message.createdAt || 0) - new Date(left.message.createdAt || 0)
+    ));
+  }, [activeConv?.id, conversations, getConvName, hydratedStarredMessages, messages, starredMsgs, user.uid]);
   const browserCall = useBrowserCall({ user, resolvePeer: resolveCallPeer });
   const nativeCallE2eeReady = nativeCallCapabilities.e2eeRequired !== true || e2eeV2QaRuntime.ready;
   const nativeAudioCallingAvailable = nativeCallCapabilities.audio && nativeCallE2eeReady;
@@ -1185,6 +1244,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         onShowAllStarred={(options = {}) => {
           setAllStarredReturnToSettings(Boolean(options.returnToSettings));
           setShowAllStarredMessages(true);
+            void loadAllStarredMessages();
         }}
         onOpenPulseAdmin={() => {
           // Pulse Beheer is a foreground surface. When it is opened from
@@ -1215,6 +1275,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       {showAllStarredMessages && (
         <AllStarredMessagesPanel
           items={allStarredMessages}
+          loading={loadingAllStarredMessages}
           onClose={() => {
             const returnToSettings = allStarredReturnToSettings;
             setShowAllStarredMessages(false);

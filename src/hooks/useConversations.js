@@ -1796,7 +1796,7 @@ export default function useConversations({
     messages, setMessages,
     loadingConvs, loadingMsgs, hasMore, loadingMore, msgOffset, setMsgOffset,
     currentDeviceId,
-    loadConversations, openConversation, deleteConversation, clearConversationHistoryHard, hardDeleteConversation, loadMoreMessages,
+    loadConversations, openConversation, deleteConversation, clearConversationHistoryHard, hardDeleteConversation, loadMoreMessages, fetchConversationMessages,
     sendMessage, sendEditedMessage, stopTyping, retryMessage, retryAllFailed, toggleReaction,
     sendContactCardToConversation,
     forwardToConv, deleteMessage,

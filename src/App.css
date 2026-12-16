@@ -3092,7 +3092,10 @@ font-family: 'Inter', sans-serif;
   border-color:#fbfaff;
 }
 .sidebar--light-home > .sidebar-footer {
-  background:linear-gradient(180deg, rgba(251,250,255,0) 0%, rgba(251,250,255,.96) 42%);
+  /* De knopbalk is zelf al een helder, afgerond oppervlak. Een extra
+     achtergrondverloop erachter oogde op brede telefoons als een grijze
+     slagschaduw en bedekte onnodig de chatlijst. */
+  background:transparent;
 }
 .sidebar-bottom-cluster-backdrop {
   position: absolute;
@@ -21202,6 +21205,235 @@ html.pulse-high-contrast .msg-text {
   }
 }
 
+/* Kind toevoegen volgt de lichte Instellingen-opbouw. De oude
+   ouderportaalregels maakten de toelichting en formulierachtergrond in
+   lichtmodus te donker en daardoor slecht leesbaar. */
+.parent-root--embedded .parent-portal-view--add,
+.parent-dashboard-panel .parent-portal-view--add {
+  gap: 16px;
+}
+
+.parent-root--embedded .parent-portal-view--add .parent-portal-section-header,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-section-header {
+  padding: 2px 4px 0;
+}
+
+.parent-root--embedded .parent-portal-view--add .parent-section-sub,
+.parent-dashboard-panel .parent-portal-view--add .parent-section-sub {
+  color: var(--pulse-page-text-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.parent-root--embedded .parent-portal-view--add .parent-portal-form-card,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-form-card {
+  min-height: 0;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 28px;
+  background: var(--pulse-page-surface);
+  box-shadow: none;
+}
+
+.parent-root--embedded .parent-portal-view--add .parent-portal-helper-text,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-helper-text {
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.parent-root--embedded .parent-portal-view--add .parent-portal-password-toggle,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-password-toggle {
+  color: var(--pulse-page-text-muted);
+}
+
+.parent-root--embedded .parent-portal-view--add .parent-btn-primary:disabled,
+.parent-dashboard-panel .parent-portal-view--add .parent-btn-primary:disabled {
+  opacity: 1;
+  background: #ded7fb;
+  color: #66548f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .parent-root--embedded .parent-portal-view--add .parent-btn-primary:disabled,
+  .parent-dashboard-panel .parent-portal-view--add .parent-btn-primary:disabled {
+    background: #40336b;
+    color: #d3c7f5;
+  }
+}
+
+/* Kind toewijzen is een lichte profielpagina, geen donkere dialoog. */
+.coparent-invite-page-panel .contact-profile-field-label {
+  color: var(--pulse-page-text);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.coparent-invite-page-panel .parent-section-sub {
+  color: var(--pulse-page-text-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.coparent-invite-page-panel .parent-invite-header-btn {
+  min-width: 0;
+  height: 44px;
+  padding: 0 15px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.coparent-invite-page-panel .parent-invite-search-wrap {
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 18px;
+  background: var(--pulse-page-surface);
+  color: var(--pulse-page-text-muted);
+  box-shadow: none;
+}
+
+.coparent-invite-page-panel .parent-invite-search-wrap input {
+  color: var(--pulse-page-text);
+}
+
+.coparent-invite-page-panel .parent-invite-search-wrap input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+
+.coparent-invite-page-panel .parent-invite-contact-list {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  box-shadow: none;
+}
+
+.coparent-invite-page-panel .parent-invite-contact-list .coparent-contact-option,
+.coparent-invite-page-panel .parent-invite-contact-list .coparent-contact-option.selected {
+  border-bottom-color: var(--pulse-page-divider);
+  background: transparent;
+  color: var(--pulse-page-text);
+}
+
+.coparent-invite-page-panel .parent-invite-contact-list .coparent-contact-option:hover,
+.coparent-invite-page-panel .parent-invite-contact-list .coparent-contact-option.selected {
+  background: var(--pulse-page-surface-muted);
+}
+
+.coparent-invite-page-panel .parent-invite-contact-list .coparent-contact-copy span,
+.coparent-invite-page-panel .parent-invite-contact-list .coparent-contact-empty {
+  color: var(--pulse-page-text-muted);
+}
+
+.coparent-invite-page-panel .parent-invite-contact-list .share-contact-page-selection {
+  border-color: var(--pulse-page-divider);
+  color: var(--pulse-page-accent);
+}
+
+/* Mijn kinderen deelt dezelfde lichte, leesbare Pulse-oppervlakken als
+   Instellingen. Oudere donkerpaarse dashboardregels mogen hier in
+   lichtmodus niet doorschemeren. */
+.parent-root--embedded .parent-portal-view--children .parent-child-row,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-row {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-name,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-name {
+  color: var(--pulse-page-text);
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-username,
+.parent-root--embedded .parent-portal-view--children .parent-child-meta,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-username,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-meta {
+  color: var(--pulse-page-text-muted);
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-btn-outline,
+.parent-dashboard-panel .parent-portal-view--children .parent-btn-outline {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-btn-orange,
+.parent-dashboard-panel .parent-portal-view--children .parent-btn-orange {
+  background: #fff3e7;
+  color: #c55a10;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-portal-stack--editing,
+.parent-dashboard-panel .parent-portal-view--children .parent-portal-stack--editing,
+.parent-root--embedded .parent-portal-view--children .parent-child-inline-editor,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-inline-editor {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-portal-stack--editing,
+.parent-dashboard-panel .parent-portal-view--children .parent-portal-stack--editing {
+  overflow: visible;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-inline-editor {
+  border-top-color: var(--pulse-page-divider);
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-inline-editor__copy,
+.parent-root--embedded .parent-portal-view--children .parent-child-inline-editor__hint,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-inline-editor__copy,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-inline-editor__hint {
+  color: var(--pulse-page-text-muted);
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-inline-editor__icon-btn--confirm,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-inline-editor__icon-btn--confirm {
+  background: #e6f8ee;
+  color: #16834b;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-inline-editor__icon-btn--cancel,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-inline-editor__icon-btn--cancel {
+  background: #fff0f3;
+  color: #c2365b;
+}
+
+/* Pauzefuncties blijven op een lichte, duidelijke kaart. Een actieve
+   pauze krijgt een warme maar leesbare status, zonder donkere achtergrond. */
+.parent-root--embedded .parent-portal-view--children .parent-child-pause-options,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-pause-options {
+  gap: 10px;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-pause-option,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-pause-option {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-pause-option.is-paused,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-pause-option.is-paused {
+  border-color: #f4b18d;
+  background: #fff1e8;
+  color: #ae4d16;
+  text-decoration: none;
+}
+
+.parent-root--embedded .parent-portal-view--children .parent-child-pause-option:disabled,
+.parent-dashboard-panel .parent-portal-view--children .parent-child-pause-option:disabled {
+  opacity: .64;
+}
+
 /* Een softwaretoetsenbord is tijdelijk de onderste bediening. De
    app-footer mag dan niet erboven zweven (en de zoeklijst bedekken), maar
    verdwijnt achter het toetsenbord. De reserveruimte verdwijnt tegelijk
@@ -22251,6 +22483,10 @@ html.pulse-platform-android .pulse-admin-content {
   text-align:left;
   cursor:pointer;
 }
+.settings-notifications-card {
+  /* Laat iconen, tekst en de status nooit tegen de kaartgrens plakken. */
+  padding-inline: clamp(18px, 4vw, 24px);
+}
 .settings-notification-choice:last-child { border-bottom:0; }
 .settings-notification-choice-description { display:block; margin-top:3px; color:var(--text3); font-size:12px; font-weight:400; line-height:1.4; }
 .settings-notification-choice-state { margin-left:auto; color:var(--text3); font-size:13px; font-weight:700; }
@@ -22488,10 +22724,21 @@ html.pulse-platform-android .pulse-system-profile-content {
     box-shadow: none;
   }
 
-  /* Profielpagina's zijn een voorgrondsscherm. Laat hun achtergrond de
-     volledige breedte bedekken, zodat het vorige gesprek niet zichtbaar
-     blijft in de gereserveerde navigatiestrook. De inhoud zelf houdt rechts
-     wel veilige afstand tot de Android-knoppen. */
+}
+
+/* Alleen een kleine telefoon heeft in ligstand een enkel scherm voor een
+   profielpagina nodig. Tablets behouden hun gesplitste chatindeling: de
+   instellingen blijven dan links, naast het chatvenster. */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 767px) {
+  /* Eén bron voor de Android-navigatierail op telefoons in ligstand. Elke
+     Pulse-pagina loopt hier visueel op aan; de kleur volgt automatisch de
+     lichte of donkere apparaatmodus, nooit een oude paarse pagina-achtergrond. */
+  html.pulse-platform-android .app-root::after {
+    background: var(--pulse-page-bg);
+    border: 0;
+    box-shadow: none;
+  }
+
   html.pulse-platform-android .contact-profile-panel.profile-page-shell--scroll {
     left: 0;
     right: 0;
@@ -22544,6 +22791,17 @@ html.pulse-platform-android .pulse-system-profile-content {
   color: var(--pulse-page-text);
   box-shadow: none;
 }
+.settings-profile-page .contact-profile-close-btn,
+.more-actions-page .contact-profile-close-btn {
+  width: 50px;
+  min-width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .settings-profile-page .contact-profile-card,
 .more-actions-page .contact-profile-card {
   border-color: var(--pulse-page-divider);
@@ -22582,6 +22840,24 @@ html.pulse-platform-android .pulse-system-profile-content {
   background: #fff7fa;
   border-color: #f6d9e2;
 }
+
+/* Meer opties blijft bewust vlak: de lijstkaart krijgt geen zwevende
+   paarse/grijze schaduw langs de randen of onderkant. */
+.more-actions-page .contact-profile-card {
+  box-shadow: none;
+}
+
+/* Privacy is een vlak instellingenformulier: selecties, accountkiezer en
+   opslaanactie gebruiken randen voor hiërarchie, nooit paarse/grijze gloed. */
+.privacy-page-panel .contact-profile-card,
+.privacy-page-panel .contact-profile-field,
+.privacy-page-panel .privacy-account-picker-trigger,
+.privacy-page-panel .privacy-account-picker-menu,
+.privacy-page-panel .profile-settings-action,
+.privacy-page-panel .btn-primary {
+  box-shadow: none;
+}
+
 .settings-profile-page .contact-profile-hero--main {
   border-color: var(--pulse-page-divider);
   background: var(--pulse-page-surface);
@@ -22653,6 +22929,29 @@ html.pulse-platform-android .pulse-system-profile-content {
 .settings-profile-page .contact-profile-row-button.danger .contact-profile-row-icon {
   background: #fff0f4;
   color: #c2365b;
+}
+
+/* Destructive actions in a contact profile deliberately use the exact same
+   quiet warning treatment as Uitloggen and Account verwijderen in
+   Instellingen. This makes irreversible actions recognisable without making
+   the rest of a contact profile look like an error state. */
+.contact-profile-page-panel .contact-profile-card--profile-danger {
+  background: #fff7fa;
+  border-color: #f6d9e2;
+  box-shadow: none;
+}
+.contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger {
+  color: #c2365b;
+}
+.contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger + .contact-profile-row-button.danger {
+  border-top-color: #f6d9e2;
+}
+.contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger .contact-profile-row-icon {
+  background: #fff0f4;
+  color: #c2365b;
+}
+.contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger .contact-profile-row-arrow {
+  color: #776a8f;
 }
 
 /* Parent Portal and every embedded child page use the same surfaces. */
@@ -22992,6 +23291,26 @@ html.pulse-platform-android .pulse-system-profile-content {
   color: var(--pulse-page-text-muted);
 }
 
+/* Verzoeken gebruikt dezelfde duidelijke keuzeknoppen als de rest van
+   Instellingen: rustig contrast voor de inactieve tab en altijd wit op de
+   paarse geselecteerde tab, ook nadat het paginathema is toegepast. */
+.friend-requests-page-panel .friend-requests-tab {
+  min-height: 54px;
+  font-family: var(--font-primary);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pulse-page-text-muted);
+}
+.friend-requests-page-panel .friend-requests-tab.active {
+  color: #fff;
+  background: linear-gradient(135deg, #7c6fff 0%, #a855f7 100%);
+  box-shadow: 0 8px 18px rgba(112, 76, 232, .28), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.friend-requests-page-panel .friend-requests-tab:hover:not(.active) {
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-accent-soft);
+}
+
 .new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result {
   border-top-color: var(--pulse-page-divider);
 }
@@ -23147,7 +23466,7 @@ html.pulse-platform-android .pulse-system-profile-content {
 .contact-profile-page-panel .contact-profile-quick-card {
   border-color: var(--pulse-page-divider);
   background: var(--pulse-page-surface);
-  box-shadow: var(--pulse-page-shadow);
+  box-shadow: none;
 }
 
 .contact-profile-page-panel .contact-profile-subtitle,
@@ -23170,6 +23489,14 @@ html.pulse-platform-android .pulse-system-profile-content {
 .contact-profile-page-panel .contact-profile-quick-card,
 .contact-profile-page-panel .contact-profile-quick-icon {
   color: var(--pulse-page-text);
+}
+
+/* Beide relatiekeuzes blijven als keuze herkenbaar. Alleen de gekozen
+   chip vult paars; de andere behoudt een dunne lila omranding. */
+.contact-profile-page-panel .contact-profile-relation-options .label-chip:not(.active) {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  color: var(--pulse-page-text-muted);
 }
 
 .contact-profile-page-panel .contact-profile-card--profile-actions .contact-profile-row-button + .contact-profile-row-button,

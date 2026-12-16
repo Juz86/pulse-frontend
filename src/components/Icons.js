@@ -70,6 +70,44 @@ export const Forward = ({ style, ...props }) => (
 );
 export { MdArrowBack       as ArrowLeft }    from 'react-icons/md';
 export { MdOutlineArrowBack as ArrowLeftOutline } from 'react-icons/md';
+/* De standaard Material-pijl oogt op sommige Android-WebViews als een
+   rechthoekig blok. Deze dunne, eigen Pulse-pijl blijft in iedere ronde
+   terugknop optisch gelijk — telefoon, tablet, licht en donker. */
+export const PulseBackArrow = ({ size = 24, style, ...props }) => (
+  <svg
+    {...props}
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={style}
+  >
+    <path d="M15 5 8 12l7 7" />
+    <path d="M8 12h10" />
+  </svg>
+);
+/* Houd de sluitknop even licht en precies als de eigen terugknop.  Material's
+   gevulde kruis wordt op sommige Android-WebViews te zwaar en hoekig. */
+export const PulseCloseIcon = ({ size = 24, style, ...props }) => (
+  <svg
+    {...props}
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    style={style}
+  >
+    <path d="m7 7 10 10" />
+    <path d="m17 7-10 10" />
+  </svg>
+);
 export { MdChevronRight    as ChevronRight } from 'react-icons/md';
 export { MdFormatListBulleted as List }      from 'react-icons/md';
 export { MdAlternateEmail  as AtSign }       from 'react-icons/md';

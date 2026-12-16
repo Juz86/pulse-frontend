@@ -244,6 +244,20 @@ public final class PulseSignalProtocolStore implements SignalProtocolStore {
         saveRemoteDeviceIndex(devices);
     }
 
+    /**
+     * Removes only the local session record for a remote Signal address.
+     *
+     * The remote identity and device binding deliberately remain intact. This
+     * is used for the narrow case where libsignal reports a missing session
+     * even though our local session index still contains the device. Dropping
+     * the identity here would silently weaken an identity-change check.
+     */
+    public synchronized void clearRemoteSession(String remoteUserId, int signalDeviceId) {
+        String user = requireOpaqueId(remoteUserId, "e2ee_remote_user_id_invalid");
+        requireSignalDeviceId(signalDeviceId);
+        deleteSession(new SignalProtocolAddress(user, signalDeviceId));
+    }
+
     public synchronized List<RemoteDevice> listSessionDevices(String remoteUserId) {
         String user = requireOpaqueId(remoteUserId, "e2ee_remote_user_id_invalid");
         List<RemoteDevice> active = new ArrayList<>();

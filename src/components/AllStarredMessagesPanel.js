@@ -3,7 +3,7 @@ import { Search, StarOutline, XIcon } from './Icons';
 import { formatTime } from '../utils';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
 
-export default function AllStarredMessagesPanel({ items = [], onClose, onOpenMessage }) {
+export default function AllStarredMessagesPanel({ items = [], loading = false, onClose, onOpenMessage }) {
   const [query, setQuery] = useState('');
   const matches = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -24,7 +24,7 @@ export default function AllStarredMessagesPanel({ items = [], onClose, onOpenMes
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Zoeken in berichten met ster" aria-label="Zoeken in berichten met ster" />
       </div>
       <div className="all-starred-panel__list">
-        {!matches.length ? <p className="all-starred-panel__empty">Nog geen berichten met ster.</p> : matches.map((item) => (
+        {loading ? <p className="all-starred-panel__empty">Berichten met ster laden…</p> : !matches.length ? <p className="all-starred-panel__empty">Nog geen berichten met ster.</p> : matches.map((item) => (
           <button key={`${item.conversation.id}:${item.message.id}`} type="button" className="all-starred-panel__item" onClick={() => onOpenMessage(item)}>
             <span className="all-starred-panel__meta"><strong>{item.conversationName}</strong><time>{formatTime(item.message.createdAt)}</time></span>
             <span className="all-starred-panel__text">{getMessageDisplayText(item.message)}</span>

@@ -1,7 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowLeft, ArrowRight, Block, List, User, MagicEdit, Storage, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowLeft, ArrowRight, Block, List, User, MagicEdit, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
@@ -10,7 +10,6 @@ import UserAvatar from '../components/UserAvatar';
 import ConversationList from './ConversationList';
 import ParentDashboard from '../screens/ParentDashboard';
 import { formatConversationListTime, getInitials, HISTORY_RETENTION_OPTIONS, normalizeHistoryRules } from '../utils';
-import { clearPulseSafeCache, formatStorageBytes, getPulseStorageReport } from '../services/storageManagement';
 import { resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
 import chatDefaultPattern from '../assets/chatachtergrond.jpeg';
 
@@ -414,11 +413,7 @@ export default function ChatSidebar({
   const [pendingPhoto, setPendingPhoto] = useState(null);
   const [settingsNameEditing, setSettingsNameEditing] = useState(false);
   const [requestsReturnToSettings, setRequestsReturnToSettings] = useState(false);
-  const [storageReport, setStorageReport] = useState(null);
-  const [storageLoading, setStorageLoading] = useState(false);
-  const [storageClearing, setStorageClearing] = useState(false);
-  const [storageMessage, setStorageMessage] = useState('');
-  const [showClearCacheConfirm, setShowClearCacheConfirm] = useState(false);
+  const [unblockConfirmContact, setUnblockConfirmContact] = useState(null);
   const [largeTextEnabled, setLargeTextEnabled] = useState(() => localStorage.getItem(`pulse_large_text_${user?.uid || 'guest'}`) === '1');
   const [highContrastEnabled, setHighContrastEnabled] = useState(() => localStorage.getItem(`pulse_high_contrast_${user?.uid || 'guest'}`) === '1');
   const moreActionsMenuRef = useRef(null);
@@ -437,23 +432,6 @@ export default function ChatSidebar({
   const parentPortalHistoryPushedRef = useRef(false);
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
-  const refreshStorageReport = useCallback(async () => {
-    setStorageLoading(true);
-    try {
-      setStorageReport(await getPulseStorageReport());
-    } catch (_) {
-      setStorageMessage('Opslag kan op dit apparaat niet volledig worden gemeten.');
-    } finally {
-      setStorageLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!showProfile || profileTab !== 'storage') return;
-    setStorageMessage('');
-    refreshStorageReport();
-  }, [profileTab, refreshStorageReport, showProfile]);
-
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('pulse-large-text', largeTextEnabled);
@@ -465,22 +443,6 @@ export default function ChatSidebar({
     root.classList.toggle('pulse-high-contrast', highContrastEnabled);
     localStorage.setItem(`pulse_high_contrast_${user?.uid || 'guest'}`, highContrastEnabled ? '1' : '0');
   }, [highContrastEnabled, user?.uid]);
-
-  const clearSafeCache = useCallback(async () => {
-    setStorageClearing(true);
-    try {
-      const clearedBytes = await clearPulseSafeCache();
-      setStorageMessage(clearedBytes > 0
-        ? `${formatStorageBytes(clearedBytes)} cache opgeruimd. Berichten en E2EE-sleutels zijn behouden.`
-        : 'Er was geen tijdelijke cache om op te ruimen. Berichten en E2EE-sleutels zijn behouden.');
-      await refreshStorageReport();
-    } catch (_) {
-      setStorageMessage('Cache opruimen is niet gelukt. Je berichten en E2EE-sleutels zijn niet gewijzigd.');
-    } finally {
-      setStorageClearing(false);
-      setShowClearCacheConfirm(false);
-    }
-  }, [refreshStorageReport]);
 
   useEffect(() => {
     if (!callHistoryMenuOpen) return undefined;
@@ -536,7 +498,7 @@ export default function ChatSidebar({
   const requestsSheetVisible = showFriendRequestsPanel || requestsSheetClosing;
   const contactSheetVisible = !!contactMenu;
   const conversationSheetVisible = !!convActionsSheet;
-  const embeddedSettingsActive = showProfile && (profileTab === 'overview' || profileTab === 'account' || profileTab === 'geschiedenis' || profileTab === 'styling' || profileTab === 'geblokkeerd' || profileTab === 'notifications' || profileTab === 'storage' || profileTab === 'accessibility');
+  const embeddedSettingsActive = showProfile && (profileTab === 'overview' || profileTab === 'account' || profileTab === 'geschiedenis' || profileTab === 'styling' || profileTab === 'geblokkeerd' || profileTab === 'notifications' || profileTab === 'accessibility');
   const settingsSheetVisible = embeddedSettingsActive || profileSheetClosing;
   const settingsProfilePageVisible = embeddedSettingsActive && profileTab === 'overview';
   const accountProfilePageVisible = embeddedSettingsActive && profileTab === 'account';
@@ -544,22 +506,35 @@ export default function ChatSidebar({
   const stylingProfilePageVisible = embeddedSettingsActive && profileTab === 'styling';
   const blockedProfilePageVisible = embeddedSettingsActive && profileTab === 'geblokkeerd';
   const notificationsProfilePageVisible = embeddedSettingsActive && profileTab === 'notifications';
-  const storageProfilePageVisible = embeddedSettingsActive && profileTab === 'storage';
   const accessibilityProfilePageVisible = embeddedSettingsActive && profileTab === 'accessibility';
   const parentPortalPageVisible = showParentDashboard || parentPortalSheetClosing;
   const contactActionsPageVisible = contactSheetVisible;
   const conversationActionsPageVisible = conversationSheetVisible;
+  // Every full-page surface below uses the light Pulse page theme. Keep the
+  // native Android bars in that same theme too; otherwise the landscape
+  // navigation rail falls back to the dark app colour beside a light page.
+  const lightNativeChromeActive = embeddedSettingsActive
+    || parentPortalPageVisible
+    || moreActionsSheetVisible
+    || newChatSheetVisible
+    || shareContactPageVisible
+    || addContactSheetVisible
+    || newGroupSheetVisible
+    || requestsSheetVisible;
   useEffect(() => {
-    if (!embeddedSettingsActive) return undefined;
-    // De instellingenpagina heeft een lichte bovenkant. Vraag Android daarom
-    // om donkere statusbalkiconen, anders verdwijnen tijd/wifi/batterij.
+    if (!lightNativeChromeActive) return undefined;
+    // Lichte Pulse-pagina's lopen ook door in Androids status- en
+    // navigatierail. Donkere iconen houden tijd, wifi en de systeemknoppen
+    // vervolgens leesbaar, zowel staand als in ligstand.
     setNativeSystemBars({
       statusBarColor: '#fbfaff',
+      navigationBarColor: '#fbfaff',
       lightStatusIcons: true,
+      lightNavigationIcons: true,
     });
     return () => { resetNativeSystemBars(); };
-  }, [embeddedSettingsActive]);
-  const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || notificationsProfilePageVisible || storageProfilePageVisible || accessibilityProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
+  }, [lightNativeChromeActive]);
+  const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || notificationsProfilePageVisible || accessibilityProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
   const profileSections = useMemo(() => ([
     { id: 'styling', icon: <Palette size={18} aria-hidden="true" />, label: 'Vormgeving', description: 'Chatachtergrond en sfeer' },
     { id: 'geblokkeerd', icon: <Block size={18} aria-hidden="true" />, label: 'Geblokkeerd', description: 'Beheer geblokkeerde contacten' },
@@ -598,7 +573,7 @@ export default function ChatSidebar({
     borderRadius: 18,
     border: '1px solid rgba(140, 122, 214, 0.14)',
     background: 'linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(244,239,255,.96) 100%)',
-    boxShadow: '0 10px 22px rgba(106, 87, 180, 0.08)',
+    boxShadow: 'none',
     color: '#241741',
     padding: '0 44px 0 14px',
     fontSize: '14px',
@@ -744,17 +719,6 @@ export default function ChatSidebar({
           <button
             type="button"
             className="contact-profile-row-button"
-            onClick={() => setProfileTab?.('storage')}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true"><Storage size={18} /></span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Opslag</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
-          <button
-            type="button"
-            className="contact-profile-row-button"
             onClick={() => setProfileTab?.('accessibility')}
           >
             <span className="contact-profile-row-icon" aria-hidden="true"><Accessibility size={18} /></span>
@@ -820,7 +784,6 @@ export default function ChatSidebar({
             type="button"
             className="contact-profile-row-button danger"
             onClick={() => {
-              closeProfileOverviewSheet();
               onRequestSettingsLogout?.();
             }}
           >
@@ -924,16 +887,6 @@ export default function ChatSidebar({
           onEnterConversationSelection?.();
         },
       }] : []),
-      {
-        id: 'dnd',
-        icon: dnd ? <Bell size={18} aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />,
-        label: `Meldingen ${dnd ? 'aan' : 'uit'}`,
-        description: dnd ? 'Schakel meldingen weer in.' : 'Schakel meldingen tijdelijk uit.',
-        danger: !dnd,
-        onClick: () => {
-          onToggleDnd();
-        },
-      },
     ];
 
     return (
@@ -954,7 +907,7 @@ export default function ChatSidebar({
             title="Sluiten"
             onClick={dismissMoreActionsSheet}
           >
-            <XIcon size={20} aria-hidden="true" />
+            <PulseCloseIcon size={22} aria-hidden="true" />
           </button>
         )}
       >
@@ -996,7 +949,7 @@ export default function ChatSidebar({
           title="Sluiten"
           onClick={() => navigateBackToMoreActions(closeNewChatSheet)}
         >
-          <XIcon size={20} aria-hidden="true" />
+          <PulseCloseIcon size={22} aria-hidden="true" />
         </button>
       )}
     >
@@ -1346,7 +1299,7 @@ export default function ChatSidebar({
           title="Sluiten"
           onClick={returnFromRequests}
         >
-          <XIcon size={20} aria-hidden="true" />
+          <PulseCloseIcon size={22} aria-hidden="true" />
         </button>
       )}
     >
@@ -1484,7 +1437,7 @@ export default function ChatSidebar({
             title="Sluiten"
             onClick={closeContactActionsSheet}
           >
-            <XIcon size={20} aria-hidden="true" />
+            <PulseCloseIcon size={22} aria-hidden="true" />
           </button>
         )}
       >
@@ -1545,7 +1498,7 @@ export default function ChatSidebar({
             title="Sluiten"
             onClick={closeConvActionsSheet}
           >
-            <XIcon size={20} aria-hidden="true" />
+            <PulseCloseIcon size={22} aria-hidden="true" />
           </button>
         )}
       >
@@ -1574,7 +1527,7 @@ export default function ChatSidebar({
           title="Sluiten"
           onClick={() => setProfileTab?.('overview')}
         >
-          <XIcon size={20} aria-hidden="true" />
+          <PulseCloseIcon size={22} aria-hidden="true" />
         </button>
       )}
     >
@@ -1640,7 +1593,7 @@ export default function ChatSidebar({
           title="Sluiten"
           onClick={() => setProfileTab?.('overview')}
         >
-          <XIcon size={20} aria-hidden="true" />
+          <PulseCloseIcon size={22} aria-hidden="true" />
         </button>
       )}
     >
@@ -1664,86 +1617,6 @@ export default function ChatSidebar({
     </section>,
     'settings-notifications-page',
   );
-  const renderSettingsStorageSheet = () => {
-    const report = storageReport || {
-      totalBytes: 0,
-      mediaBytes: 0,
-      cacheBytes: 0,
-      chatDataBytes: 0,
-    };
-    const storageRows = [
-      {
-        key: 'media',
-        label: 'Media',
-        description: 'Foto’s, video’s en audio die tijdelijk lokaal beschikbaar zijn.',
-        value: report.mediaBytes,
-      },
-      {
-        key: 'cache',
-        label: 'Cache',
-        description: 'Herbouwbare tijdelijke bestanden voor sneller laden.',
-        value: report.cacheBytes,
-      },
-      {
-        key: 'chat',
-        label: 'Chatdata',
-        description: 'Lokale appdata, waaronder je beveiligde chatopslag.',
-        value: report.chatDataBytes,
-      },
-    ];
-
-    return renderSettingsSubpageShell(
-      'Opslag',
-      'Bekijk welke ruimte Pulse lokaal gebruikt en ruim alleen tijdelijke cache veilig op.',
-      <>
-        <section className="storage-page-section">
-          <div className="storage-total-card">
-            <span className="storage-total-label">Lokale Pulse-opslag</span>
-            <strong>{storageLoading ? 'Berekenen…' : formatStorageBytes(report.totalBytes)}</strong>
-            <span>De schatting komt uit de beveiligde appopslag op dit apparaat.</span>
-          </div>
-        </section>
-        <section className="storage-page-section">
-          <div className="storage-breakdown-card">
-            {storageRows.map((row) => (
-              <div className="storage-breakdown-row" key={row.key}>
-                <div>
-                  <div className="storage-breakdown-title">{row.label}</div>
-                  <div className="storage-breakdown-description">{row.description}</div>
-                </div>
-                <strong>{storageLoading ? '…' : formatStorageBytes(row.value)}</strong>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section className="storage-page-section">
-          <div className="storage-safe-card">
-            <div className="storage-safe-title">Veilig cache opruimen</div>
-            <p>Hiermee worden uitsluitend tijdelijke cachebestanden verwijderd. Berichten, concepten, accountgegevens en E2EE-sleutels blijven behouden.</p>
-            <button
-              type="button"
-              className="btn-secondary storage-clear-button"
-              disabled={storageLoading || storageClearing}
-              onClick={() => setShowClearCacheConfirm(true)}
-            >
-              <Trash2 size={17} aria-hidden="true" />
-              {storageClearing ? 'Cache opruimen…' : 'Cache opruimen'}
-            </button>
-            <button
-              type="button"
-              className="storage-refresh-button"
-              disabled={storageLoading || storageClearing}
-              onClick={refreshStorageReport}
-            >
-              Opslag opnieuw meten
-            </button>
-            {storageMessage && <div className="profile-settings-inline-message profile-settings-inline-message--stacked is-success">{storageMessage}</div>}
-          </div>
-        </section>
-      </>,
-      'settings-storage-page',
-    );
-  };
   const renderSettingsAccessibilitySheet = () => renderSettingsSubpageShell(
     'Toegankelijkheid',
     'Pas Pulse aan voor beter leesbare en duidelijkere bediening.',
@@ -1907,7 +1780,13 @@ export default function ChatSidebar({
                             <div className="blocked-contact-name-responsive profile-settings-contact-name">{c.displayName || c.email}</div>
                             {c.email && <div className="profile-settings-contact-email">{c.email}</div>}
                           </div>
-                          <button type="button" className="profile-settings-inline-btn" onClick={() => onUnblockContact?.(c.uid)}>Deblokkeren</button>
+                          <button
+                            type="button"
+                            className="profile-settings-inline-btn"
+                            onClick={() => setUnblockConfirmContact(c)}
+                          >
+                            Deblokkeren
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -3871,20 +3750,20 @@ export default function ChatSidebar({
       {stylingProfilePageVisible ? renderSettingsStylingSheet() : null}
       {blockedProfilePageVisible ? renderSettingsBlockedSheet() : null}
       {notificationsProfilePageVisible ? renderSettingsNotificationsSheet() : null}
-      {storageProfilePageVisible ? renderSettingsStorageSheet() : null}
       {accessibilityProfilePageVisible ? renderSettingsAccessibilitySheet() : null}
-      {showClearCacheConfirm && (
+      {unblockConfirmContact && (
         <PulseConfirmSheet
-          title="Tijdelijke cache opruimen?"
-          description="Alleen tijdelijke cachebestanden worden verwijderd. Berichten, concepten en E2EE-sleutels blijven behouden."
-          onClose={() => !storageClearing && setShowClearCacheConfirm(false)}
+          title={`Wilt u ${unblockConfirmContact.displayName || unblockConfirmContact.email} deblokkeren?`}
+          onClose={() => setUnblockConfirmContact(null)}
+          tone="success"
           actions={[{
-            label: 'Cache opruimen',
-            pendingLabel: 'Cache opruimen…',
-            tone: 'danger',
-            icon: Trash2,
-            disabled: storageClearing,
-            onSelect: clearSafeCache,
+            label: 'Deblokkeren',
+            pendingLabel: 'Deblokkeren…',
+            tone: 'primary',
+            onSelect: async () => {
+              await onUnblockContact?.(unblockConfirmContact.uid);
+              setUnblockConfirmContact(null);
+            },
           }]}
         />
       )}
@@ -4526,14 +4405,6 @@ export default function ChatSidebar({
                     label: 'Chats selecteren',
                     onClick: () => { closeMoreActionsSheet(); setActiveTab('chats'); onEnterConversationSelection?.(); },
                   }] : []),
-                  {
-                    key: 'dnd',
-                    icon: dnd ? <Bell size={18} aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />,
-                    label: `Meldingen ${dnd ? 'aan' : 'uit'}`,
-                    danger: !dnd,
-                    onClick: () => { onToggleDnd(); },
-                    active: dnd,
-                  },
                 ])
               )}
             </div>

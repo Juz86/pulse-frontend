@@ -103,6 +103,11 @@ public class PulseSignalProtocolStoreTest {
             bobAddress,
             reply
         ));
+
+        byte[] trustedBobIdentity = aliceStore.getIdentity(bobAddress).serialize();
+        aliceStore.clearRemoteSession("bob", 2);
+        assertFalse(aliceStore.containsSession(bobAddress));
+        assertArrayEquals(trustedBobIdentity, aliceStore.getIdentity(bobAddress).serialize());
     }
 
     private static final class MemoryRecordStorage implements PulseE2eeRecordStorage {

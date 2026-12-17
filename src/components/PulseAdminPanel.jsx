@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import usePageCloseAnimation from '../hooks/usePageCloseAnimation';
 import { BACKEND_URL } from '../services/socket';
 import { PulseBackArrow, Calendar, Campaign, Check, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
 
@@ -46,6 +47,7 @@ function splitIllustrationInstruction(body) {
 }
 
 export default function PulseAdminPanel({ user, onClose, onPublished }) {
+  const { isClosing, closePage } = usePageCloseAnimation(onClose);
   const [access, setAccess] = useState(null);
   const [type, setType] = useState('tip');
   const [prompt, setPrompt] = useState('');
@@ -468,12 +470,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       returnToAdminHome();
       return;
     }
-    onClose();
+    closePage();
   };
 
   if (access === null) return <main className="chat-main"><div className="empty-state">Pulse Beheer laden…</div></main>;
   if (!access) return <main className="chat-main"><div className="empty-state">Geen toegang tot Pulse Beheer.</div></main>;
-  return <section className="chat-main pulse-admin-panel" aria-label="Pulse Beheer">
+  return <section className={`chat-main pulse-admin-panel pulse-navigation pulse-navigation--page${isClosing ? ' is-closing' : ''}`} aria-label="Pulse Beheer">
     <header className="pulse-admin-hero">
       <button type="button" className="pulse-hero-back" onClick={handleHeroBack} aria-label={section !== 'announcements' || draft ? 'Terug naar Pulse Beheer' : 'Terug naar chats'}><PulseBackArrow size={24} /></button>
       <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />

@@ -3991,13 +3991,28 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   padding-bottom:6px;
   scroll-padding-bottom:6px;
 }
-/* Houd de laatste rij volledig boven de vaste tabbar bereikbaar. De tabbar
-   blijft visueel boven de lijst zweven, terwijl de extra scrollruimte ook de
-   onderste safe area van mobiele apparaten meeneemt. */
-.sidebar > .conv-list {
+/* Chatoverzicht loopt visueel tot de vaste footer. Anders ontstaat onder de
+   laatste chat onnodige lege ruimte. De footer zelf is de harde, ondoorzichtige
+   begrenzing; er wordt dus geen tweede footerreserve in de lijst gezet. */
+.sidebar--light-home > .conv-list {
   margin-bottom: 0;
-  padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
-  scroll-padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+/* Contacten gebruikt dezelfde vaste footergrens als Chatoverzicht en
+   Oproepen. Houd dit expliciet bij de contactlijst, zodat een latere
+   contact-specifieke padding de lijst niet opnieuw onder de footer duwt. */
+.sidebar--light-home > .conv-list.contacts-conv-list {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+/* Nieuwe chat volgt dezelfde scrollgrens als Chats. De contactlijst loopt
+   onder de vaste footer door, zonder een lege reserve onder de laatste rij. */
+.sidebar--light-home .new-chat-page-directory .new-chat-page-contact-list {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
 }
 .conv-list--chats {
   box-sizing:border-box;
@@ -21196,6 +21211,28 @@ html.pulse-high-contrast .msg-text {
   }
 }
 
+/* Instellingen gebruikt geen glazen footerlaag: een transparante/blurred
+   balk liet op lichte pagina's een grijze waas achter rondom de footer. */
+.sidebar--settings-open > .sidebar-footer {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
+    background: var(--pulse-page-surface);
+  }
+}
+
 /* Een telefoon kan in ligstand breder dan 768 CSS-pixels worden, maar houdt
    een lage WebView. Baseer de statusbalkreserve daarom op de hoogte, niet
    op de breedte. Zonder deze reserve tekenden tijd en statusiconen over het
@@ -21206,6 +21243,32 @@ html.pulse-high-contrast .msg-text {
     padding-top: calc(14px + var(--pulse-android-status-inset));
     padding-bottom: 12px;
   }
+}
+
+/* Nieuwe groep volgt dezelfde harde footergrens als Nieuwe chat: de
+   deelnemerslijst krijgt geen eigen reserve onder de laatste rij. Daardoor
+   verdwijnt een volgende deelnemer achter de vaste footer, zonder lege ruimte. */
+.new-group-page-panel .new-group-page-list-scroll {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+/* Nieuwe groep: scheid deelnemers alleen binnen hun inhoudszone. De lijn
+   start bij de naam naast de avatar en eindigt direct na de selectiecirkels,
+   in plaats van over de volledige zijbalkbreedte te lopen. */
+.new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result {
+  position: relative;
+  border-top-color: transparent;
+}
+.new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 96px;
+  right: 8px;
+  height: 1px;
+  background: var(--pulse-page-divider);
+  pointer-events: none;
 }
 
 /* ── Eén terugknop voor heel Pulse ──────────────────────────────────────
@@ -21286,6 +21349,18 @@ html.pulse-high-contrast .msg-text {
   gap: 16px;
 }
 
+/* Kind toevoegen is a page, not a second dark panel inside the page. Keep
+   the surrounding surface transparent so the white form card remains the
+   single visual container. */
+.parent-dashboard-panel .parent-dashboard-content-card--add {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
 .parent-root--embedded .parent-portal-view--add .parent-portal-section-header,
 .parent-dashboard-panel .parent-portal-view--add .parent-portal-section-header {
   padding: 2px 4px 0;
@@ -21293,7 +21368,7 @@ html.pulse-high-contrast .msg-text {
 
 .parent-root--embedded .parent-portal-view--add .parent-section-sub,
 .parent-dashboard-panel .parent-portal-view--add .parent-section-sub {
-  color: var(--pulse-page-text-muted);
+  color: var(--pulse-page-text);
   font-size: 15px;
   font-weight: 500;
   line-height: 1.55;
@@ -23262,6 +23337,114 @@ html.pulse-platform-android .pulse-system-profile-content {
   padding-bottom: 14px;
 }
 
+/* Nieuwe chat gebruikt dezelfde zoekinteractie als Chatoverzicht: de ronde
+   knop rechtsboven opent een zoekveld dat over de kop uitschuift. */
+.new-chat-page-panel .contact-profile-topbar {
+  position: relative;
+}
+.new-group-page-panel .contact-profile-topbar {
+  position: relative;
+}
+.new-group-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.new-chat-header-search {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 14px;
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-bg);
+  animation: pulse-new-chat-search-in .18s ease-out both;
+}
+.new-chat-header-search input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+}
+.new-chat-header-search input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+.new-chat-header-search-close {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+  box-shadow: none;
+}
+.new-chat-search-error {
+  margin: 0 0 12px;
+  color: #c2365b;
+  font-size: 14px;
+  font-weight: 650;
+}
+@keyframes pulse-new-chat-search-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.new-group-header-search {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 14px;
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-bg);
+  animation: pulse-new-chat-search-in .18s ease-out both;
+}
+.new-group-header-search input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+}
+.new-group-header-search input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+.new-group-header-search-close {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+  box-shadow: none;
+}
+
 .new-chat-page-panel .contact-profile-heading,
 .add-contact-page-panel .contact-profile-heading,
 .new-group-page-panel .contact-profile-heading,
@@ -23498,7 +23681,11 @@ html.pulse-platform-android .pulse-system-profile-content {
    donkere zoekvelden bleven in ligstand zichtbaar door specifieke regels
    hoger in het stylesheet. */
 .new-chat-page-panel .search-box,
-.new-chat-page-panel .new-chat-page-search .search-box,
+.new-chat-page-panel .new-chat-page-search .search-box {
+  background: transparent;
+  border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
 .new-group-page-panel .new-group-page-search {
   background: var(--pulse-page-surface-muted);
   border-color: var(--pulse-page-divider);

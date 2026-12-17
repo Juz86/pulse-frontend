@@ -399,6 +399,8 @@ export default function ChatSidebar({
   const [shareContactSearch, setShareContactSearch] = useState('');
   const [newGroupContactSearch, setNewGroupContactSearch] = useState('');
   const [sidebarSearchOpen, setSidebarSearchOpen] = useState(false);
+  const [newChatSearchOpen, setNewChatSearchOpen] = useState(false);
+  const [newGroupSearchOpen, setNewGroupSearchOpen] = useState(false);
   const [showCallContacts, setShowCallContacts] = useState(false);
   const [callHistoryMenuOpen, setCallHistoryMenuOpen] = useState(false);
   const callHistoryMenuRef = useRef(null);
@@ -950,39 +952,48 @@ export default function ChatSidebar({
       onBack={() => navigateBackToMoreActions(closeNewChatSheet)}
       backLabel="Terug naar meer opties"
       headerAction={(
-        <button
-          type="button"
-          className="contact-profile-edit-btn contact-profile-close-btn"
-          aria-label="Nieuwe chat sluiten"
-          title="Sluiten"
-          onClick={() => navigateBackToMoreActions(closeNewChatSheet)}
-        >
-          <PulseCloseIcon size={22} aria-hidden="true" />
-        </button>
+        <>
+          <button
+            type="button"
+            className="contact-profile-edit-btn contact-profile-close-btn new-chat-header-search-trigger"
+            aria-label="Contacten zoeken"
+            aria-expanded={newChatSearchOpen}
+            title="Zoeken"
+            onClick={() => setNewChatSearchOpen(true)}
+          >
+            <Search size={22} aria-hidden="true" />
+          </button>
+          {newChatSearchOpen && (
+            <div className="new-chat-header-search" role="search">
+              <Search size={19} aria-hidden="true" />
+              <input
+                autoFocus
+                aria-label="Naam of e-mailadres zoeken"
+                placeholder="Zoeken"
+                value={searchEmail}
+                onChange={(event) => setSearchEmail?.(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && searchUser?.()}
+              />
+              <button
+                type="button"
+                className="new-chat-header-search-close"
+                aria-label="Zoeken sluiten"
+                title="Zoeken sluiten"
+                onClick={() => {
+                  setSearchEmail?.('');
+                  setNewChatSearchOpen(false);
+                }}
+              >
+                <XIcon size={20} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
       )}
     >
-      <div className="calls-dashboard-search new-chat-page-search">
-        <div className="search-box search-box--top sidebar-call-search-box">
-          <Search size={16} style={{ color: 'var(--text3)', flexShrink: 0 }} aria-hidden="true" />
-          <input
-            className="sidebar-call-search-input"
-            placeholder="Naam of e-mailadres zoeken"
-            value={searchEmail}
-            onChange={(e) => setSearchEmail?.(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && searchUser?.()}
-          />
-          {searchEmail && (
-            <button type="button" className="sidebar-call-search-clear" aria-label="Zoekopdracht wissen" onClick={() => setSearchEmail?.('')}>
-              <Cancel size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-        {searchErr && (
-          <div className="contact-profile-field">
-            <div className="auth-error">⚠️ {searchErr}</div>
-          </div>
-        )}
-      </div>
+      {searchErr && (
+        <div className="new-chat-search-error" role="alert">⚠️ {searchErr}</div>
+      )}
 
       {(searchResult || contacts.length > 0) && (
         <section className="calls-dashboard-section calls-dashboard-section--contacts new-chat-page-directory">
@@ -1205,20 +1216,58 @@ export default function ChatSidebar({
       className="chat-side-panel contact-profile-panel new-group-page-panel"
       titleId="new-group-title"
       title="Nieuwe groep"
+      hideTitle
       description="Start een groepsgesprek vanuit dezelfde profielopbouw."
       onBack={() => navigateBackToMoreActions(closeNewGroupSheet)}
       backLabel="Terug naar meer opties"
       headerAction={(
-        <button
-          type="button"
-          className="contact-profile-edit-btn new-group-create-header-btn"
-          aria-label="Groep aanmaken"
-          title="Groep aanmaken"
-          disabled={!groupName.trim() || groupMembers.length === 0}
-          onClick={() => createGroup?.()}
-        >
-          Groep aanmaken{groupMembers.length > 0 ? ` (${groupMembers.length})` : ''}
-        </button>
+        <div className="new-group-header-actions">
+          <button
+            type="button"
+            className="contact-profile-edit-btn new-group-create-header-btn"
+            aria-label="Groep aanmaken"
+            title="Groep aanmaken"
+            disabled={!groupName.trim() || groupMembers.length === 0}
+            onClick={() => createGroup?.()}
+          >
+            Groep aanmaken{groupMembers.length > 0 ? ` (${groupMembers.length})` : ''}
+          </button>
+          <button
+            type="button"
+            className="contact-profile-edit-btn contact-profile-close-btn new-group-header-search-trigger"
+            aria-label="Deelnemers zoeken"
+            aria-expanded={newGroupSearchOpen}
+            title="Zoeken"
+            onClick={() => setNewGroupSearchOpen(true)}
+          >
+            <Search size={22} aria-hidden="true" />
+          </button>
+          {newGroupSearchOpen && (
+            <div className="new-group-header-search" role="search">
+              <Search size={19} aria-hidden="true" />
+              <input
+                autoFocus
+                type="search"
+                value={newGroupContactSearch}
+                onChange={(event) => setNewGroupContactSearch(event.target.value)}
+                placeholder="Zoeken"
+                aria-label="Zoek deelnemers"
+              />
+              <button
+                type="button"
+                className="new-group-header-search-close"
+                aria-label="Zoeken sluiten"
+                title="Zoeken sluiten"
+                onClick={() => {
+                  setNewGroupContactSearch('');
+                  setNewGroupSearchOpen(false);
+                }}
+              >
+                <XIcon size={20} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
       )}
     >
       <section className="contact-profile-card new-group-page-section">
@@ -1238,16 +1287,6 @@ export default function ChatSidebar({
 
       <section className="contact-profile-card new-group-page-section new-group-page-section--members">
         <div className="contact-profile-field-label">Kies deelnemers</div>
-        <div className="new-group-page-search" role="search">
-          <Search size={20} aria-hidden="true" />
-          <input
-            type="search"
-            value={newGroupContactSearch}
-            onChange={(event) => setNewGroupContactSearch(event.target.value)}
-            placeholder="Zoek op naam of e-mailadres"
-            aria-label="Zoek deelnemers"
-          />
-        </div>
         {contacts.length === 0 && (
           <div className="contact-profile-field">
             <div className="auth-error">⚠️ Voeg eerst contacten toe.</div>
@@ -2217,6 +2256,7 @@ export default function ChatSidebar({
     if (!showNewChat) {
       setNewChatSheetClosing(false);
       setSearchEmail?.('');
+      setNewChatSearchOpen(false);
       return;
     }
     setMoreActionsMenuOpen(false);
@@ -2238,6 +2278,7 @@ export default function ChatSidebar({
       setNewGroupSheetClosing(false);
       setGroupName?.('');
       setNewGroupContactSearch('');
+      setNewGroupSearchOpen(false);
       return;
     }
     setMoreActionsMenuOpen(false);
@@ -2534,6 +2575,7 @@ export default function ChatSidebar({
     setNewChatSheetClosing(false);
     setShowNewChat?.(false);
     setSearchEmail?.('');
+    setNewChatSearchOpen(false);
   }, [setSearchEmail, setShowNewChat]);
 
   const dismissNewChatSheet = useCallback(() => {
@@ -2549,6 +2591,8 @@ export default function ChatSidebar({
     setNewGroupSheetClosing(false);
     setShowNewGroup?.(false);
     setGroupName?.('');
+    setNewGroupContactSearch('');
+    setNewGroupSearchOpen(false);
   }, [setGroupName, setShowNewGroup]);
 
   const dismissNewGroupSheet = useCallback(() => {

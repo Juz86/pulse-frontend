@@ -140,18 +140,28 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const conversationsRef = useRef([]);
   const audioCtxRef    = useRef(null);
   const chatSearchRef  = useRef(null);
+  const composerFocusTimerRef = useRef(null);
   const mutedConversationIdsRef = useRef(mutedConversationIds);
 
   const keepLatestMessageVisible = useCallback(() => {
-    // Android resizes the WebView a moment after the textarea receives focus.
-    // Scroll again after that resize so the newest card cannot sit behind the composer.
-    const scrollToLatest = () => {
+    const area = msgsAreaRef.current;
+    if (!area) return;
+
+    // Alleen een gesprek dat al onderaan stond, volgt het toetsenbord. Dit
+    // voorkomt dat een focus een gelezen deel van het gesprek verspringt.
+    const distanceFromBottom = area.scrollHeight - area.scrollTop - area.clientHeight;
+    if (distanceFromBottom > 56) return;
+
+    // Android verkleint de WebView iets ná focus. Eén uitlijning nadat die
+    // viewportwijziging is afgerond voorkomt de zichtbare dubbele sprong.
+    window.clearTimeout(composerFocusTimerRef.current);
+    composerFocusTimerRef.current = window.setTimeout(() => {
       const area = msgsAreaRef.current;
       if (area) area.scrollTop = area.scrollHeight;
-    };
-    window.requestAnimationFrame(scrollToLatest);
-    window.setTimeout(scrollToLatest, 180);
+    }, 240);
   }, []);
+
+  useEffect(() => () => window.clearTimeout(composerFocusTimerRef.current), []);
 
   const showErrToast = useCallback((msg) => {
     setErrToast(msg);

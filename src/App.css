@@ -4031,6 +4031,21 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .conv-list--chats {
   box-sizing:border-box;
 }
+
+/* Houd de scroll uitsluitend in de gesprekkenlijst. Zonder deze expliciete
+   begrenzing kan Android WebView bij lange lijsten de volledige zijbalk als
+   scrollvlak kiezen, waardoor de vaste kop en filters mee wegschuiven of een
+   veeg soms helemaal niet bij de chatlijst terechtkomt. */
+.sidebar--light-home {
+  overflow:hidden;
+}
+.sidebar--light-home > .conv-list--chats {
+  height:0;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+}
 .contacts-conv-list { padding-top:16px; }
 .conv-list::-webkit-scrollbar { width:4px; }
 .conv-list::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:4px; }

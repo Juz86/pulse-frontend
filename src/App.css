@@ -3106,10 +3106,10 @@ font-family: 'Inter', sans-serif;
   border-color:#fbfaff;
 }
 .sidebar--light-home > .sidebar-footer {
-  /* De knopbalk is zelf al een helder, afgerond oppervlak. Een extra
-     achtergrondverloop erachter oogde op brede telefoons als een grijze
-     slagschaduw en bedekte onnodig de chatlijst. */
-  background:transparent;
+  /* De footerzone is bewust ondoorzichtig: gesprekken en oproepen mogen
+     visueel niet doorlopen onder de vaste navigatiebalk. Dit is geen schaduw
+     of extra scrollruimte, maar dezelfde kleur als het pagina-oppervlak. */
+  background:#fbfaff;
 }
 .sidebar-bottom-cluster-backdrop {
   position: absolute;
@@ -21015,7 +21015,7 @@ html.pulse-high-contrast .msg-text {
   }
   .sidebar--light-home > .conv-list .online-dot { border-color:#191620; }
   .sidebar--light-home > .sidebar-footer {
-    background:linear-gradient(180deg, rgba(25,22,32,0) 0%, rgba(25,22,32,.98) 42%);
+    background:#191620;
   }
 
   .sidebar--light-home .calls-history-heading { background:#191620; }

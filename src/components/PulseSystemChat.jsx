@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { ArrowLeft, Campaign, Check, ErrorIcon, InfoIcon, Lightbulb, Pin, Search, Share, Shield, Sparkles, ThumbUp } from './Icons';
+import { PulseBackArrow, Campaign, Check, ErrorIcon, InfoIcon, Lightbulb, Pin, Search, Share, Shield, Sparkles, ThumbUp } from './Icons';
 
 const typeLabel = { tip: 'Tip', storing: 'Storing', veiligheid: 'Veiligheid', update: 'Update' };
 const typeIcon = { tip: Lightbulb, storing: ErrorIcon, veiligheid: Shield, update: Sparkles };
@@ -137,7 +137,7 @@ export default function PulseSystemChat({ user, onClose, onOpenProfile, onForwar
 
   return <section className="chat-main pulse-system-chat" aria-label="Officiële Pulse-chat">
     <header className="pulse-system-hero">
-      <button type="button" className="pulse-hero-back" onClick={closeAndMarkRead} aria-label="Terug naar chats"><ArrowLeft size={25} /></button>
+      <button type="button" className="pulse-hero-back" onClick={closeAndMarkRead} aria-label="Terug naar chats"><PulseBackArrow size={24} /></button>
       <button type="button" className="pulse-system-hero-profile" onClick={onOpenProfile} aria-label="Open chatgegevens van Pulse">
         <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
         <span className="pulse-system-header-copy pulse-system-header-copy--hero"><strong>Pulse <span className="pulse-system-verified pulse-system-verified--blue" aria-label="Geverifieerd"><Check size={12} /></span></strong><span>Officieel account van Pulse</span></span>

@@ -1,6 +1,6 @@
 // src/components/ChatHeader.js
 import React, { useMemo } from 'react';
-import { ArrowLeftOutline, Phone, Video } from '../components/Icons';
+import { PulseBackArrow, Phone, Video } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import {
   getServiceTransportFallbackBannerState,
@@ -78,7 +78,7 @@ const ChatHeader = React.memo(function ChatHeader({
     <>
       <div className="chat-header">
         <PulseIconButton
-          Icon={ArrowLeftOutline}
+          Icon={PulseBackArrow}
           className="chat-header-back-btn"
           label={totalUnread > 0 ? `Terug, ${totalUnread} ongelezen ${totalUnread === 1 ? 'bericht' : 'berichten'} in andere gesprekken` : 'Terug'}
           title="Terug"

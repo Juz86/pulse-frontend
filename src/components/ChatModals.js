@@ -1,6 +1,6 @@
 // src/components/ChatModals.js
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Delete, Trash2, Search, Users, UserPlus, Check, Cancel, Share, Heart, AdminIcon, StarFilled, StarOutline, ArrowLeftOutline, ArrowRight, Bell, BellOff, Block, InfoIcon, List, Message, Phone, Video, Logout, MagicEdit } from '../components/Icons';
+import { Camera, Delete, Trash2, Search, Users, UserPlus, Check, Cancel, Share, Heart, AdminIcon, StarFilled, StarOutline, PulseBackArrow, ArrowRight, Bell, BellOff, Block, InfoIcon, List, Message, Phone, Video, Logout, MagicEdit } from '../components/Icons';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import { getInitials, formatTime } from '../utils';
 import AvatarBuilder from '../components/AvatarBuilder';
@@ -1412,7 +1412,7 @@ export default function ChatModals({
         >
             <div className="contact-profile-topbar group-info-topbar">
               <button type="button" className="contact-profile-nav-btn" aria-label="Terug" title="Terug" onClick={closeGroupInfo}>
-                <ArrowLeftOutline size={22} aria-hidden="true" />
+                <PulseBackArrow size={24} aria-hidden="true" />
               </button>
               <h2 id="group-info-title" className="contact-profile-heading">Groepsinfo</h2>
               <span className="contact-profile-topbar-spacer" aria-hidden="true" />
@@ -1450,7 +1450,7 @@ export default function ChatModals({
                         aria-label="Terug naar groepsinfo"
                         onClick={() => setAddingMember(false)}
                       >
-                        <span aria-hidden="true">←</span>
+                        <PulseBackArrow size={24} aria-hidden="true" />
                       </button>
                       <div>
                         <h2 id="group-info-title" className="group-info-subview-title">Leden toevoegen ({selectedGroupMemberUids.length})</h2>
@@ -1877,7 +1877,7 @@ export default function ChatModals({
           <aside className="forward-message-page" aria-labelledby="forward-message-title">
             <div className="forward-message-page-topbar">
               <button type="button" className="forward-message-page-back" onClick={() => setForwardMsg(null)} aria-label="Terug naar gesprek">
-                <ArrowLeftOutline size={28} aria-hidden="true" />
+                <PulseBackArrow size={24} aria-hidden="true" />
               </button>
               <h2 id="forward-message-title">Bericht</h2>
               <button

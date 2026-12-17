@@ -4729,7 +4729,10 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   z-index: 3705;
   padding: 16px var(--sidebar-footer-inline);
   padding-bottom: var(--pulse-footer-bottom-inset);
-  background: linear-gradient(180deg, rgba(28, 20, 60, 0) 0%, rgba(28, 20, 60, 0.18) 100%);
+  /* De footerbalk zweeft als zelfstandig, afgerond oppervlak. Het oude
+     achtergrondverloop liet eronder een grijs/paarse slagschaduw achter,
+     vooral op Instellingen in telefoon-ligstand. */
+  background: transparent;
   pointer-events: none;
 }
 /* De gewone Chats/Contacten-tabbar blijft altijd op haar plek. De lijsten
@@ -21205,6 +21208,76 @@ html.pulse-high-contrast .msg-text {
   }
 }
 
+/* ── Eén terugknop voor heel Pulse ──────────────────────────────────────
+   Navigeren terug is overal dezelfde rustige, ronde secundaire actie als
+   in een gewoon chatgesprek. Pagina's mogen hun eigen headerkleur houden,
+   maar niet langer een afwijkende terugknopvorm, pijl of slagschaduw. */
+.chat-header-back-btn,
+.contact-profile-nav-btn,
+.pulse-sheet-back-btn,
+.forward-message-page-back,
+.group-info-back-btn,
+.pulse-hero-back,
+.pulse-system-profile-back {
+  width: 50px;
+  min-width: 50px;
+  height: 50px;
+  min-height: 50px;
+  padding: 0;
+  border: 1px solid rgba(67, 52, 96, .10);
+  border-radius: 50%;
+  background: #f7f5f9;
+  color: #251f49;
+  box-shadow: none;
+}
+
+.chat-header-back-btn svg,
+.contact-profile-nav-btn svg,
+.pulse-sheet-back-btn svg,
+.forward-message-page-back svg,
+.group-info-back-btn svg,
+.pulse-hero-back svg,
+.pulse-system-profile-back svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.2;
+}
+
+.chat-header-back-btn:hover,
+.contact-profile-nav-btn:hover,
+.pulse-sheet-back-btn:hover,
+.forward-message-page-back:hover,
+.group-info-back-btn:hover,
+.pulse-hero-back:hover,
+.pulse-system-profile-back:hover {
+  background: #f1eef7;
+  transform: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chat-header-back-btn,
+  .contact-profile-nav-btn,
+  .pulse-sheet-back-btn,
+  .forward-message-page-back,
+  .group-info-back-btn,
+  .pulse-hero-back,
+  .pulse-system-profile-back {
+    border-color: rgba(235, 227, 255, .16);
+    background: #2a2446;
+    color: #f5f1ff;
+  }
+
+  .chat-header-back-btn:hover,
+  .contact-profile-nav-btn:hover,
+  .pulse-sheet-back-btn:hover,
+  .forward-message-page-back:hover,
+  .group-info-back-btn:hover,
+  .pulse-hero-back:hover,
+  .pulse-system-profile-back:hover {
+    background: #352c57;
+  }
+}
+
 /* Kind toevoegen volgt de lichte Instellingen-opbouw. De oude
    ouderportaalregels maakten de toelichting en formulierachtergrond in
    lichtmodus te donker en daardoor slecht leesbaar. */
@@ -22710,6 +22783,15 @@ html.pulse-platform-android .pulse-system-profile-content {
   html.pulse-platform-android .sidebar,
   html.pulse-platform-android .chat-side-panel {
     border-right: 0;
+  }
+
+  /* Ook op tablets kan een lichte pagina in de linker kolom openstaan.
+     Laat de gereserveerde ruimte dan met die pagina meekleuren, in plaats
+     van de donkerpaarse standaardachtergrond van de sidebar te tonen. */
+  html.pulse-platform-android .sidebar.sidebar--settings-open {
+    background: var(--pulse-page-bg);
+    border-right-color: transparent;
+    box-shadow: none;
   }
 
   /* The sidebar also owns a decorative one-pixel trailing line and a desktop

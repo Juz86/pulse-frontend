@@ -464,6 +464,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     pulseSystemChat: false,
     pulseSystemProfile: false,
   });
+  const [sidebarBackAvailable, setSidebarBackAvailable] = useState(false);
 
   useEffect(() => {
     nativeBackSurfaceRef.current = {
@@ -478,6 +479,9 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     let mounted = true;
     let listener = null;
     addNativeChatBackListener(() => {
+      const sidebarBack = { handled: false };
+      window.dispatchEvent(new CustomEvent('pulse:sidebar-back', { detail: sidebarBack }));
+      if (sidebarBack.handled) return;
       const surface = nativeBackSurfaceRef.current;
       if (surface.pulseSystemProfile) {
         setShowPulseSystemProfile(false);
@@ -511,8 +515,9 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       || showPulseAdmin
       || showPulseSystemChat
       || showPulseSystemProfile
+      || sidebarBackAvailable
     ));
-  }, [activeConv?.id, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
+  }, [activeConv?.id, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile, sidebarBackAvailable]);
 
   useSwipeBack(chatMainRef, () => setActiveConv(null), Boolean(activeConv?.id) && !messageSelectionMode);
 
@@ -1126,6 +1131,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         onClearCallHistory={handleClearCallHistory}
         onStartAudioCall={handleStartAudioCall}
         onStartVideoCall={handleStartVideoCall}
+        onNativeBackAvailabilityChange={setSidebarBackAvailable}
         showNewChat={showNewChat}
         setShowNewChat={setShowNewChat}
         searchEmail={searchEmail}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { ArrowLeft, Calendar, Campaign, Check, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
+import { PulseBackArrow, Calendar, Campaign, Check, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'tip', label: 'Tip' },
@@ -475,7 +475,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   if (!access) return <main className="chat-main"><div className="empty-state">Geen toegang tot Pulse Beheer.</div></main>;
   return <section className="chat-main pulse-admin-panel" aria-label="Pulse Beheer">
     <header className="pulse-admin-hero">
-      <button type="button" className="pulse-hero-back" onClick={handleHeroBack} aria-label={section !== 'announcements' || draft ? 'Terug naar Pulse Beheer' : 'Terug naar chats'}><ArrowLeft size={25} /></button>
+      <button type="button" className="pulse-hero-back" onClick={handleHeroBack} aria-label={section !== 'announcements' || draft ? 'Terug naar Pulse Beheer' : 'Terug naar chats'}><PulseBackArrow size={24} /></button>
       <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
       <div className="pulse-system-header-copy pulse-system-header-copy--hero"><strong>Pulse Beheer <span className="pulse-system-verified" aria-label="Geverifieerd"><Check size={12} /></span></strong><div>{user.displayName || user.email?.split('@')[0] || 'Beheerder'} · Beheerder</div></div>
     </header>

@@ -1,7 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowLeft, ArrowRight, Block, List, User, MagicEdit, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, MagicEdit, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
@@ -377,6 +377,7 @@ export default function ChatSidebar({
   onClearCallHistory,
   onStartAudioCall,
   onStartVideoCall,
+  onNativeBackAvailabilityChange,
 }) {
   const sidebarRef = useRef(null);
   const sidebarHeaderRef = useRef(null);
@@ -489,11 +490,11 @@ export default function ChatSidebar({
   const addContactSheetVisible = showAddContact || addContactSheetClosing;
   const newChatSheetVisible = showNewChat || newChatSheetClosing;
   const shareContactPageVisible = Boolean(sharingContact);
-  const closeShareContactPage = () => {
+  const closeShareContactPage = useCallback(() => {
     setSharingContact?.(null);
     setShareRecipients?.([]);
     setShareContactSearch('');
-  };
+  }, [setShareRecipients, setSharingContact]);
   const newGroupSheetVisible = showNewGroup || newGroupSheetClosing;
   const requestsSheetVisible = showFriendRequestsPanel || requestsSheetClosing;
   const contactSheetVisible = !!contactMenu;
@@ -525,14 +526,21 @@ export default function ChatSidebar({
     if (!lightNativeChromeActive) return undefined;
     // Lichte Pulse-pagina's lopen ook door in Androids status- en
     // navigatierail. Donkere iconen houden tijd, wifi en de systeemknoppen
-    // vervolgens leesbaar, zowel staand als in ligstand.
-    setNativeSystemBars({
-      statusBarColor: '#fbfaff',
-      navigationBarColor: '#fbfaff',
-      lightStatusIcons: true,
-      lightNavigationIcons: true,
+    // vervolgens leesbaar, zowel staand als in ligstand. Plan dit ná de
+    // eventuele onderliggende modals: zo kan een oude modal-cleanup de
+    // lichte navigatierail van Instellingen niet opnieuw paars maken.
+    const frame = window.requestAnimationFrame(() => {
+      setNativeSystemBars({
+        statusBarColor: '#fbfaff',
+        navigationBarColor: '#fbfaff',
+        lightStatusIcons: true,
+        lightNavigationIcons: true,
+      });
     });
-    return () => { resetNativeSystemBars(); };
+    return () => {
+      window.cancelAnimationFrame(frame);
+      resetNativeSystemBars();
+    };
   }, [lightNativeChromeActive]);
   const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || notificationsProfilePageVisible || accessibilityProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
   const profileSections = useMemo(() => ([
@@ -2754,6 +2762,154 @@ export default function ChatSidebar({
     setSearchQuery('');
   }
 
+  // Android Back must follow the same hierarchy as Pulse's visible back
+  // buttons. The screen owns these surfaces, while ChatScreen owns the
+  // native plugin listener; a synchronous browser event keeps one native
+  // listener authoritative and prevents Android from backgrounding Pulse.
+  const sidebarBackSurfaceActive = Boolean(
+    sidebarSearchOpen
+    || showCallContacts
+    || callHistoryMenuOpen
+    || callHistorySelectionMode
+    || contactMenu
+    || convActionsSheet
+    || moreActionsSheetVisible
+    || addContactSheetVisible
+    || newChatSheetVisible
+    || newGroupSheetVisible
+    || requestsSheetVisible
+    || sharingContact
+    || settingsSheetVisible
+    || parentPortalPageVisible
+    || contactProfileVisible
+    || groupInfoVisible
+  );
+
+  const handleNativeSidebarBack = useCallback(() => {
+    if (sidebarSearchOpen) {
+      setSidebarSearchOpen(false);
+      setSearchQuery('');
+      return true;
+    }
+    if (showCallContacts) {
+      setShowCallContacts(false);
+      return true;
+    }
+    if (callHistoryMenuOpen) {
+      setCallHistoryMenuOpen(false);
+      return true;
+    }
+    if (callHistorySelectionMode) {
+      setCallHistorySelectionMode(false);
+      setSelectedCallHistoryIds([]);
+      return true;
+    }
+    if (contactProfileVisible) {
+      onCloseContactProfile?.();
+      return true;
+    }
+    if (groupInfoVisible) {
+      onCloseGroupInfo?.();
+      return true;
+    }
+    if (parentPortalPageVisible) {
+      if (parentPortalView !== 'menu') {
+        setParentPortalView('menu');
+      } else {
+        dismissParentPortalSheet();
+      }
+      return true;
+    }
+    if (settingsSheetVisible) {
+      if (profileTab !== 'overview') {
+        setProfileTab?.('overview');
+      } else {
+        dismissProfileOverviewSheet();
+      }
+      return true;
+    }
+    if (requestsSheetVisible) {
+      returnFromRequests();
+      return true;
+    }
+    if (sharingContact) {
+      closeShareContactPage();
+      return true;
+    }
+    if (addContactSheetVisible) {
+      navigateBackToMoreActions(closeAddContactSheet);
+      return true;
+    }
+    if (newChatSheetVisible) {
+      navigateBackToMoreActions(closeNewChatSheet);
+      return true;
+    }
+    if (newGroupSheetVisible) {
+      navigateBackToMoreActions(closeNewGroupSheet);
+      return true;
+    }
+    if (moreActionsSheetVisible) {
+      dismissMoreActionsSheet();
+      return true;
+    }
+    if (contactMenu) {
+      closeContactActionsSheet();
+      return true;
+    }
+    if (convActionsSheet) {
+      closeConvActionsSheet();
+      return true;
+    }
+    return false;
+  }, [
+    addContactSheetVisible,
+    callHistoryMenuOpen,
+    callHistorySelectionMode,
+    closeAddContactSheet,
+    closeContactActionsSheet,
+    closeConvActionsSheet,
+    closeNewChatSheet,
+    closeNewGroupSheet,
+    closeShareContactPage,
+    contactMenu,
+    contactProfileVisible,
+    convActionsSheet,
+    dismissMoreActionsSheet,
+    dismissParentPortalSheet,
+    dismissProfileOverviewSheet,
+    groupInfoVisible,
+    moreActionsSheetVisible,
+    navigateBackToMoreActions,
+    newChatSheetVisible,
+    newGroupSheetVisible,
+    onCloseContactProfile,
+    onCloseGroupInfo,
+    parentPortalPageVisible,
+    parentPortalView,
+    profileTab,
+    requestsSheetVisible,
+    returnFromRequests,
+    setProfileTab,
+    setSearchQuery,
+    settingsSheetVisible,
+    sharingContact,
+    showCallContacts,
+    sidebarSearchOpen,
+  ]);
+
+  useEffect(() => {
+    onNativeBackAvailabilityChange?.(sidebarBackSurfaceActive);
+    return () => onNativeBackAvailabilityChange?.(false);
+  }, [onNativeBackAvailabilityChange, sidebarBackSurfaceActive]);
+
+  useEffect(() => {
+    const onNativeBack = (event) => {
+      if (handleNativeSidebarBack() && event.detail) event.detail.handled = true;
+    };
+    window.addEventListener('pulse:sidebar-back', onNativeBack);
+    return () => window.removeEventListener('pulse:sidebar-back', onNativeBack);
+  }, [handleNativeSidebarBack]);
+
   useEffect(() => {
     if (!profileSheetClosing) return undefined;
     profileSheetCloseTimeoutRef.current = window.setTimeout(() => {
@@ -3654,7 +3810,7 @@ export default function ChatSidebar({
                   aria-label="Terug naar recente oproepen"
                   onClick={() => { setSearchQuery(''); setShowCallContacts(false); }}
                 >
-                  <ArrowLeft size={22} aria-hidden="true" />
+                  <PulseBackArrow size={24} aria-hidden="true" />
                 </button>
                 <div>
                   <h2>Nieuwe oproep</h2>
@@ -3806,7 +3962,7 @@ export default function ChatSidebar({
                     title="Terug"
                     onClick={() => setParentPortalView('menu')}
                   >
-                    <ArrowLeft size={22} aria-hidden="true" />
+                    <PulseBackArrow size={24} aria-hidden="true" />
                   </button>
                 )}
                 {footerClusterMode === 'settings' && profileTab !== 'overview' && (
@@ -3817,7 +3973,7 @@ export default function ChatSidebar({
                     title="Terug"
                     onClick={() => setProfileTab?.('overview')}
                   >
-                    <ArrowLeft size={22} aria-hidden="true" />
+                    <PulseBackArrow size={24} aria-hidden="true" />
                   </button>
                 )}
                 {!(footerClusterMode === 'settings' && profileTab === 'overview') && !isLightFooterCluster && (

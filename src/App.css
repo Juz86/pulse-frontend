@@ -8212,6 +8212,24 @@ html.pulse-high-contrast .msg-text {
   padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 24px);
   scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 24px);
 }
+.privacy-page-section--account {
+  display:grid;
+  gap:9px;
+}
+.privacy-account-action-card {
+  overflow:hidden;
+  padding:0;
+  border:1px solid var(--pulse-page-divider);
+  border-radius:20px;
+  background:var(--pulse-page-surface);
+}
+.privacy-account-action-card .contact-profile-row-button {
+  min-height:72px;
+  background:transparent;
+}
+.privacy-account-action-card .privacy-account-delete-action {
+  border-top:1px solid #f6d9e2;
+}
 .contact-profile-topbar {
   display:flex;
   align-items:center;
@@ -22881,6 +22899,15 @@ html.pulse-platform-android .pulse-system-profile-content {
     box-shadow: none;
   }
 
+}
+
+/* Tablets tonen hun Android-navigatie onderaan. Reserveer in ligstand dus
+   geen fictieve rail rechts; anders blijft daar een lege verticale strook. */
+@media (pointer: coarse) and (orientation: landscape) and (min-height: 521px) {
+  html.pulse-platform-android {
+    --pulse-android-navigation-right: 0px;
+    --safe-right: env(safe-area-inset-right);
+  }
 }
 
 /* Alleen een kleine telefoon heeft in ligstand een enkel scherm voor een

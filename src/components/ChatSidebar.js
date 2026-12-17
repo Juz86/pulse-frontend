@@ -807,21 +807,6 @@ export default function ChatSidebar({
           </button>
         </section>
 
-        {isParent && (
-          <section className="contact-profile-card contact-profile-card-danger contact-profile-card--profile-danger">
-            <button
-              type="button"
-              className="contact-profile-row-button danger"
-              onClick={() => handleDeleteAccount?.()}
-            >
-              <span className="contact-profile-row-icon" aria-hidden="true"><Trash2 size={18} /></span>
-              <span className="contact-profile-row-copy">
-                <span className="contact-profile-row-title">Account verwijderen</span>
-              </span>
-              <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-            </button>
-          </section>
-        )}
       </ProfilePageShell>
     );
   };
@@ -1790,6 +1775,37 @@ export default function ChatSidebar({
             )}
           </div>
         </section>
+        {isParentAccount && !user.email?.endsWith('@pulse.internal') && (
+          <section className="privacy-page-section privacy-page-section--account">
+            <div className="profile-settings-field-label">Account</div>
+            <div className="contact-profile-field privacy-account-action-card">
+              <button
+                type="button"
+                className="contact-profile-row-button"
+                onClick={() => setProfileTab?.('account')}
+              >
+                <span className="contact-profile-row-icon" aria-hidden="true"><Shield size={18} /></span>
+                <span className="contact-profile-row-copy">
+                  <span className="contact-profile-row-title">Wachtwoord wijzigen</span>
+                  <span className="contact-profile-row-subtitle">Kies een nieuw wachtwoord voor je Pulse-account</span>
+                </span>
+                <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+              </button>
+              <button
+                type="button"
+                className="contact-profile-row-button danger privacy-account-delete-action"
+                onClick={() => handleDeleteAccount?.()}
+              >
+                <span className="contact-profile-row-icon" aria-hidden="true"><Trash2 size={18} /></span>
+                <span className="contact-profile-row-copy">
+                  <span className="contact-profile-row-title">Account verwijderen</span>
+                  <span className="contact-profile-row-subtitle">Verwijder je Pulse-account definitief</span>
+                </span>
+                <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+              </button>
+            </div>
+          </section>
+        )}
       </>,
       'privacy-page-panel',
       <PrivacyAccountPicker

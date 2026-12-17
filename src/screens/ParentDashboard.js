@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getInitials, getPulseActionErrorMessage, timeAgo, toMs } from '../utils';
-import { UserCheck, UserPlus2, UserX, PauseCircle, KeyRound, Trash2, Block, Activity, Users, UserPlus, EyeOn, EyeOff, Message, Phone, Video, ChevronDown, Check, Cancel, MagicEdit, Search, ArrowRight } from '../components/Icons';
+import { UserCheck, UserPlus2, UserX, PauseCircle, KeyRound, Trash2, Block, Activity, Users, UserPlus, EyeOn, EyeOff, Message, Phone, Video, ChevronDown, Check, Cancel, MagicEdit, Search, ArrowRight, PulseCloseIcon } from '../components/Icons';
 import { BACKEND_URL as BACKEND } from '../services/socket';
 import { db } from '../firebase';
 import { ProfilePageShell } from '../components/ProfilePageShell';
@@ -1794,10 +1794,7 @@ export default function ParentDashboard({
               title="Sluiten"
               onClick={returnToPreviousPortalScreen}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 6L6 18" />
-                <path d="M6 6l12 12" />
-              </svg>
+              <PulseCloseIcon size={22} aria-hidden="true" />
             </button>
           ) : null}
           className="chat-side-panel contact-profile-panel parent-dashboard-panel"

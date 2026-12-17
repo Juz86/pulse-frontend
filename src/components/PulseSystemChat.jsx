@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import usePageCloseAnimation from '../hooks/usePageCloseAnimation';
 import { BACKEND_URL } from '../services/socket';
 import { PulseBackArrow, Campaign, Check, ErrorIcon, InfoIcon, Lightbulb, Pin, Search, Share, Shield, Sparkles, ThumbUp } from './Icons';
 
@@ -99,7 +98,6 @@ export default function PulseSystemChat({ user, onClose, onOpenProfile, onForwar
     }
     onClose();
   };
-  const { isClosing, closePage } = usePageCloseAnimation(closeAndMarkRead);
 
   const toggleLike = async (item) => {
     if (likingIds.has(item.id)) return;
@@ -137,9 +135,9 @@ export default function PulseSystemChat({ user, onClose, onOpenProfile, onForwar
 
   const shareAnnouncement = (item) => onForwardAnnouncement?.(item);
 
-  return <section className={`chat-main pulse-system-chat pulse-navigation pulse-navigation--page${isClosing ? ' is-closing' : ''}`} aria-label="Officiële Pulse-chat">
+  return <section className="chat-main pulse-system-chat" aria-label="Officiële Pulse-chat">
     <header className="pulse-system-hero">
-      <button type="button" className="pulse-hero-back" onClick={closePage} aria-label="Terug naar chats"><PulseBackArrow size={24} /></button>
+      <button type="button" className="pulse-hero-back" onClick={closeAndMarkRead} aria-label="Terug naar chats"><PulseBackArrow size={24} /></button>
       <button type="button" className="pulse-system-hero-profile" onClick={onOpenProfile} aria-label="Open chatgegevens van Pulse">
         <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
         <span className="pulse-system-header-copy pulse-system-header-copy--hero"><strong>Pulse <span className="pulse-system-verified pulse-system-verified--blue" aria-label="Geverifieerd"><Check size={12} /></span></strong><span>Officieel account van Pulse</span></span>

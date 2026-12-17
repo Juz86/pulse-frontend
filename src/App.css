@@ -478,12 +478,11 @@ body {
    navigatiepatroon niet alsnog overschrijven. */
 .chat-side-panel.pulse-navigation--page,
 .contact-profile-panel.pulse-navigation--page {
-  animation: pulse-navigation-page-in var(--pulse-navigation-enter-duration) var(--pulse-navigation-ease) both;
+  animation: none;
 }
 .chat-side-panel.pulse-navigation--page.is-closing,
 .contact-profile-panel.pulse-navigation--page.is-closing {
-  pointer-events: none;
-  animation: pulse-navigation-page-out var(--pulse-navigation-exit-duration) var(--pulse-navigation-exit-ease) both;
+  animation: none;
 }
 
 /* Vaste drie-kolomsrij voor alle actieve videobelgesprekken. */
@@ -834,8 +833,9 @@ body {
 .share-contact-page-panel .share-contact-page-list-scroll {
   flex:1 1 auto;
   min-height:0;
-  margin-left:-18px;
-  margin-right:-18px;
+  /* 12 px buitenmarge + 6 px rijpadding = 18 px tot de inhoud. */
+  margin-left:-6px;
+  margin-right:-6px;
   padding:0 0 calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
   overflow-y:auto;
   overflow-x:hidden;
@@ -845,6 +845,10 @@ body {
 }
 .share-contact-page-panel .share-contact-page-list-scroll .new-chat-contact-list {
   overflow:visible;
+}
+.share-contact-page-panel .share-contact-page-list-scroll .sidebar-contact-card {
+  margin-left:0;
+  margin-right:0;
 }
 
 .share-contact-page-selected {
@@ -875,6 +879,8 @@ body {
 }
 .share-contact-page-row .sidebar-contact-row {
   gap: 14px;
+  padding-left:6px;
+  padding-right:6px;
   border-radius: inherit;
 }
 .share-contact-page-row:hover {
@@ -1041,12 +1047,12 @@ body {
   scroll-padding-bottom:0;
 }
 
-/* Nieuwe chat gebruikt dezelfde brede rijen als Contacten, maar zonder de
-   rechterkolom met Meer-acties. Laat de lijst daarom links en rechts buiten
-   de profielpadding doorlopen. */
+/* Nieuwe chat volgt dezelfde rustige buitenmarge als Nieuwe groep. De
+   contactenlijst blijft 18 px van beide zijranden, zonder buiten de
+   profielpadding door te lopen. */
 .new-chat-page-directory .new-chat-page-contact-list {
-  margin-left:-18px;
-  margin-right:-18px;
+  margin-left:0;
+  margin-right:0;
   padding-left:0;
   padding-right:0;
   padding-bottom:calc(var(--sidebar-footer-clearance) + max(6px, env(safe-area-inset-bottom)));
@@ -1146,7 +1152,7 @@ body {
 .new-group-page-panel .new-group-contact-list .new-group-sheet-result,
 .new-group-page-panel .new-group-contact-list .search-result.new-group-sheet-result {
   min-height: 68px;
-  padding: 10px 18px;
+  padding: 10px 6px;
   gap: 12px;
   border-radius: 0;
   background: transparent;
@@ -1229,6 +1235,10 @@ body {
   flex:1 1 auto;
   flex-direction:column;
   min-height:0;
+  /* De gedeelde profielpagina heeft 18 px padding. Trek de lijst 6 px
+     terug zodat de rij zelf 12 px buitenmarge en 6 px binnenruimte krijgt. */
+  margin-left:-6px;
+  margin-right:-6px;
   margin-bottom:0;
   overflow:hidden;
 }
@@ -1674,15 +1684,18 @@ body {
 /* De gedeelde shell voegt deze klasse toe aan elke diepere profiel-/portaalpagina.
    De is-closing-variant is beschikbaar voor pagina's die hun terugroute al
    met een vertraagde unmount afhandelen. */
-.pulse-navigation--page {
-  animation: pulse-navigation-page-in var(--pulse-navigation-enter-duration) var(--pulse-navigation-ease) both;
-}
-.pulse-navigation--page.is-closing {
-  pointer-events: none;
-  animation: pulse-navigation-page-out var(--pulse-navigation-exit-duration) var(--pulse-navigation-exit-ease) both;
-}
+/* Volledige Pulse-pagina's wisselen bewust direct. Navigatie moet op
+   telefoon en tablet meteen reageren; alleen compacte dialoogvensters
+   houden hun eigen rustige overlay-animatie. */
+.pulse-navigation--page,
+.pulse-navigation--page.is-closing,
 html.pulse-navigation-back-transition .pulse-navigation--page:not(.is-closing) {
-  animation: pulse-navigation-page-back-in var(--pulse-navigation-enter-duration) var(--pulse-navigation-ease) both;
+  animation:none;
+}
+
+.app-screen .sidebar,
+.app-screen .chat-main {
+  transition: none !important;
 }
 
 /* Compatibiliteit voor bestaande Pulse-lagen die deze namen al gebruiken.
@@ -3054,6 +3067,43 @@ font-family: 'Inter', sans-serif;
   background:#e7e1ef;
   color:#30264e;
 }
+
+/* Chats en Oproepen gebruiken voor zoeken dezelfde duidelijke headermodus
+   als Nieuwe groep: een ondoorzichtige zoekbalk over de volledige kop en
+   een ronde sluitknop met dezelfde 50 px maat. */
+.sidebar-header--group-search .sidebar-search-window {
+  left:0;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:#fbfaff;
+  box-shadow:none;
+}
+.sidebar-header--group-search .sidebar-search-window .search-box--top {
+  min-width:0;
+  flex:1 1 auto;
+  min-height:50px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.sidebar-header--group-search .sidebar-search-window-close {
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
+  border:1px solid var(--pulse-page-divider);
+  border-radius:50%;
+  background:var(--pulse-page-surface-muted);
+  color:var(--pulse-page-text);
+}
+.sidebar-header--group-search .sidebar-search-window-close:hover,
+.sidebar-header--group-search .sidebar-search-window-close:focus-visible {
+  background:var(--pulse-page-accent-soft);
+}
 .sidebar--light-home > .chat-filters {
   background:#fbfaff;
   border-bottom:0;
@@ -4020,6 +4070,14 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .sidebar--light-home > .conv-list.contacts-conv-list {
   padding-bottom: 0;
   scroll-padding-bottom: 0;
+}
+
+/* Hoofd-Contacten volgt dezelfde rustige uitlijning als Oproepen: de kaart
+   houdt 12 px buitenmarge, de rij zelf 6 px binnenruimte. Avatar en inhoud
+   starten daardoor overal precies 18 px vanaf de zijrand. */
+.sidebar--light-home > .conv-list.contacts-conv-list .sidebar-contact-row {
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 /* Nieuwe chat volgt dezelfde scrollgrens als Chats. De contactlijst loopt
@@ -21300,22 +21358,10 @@ html.pulse-high-contrast .msg-text {
   scroll-padding-bottom: 0;
 }
 
-/* Nieuwe groep: scheid deelnemers alleen binnen hun inhoudszone. De lijn
-   start bij de naam naast de avatar en eindigt direct na de selectiecirkels,
-   in plaats van over de volledige zijbalkbreedte te lopen. */
+/* Nieuwe groep houdt de deelnemerslijst bewust zonder scheidingslijnen.
+   De avatar, naam en selectiecirkels geven voldoende rustige structuur. */
 .new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result {
-  position: relative;
   border-top-color: transparent;
-}
-.new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 96px;
-  right: 8px;
-  height: 1px;
-  background: var(--pulse-page-divider);
-  pointer-events: none;
 }
 
 /* ── Eén terugknop voor heel Pulse ──────────────────────────────────────
@@ -23176,6 +23222,16 @@ html.pulse-platform-android .pulse-system-profile-content {
   background: var(--pulse-page-bg);
   color: var(--pulse-page-text);
 }
+
+/* Ouderportaal mag het chatvenster nooit met een zwevende zijschaduw
+   bedekken. De rustige divider blijft voldoende voor de split-pane op tablet
+   en heeft op een volledig telefoonscherm geen zichtbaar neveneffect. */
+.sidebar:has(.parent-dashboard-panel) {
+  box-shadow: none;
+}
+.sidebar:has(.parent-dashboard-panel)::after {
+  background: var(--pulse-page-divider);
+}
 .parent-container--embedded,
 .parent-embedded-content-shell,
 .parent-root--embedded .pd-content--sheet,
@@ -23537,11 +23593,31 @@ html.pulse-platform-android .pulse-system-profile-content {
 }
 
 .new-chat-page-panel .new-chat-page-search,
-.add-contact-page-panel .add-contact-page-section,
 .new-group-page-panel .new-group-page-section,
 .friend-requests-page-panel .contact-profile-card--requests-list {
   background: var(--pulse-page-surface);
   border-color: var(--pulse-page-divider);
+  box-shadow: none;
+}
+
+/* Groepsnaam staat direct op de lichte pagina, net als de compacte
+   formulierkoppen elders. Alleen het daadwerkelijke tekstveld houdt het
+   zachte lila invoervlak. */
+.new-group-page-panel > .new-group-page-section:not(.new-group-page-section--members) {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Nieuw contact volgt de formulieropbouw van Kind toevoegen: één rustige,
+   afgeronde kaart met lila rand. De kaart kleurt automatisch mee in
+   donkermodus via de gedeelde paginavariabelen. */
+.add-contact-page-panel .add-contact-page-section {
+  gap: 16px;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 28px;
+  background: var(--pulse-page-surface);
   box-shadow: none;
 }
 
@@ -23580,6 +23656,13 @@ html.pulse-platform-android .pulse-system-profile-content {
 .new-chat-page-panel .new-chat-sheet-result:hover,
 .new-group-page-panel .new-group-sheet-result:hover,
 .new-group-page-panel .new-group-sheet-result.selected:hover {
+  background: var(--pulse-page-surface-muted);
+}
+
+/* Een aanraakscherm kan :hover na een tik tijdelijk vasthouden. Gebruik
+   daarom nooit meer de donkere zijbalkkleur voor een contactrij op de
+   lichte Nieuwe chat-pagina. */
+.new-chat-page-panel .new-chat-page-directory .new-chat-page-contact-list .new-chat-sheet-result:hover .sidebar-contact-row {
   background: var(--pulse-page-surface-muted);
 }
 
@@ -23632,10 +23715,6 @@ html.pulse-platform-android .pulse-system-profile-content {
 .friend-requests-page-panel .friend-requests-tab:hover:not(.active) {
   color: var(--pulse-page-text);
   background: var(--pulse-page-accent-soft);
-}
-
-.new-group-page-panel .new-group-contact-list .new-group-sheet-result + .new-group-sheet-result {
-  border-top-color: var(--pulse-page-divider);
 }
 
 /* De lijstreserve hoort bij de lijst zelf: zo blijft de navigatie zichtbaar
@@ -23841,6 +23920,7 @@ html.pulse-platform-android .pulse-system-profile-content {
 }
 
 .share-contact-page-panel .contact-profile-topbar {
+  position: relative;
   border-bottom: 1px solid var(--pulse-page-divider);
   padding-bottom: 14px;
 }

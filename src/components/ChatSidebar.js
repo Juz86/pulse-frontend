@@ -1,7 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Cancel, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, MagicEdit, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, MagicEdit, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
@@ -397,6 +397,7 @@ export default function ChatSidebar({
   const [parentPortalSheetClosing, setParentPortalSheetClosing] = useState(false);
   const [parentPortalView, setParentPortalView] = useState('menu');
   const [shareContactSearch, setShareContactSearch] = useState('');
+  const [shareContactSearchOpen, setShareContactSearchOpen] = useState(false);
   const [newGroupContactSearch, setNewGroupContactSearch] = useState('');
   const [sidebarSearchOpen, setSidebarSearchOpen] = useState(false);
   const [newChatSearchOpen, setNewChatSearchOpen] = useState(false);
@@ -496,6 +497,7 @@ export default function ChatSidebar({
     setSharingContact?.(null);
     setShareRecipients?.([]);
     setShareContactSearch('');
+    setShareContactSearchOpen(false);
   }, [setShareRecipients, setSharingContact]);
   const newGroupSheetVisible = showNewGroup || newGroupSheetClosing;
   const requestsSheetVisible = showFriendRequestsPanel || requestsSheetClosing;
@@ -1067,41 +1069,62 @@ export default function ChatSidebar({
       <ProfilePageShell
         className="chat-side-panel contact-profile-panel share-contact-page-panel"
         panelRef={profilePanelRef}
+        hideTitle
         titleId="share-contact-page-title"
         title="Contact delen"
         description="Kies contacten waarmee je deze contactpersoon wilt delen."
         onBack={closeShareContactPage}
         backLabel="Contact delen sluiten"
         headerAction={(
-          <button
-            type="button"
-            className="contact-profile-edit-btn new-group-create-header-btn share-contact-page-submit"
-            aria-label="Contact versturen"
-            title="Contact versturen"
-            disabled={shareRecipients.length === 0}
-            onClick={sendSharedContact}
-          >
-            Versturen{shareRecipients.length > 1 ? ` (${shareRecipients.length})` : ''}
-          </button>
-        )}
-      >
-        <div className="calls-dashboard-search new-chat-page-search">
-          <div className="search-box search-box--top sidebar-call-search-box">
-            <Search size={16} style={{ color: 'var(--text3)', flexShrink: 0 }} aria-hidden="true" />
-            <input
-              className="sidebar-call-search-input"
-              placeholder="Naam of e-mailadres zoeken"
-              value={shareContactSearch}
-              onChange={(event) => setShareContactSearch(event.target.value)}
-            />
-            {shareContactSearch && (
-              <button type="button" className="sidebar-call-search-clear" aria-label="Zoekopdracht wissen" onClick={() => setShareContactSearch('')}>
-                <Cancel size={14} aria-hidden="true" />
-              </button>
+          <div className="new-group-header-actions">
+            <button
+              type="button"
+              className="contact-profile-edit-btn new-group-create-header-btn share-contact-page-submit"
+              aria-label="Contact delen"
+              title="Contact delen"
+              disabled={shareRecipients.length === 0}
+              onClick={sendSharedContact}
+            >
+              Contact delen{shareRecipients.length > 1 ? ` (${shareRecipients.length})` : ''}
+            </button>
+            <button
+              type="button"
+              className="contact-profile-edit-btn contact-profile-close-btn new-group-header-search-trigger"
+              aria-label="Contacten zoeken"
+              aria-expanded={shareContactSearchOpen}
+              title="Zoeken"
+              onClick={() => setShareContactSearchOpen(true)}
+            >
+              <Search size={22} aria-hidden="true" />
+            </button>
+            {shareContactSearchOpen && (
+              <div className="new-group-header-search" role="search">
+                <Search size={19} aria-hidden="true" />
+                <input
+                  autoFocus
+                  type="search"
+                  value={shareContactSearch}
+                  onChange={(event) => setShareContactSearch(event.target.value)}
+                  placeholder="Zoeken"
+                  aria-label="Zoek contacten"
+                />
+                <button
+                  type="button"
+                  className="new-group-header-search-close"
+                  aria-label="Zoeken sluiten"
+                  title="Zoeken sluiten"
+                  onClick={() => {
+                    setShareContactSearch('');
+                    setShareContactSearchOpen(false);
+                  }}
+                >
+                  <XIcon size={20} aria-hidden="true" />
+                </button>
+              </div>
             )}
           </div>
-        </div>
-
+        )}
+      >
         <section className="calls-dashboard-section calls-dashboard-section--contacts new-chat-page-directory share-contact-page-directory">
           <div className="share-contact-page-list-scroll">
             <div className="sidebar-call-list calls-dashboard-list calls-dashboard-list--contacts new-chat-contact-list">
@@ -3461,7 +3484,7 @@ export default function ChatSidebar({
       {!isSidebarPageMode && (
         <>
           {/* Header */}
-          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}`} ref={sidebarHeaderRef}>
+          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${(activeTab === 'chats' || activeTab === 'calls') ? ' sidebar-header--group-search' : ''}`} ref={sidebarHeaderRef}>
             <div className="sidebar-top">
               <PulseLogo size={50} textSize={26} color="var(--pulse-home-logo-color, #241b45)" />
               <div className="sidebar-header-actions">

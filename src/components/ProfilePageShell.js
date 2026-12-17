@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { PulseBackArrow } from './Icons';
 import PulseIconButton from './PulseIconButton';
 import useSwipeBack from '../hooks/useSwipeBack';
@@ -21,29 +21,9 @@ export function ProfilePageShell({
 }) {
   const fallbackPanelRef = useRef(null);
   const rootRef = panelRef || fallbackPanelRef;
-  const [isClosing, setIsClosing] = useState(false);
-  const exitTimerRef = useRef(null);
-
-  useEffect(() => () => {
-    window.clearTimeout(exitTimerRef.current);
-  }, []);
-
   const handleBack = () => {
-    if (!onBack || isClosing) return;
-    if (navigationVariant !== 'page') {
-      onBack();
-      return;
-    }
-
-    setIsClosing(true);
-    exitTimerRef.current = window.setTimeout(() => {
-      // De bestemmingspagina weet hierdoor dat hij van links moet terugkomen.
-      document.documentElement.classList.add('pulse-navigation-back-transition');
-      onBack();
-      window.setTimeout(() => {
-        document.documentElement.classList.remove('pulse-navigation-back-transition');
-      }, 320);
-    }, 200);
+    if (!onBack) return;
+    onBack();
   };
 
   useSwipeBack(rootRef, handleBack);
@@ -51,7 +31,7 @@ export function ProfilePageShell({
   return (
     <aside
       ref={rootRef}
-      className={`${className}${scrollContent ? ' profile-page-shell--scroll' : ''} pulse-navigation pulse-navigation--${navigationVariant}${isClosing ? ' is-closing' : ''}`}
+      className={`${className}${scrollContent ? ' profile-page-shell--scroll' : ''}`}
       aria-labelledby={hideTitle ? undefined : titleId}
       aria-label={hideTitle ? title : undefined}
       aria-describedby={`${titleId}-description`}

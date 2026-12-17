@@ -1,12 +1,10 @@
 import { PulseBackArrow, Check, InfoIcon } from './Icons';
-import usePageCloseAnimation from '../hooks/usePageCloseAnimation';
 
 export default function PulseSystemProfile({ onClose, onSearch }) {
-  const { isClosing, closePage } = usePageCloseAnimation(onClose);
   return (
-    <section className={`pulse-system-profile pulse-navigation pulse-navigation--page${isClosing ? ' is-closing' : ''}`} aria-label="Account van Pulse">
+    <section className="pulse-system-profile" aria-label="Account van Pulse">
       <header className="pulse-system-profile-header">
-        <button type="button" className="pulse-system-profile-back" onClick={closePage} aria-label="Terug naar officiële Pulse-chat"><PulseBackArrow size={24} /></button>
+        <button type="button" className="pulse-system-profile-back" onClick={onClose} aria-label="Terug naar officiële Pulse-chat"><PulseBackArrow size={24} /></button>
         <div className="pulse-system-hero-profile pulse-system-profile-header-copy">
           <img className="pulse-system-header-avatar pulse-system-header-avatar--hero pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
           <span className="pulse-system-header-copy pulse-system-header-copy--hero"><strong>Pulse <span className="pulse-system-verified pulse-system-verified--blue" aria-label="Geverifieerd"><Check size={12} /></span></strong><span>Officieel account van Pulse</span></span>

@@ -22942,14 +22942,16 @@ html.pulse-platform-android .pulse-system-profile-content {
 /* Alleen een kleine telefoon heeft in ligstand een enkel scherm voor een
    profielpagina nodig. Tablets behouden hun gesplitste chatindeling: de
    instellingen blijven dan links, naast het chatvenster. */
-@media (pointer: coarse) and (orientation: landscape) and (max-width: 767px) {
-  /* Eén bron voor de Android-navigatierail op telefoons in ligstand. Elke
-     Pulse-pagina loopt hier visueel op aan; de kleur volgt automatisch de
-     lichte of donkere apparaatmodus, nooit een oude paarse pagina-achtergrond. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  /* Een telefoon kan in ligstand een CSS-breedte boven 767 px rapporteren.
+     Herken hem daarom aan de lage hoogte, niet aan de brede ligstandmaat.
+     Pulse tekent visueel tot de Android-navigatie door; er blijft geen eigen
+     grijze reservekolom vóór de systeemknoppen over. */
+  html.pulse-platform-android .app-root {
+    padding-right:0;
+  }
   html.pulse-platform-android .app-root::after {
-    background: var(--pulse-page-bg);
-    border: 0;
-    box-shadow: none;
+    display:none;
   }
 
   html.pulse-platform-android .contact-profile-panel.profile-page-shell--scroll {

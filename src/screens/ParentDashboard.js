@@ -799,10 +799,10 @@ export default function ParentDashboard({
             {/* Tab 1 — Kind toevoegen */}
             {activeTab === 'add' && (
               <div className="parent-portal-view parent-portal-view--add">
-                <div className="parent-portal-section-header">
-                  <p className="parent-section-sub">Maak een account aan voor uw kind. Het kind logt in met gebruikersnaam en wachtwoord.</p>
-                </div>
                 <form onSubmit={createChild} className="parent-portal-form parent-portal-form-card">
+                  <p className="parent-portal-form-intro">
+                    Maak een account aan voor uw kind. Het kind logt in met gebruikersnaam en wachtwoord.
+                  </p>
                   <input
                     id="child-name"
                     name="childName"

@@ -21471,10 +21471,43 @@ html.pulse-high-contrast .msg-text {
 .parent-dashboard-panel .parent-portal-view--add .parent-portal-form-card {
   min-height: 0;
   margin: 0;
+  gap: 16px;
   padding: 20px;
   border: 1px solid var(--pulse-page-divider);
   border-radius: 28px;
   background: var(--pulse-page-surface);
+  box-shadow: none;
+}
+
+/* Kind toevoegen volgt exact de rustige formulierhiërarchie van Nieuw
+   contact: de uitleg maakt deel uit van de kaart, gevolgd door zachte
+   lila velden en één duidelijke primaire actie. */
+.parent-root--embedded .parent-portal-view--add .parent-portal-form-intro,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-form-intro {
+  margin: 0;
+  color: var(--pulse-page-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.parent-root--embedded .parent-portal-view--add .parent-input,
+.parent-dashboard-panel .parent-portal-view--add .parent-input {
+  min-height: 58px;
+  border-color: var(--pulse-page-divider);
+  border-radius: 18px;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.parent-root--embedded .parent-portal-view--add .parent-input::placeholder,
+.parent-dashboard-panel .parent-portal-view--add .parent-input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+.parent-root--embedded .parent-portal-view--add .parent-btn-primary,
+.parent-dashboard-panel .parent-portal-view--add .parent-btn-primary {
+  min-height: 54px;
+  border-radius: 18px;
   box-shadow: none;
 }
 
@@ -22905,6 +22938,23 @@ html.pulse-platform-android .pulse-system-profile-content {
   }
 }
 
+/* Telefoon-staanstand: de chatlijst is het enige verticale scrollvlak onder
+   de vaste kop en filters. `height: 0` werkt op veel browsers als flex-hint,
+   maar Samsung WebView kan na een viewportwijziging (rotatie, toetsenbord of
+   terugkeer uit een gesprek) die hoogte letterlijk houden. Deze correctie
+   geldt daarom alleen voor een telefoon; tabletindelingen blijven apart. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 767px) {
+  html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 /* Android toont in ligstand de drie systeemknoppen als een rechter rail.
    Reserveer die rail één keer op het hoogste appniveau. Elke pagina erft
    daardoor dezelfde heldere grens — chat, Instellingen, Profiel, Beheer en
@@ -22991,21 +23041,41 @@ html.pulse-platform-android .pulse-system-profile-content {
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   /* Een telefoon kan in ligstand een CSS-breedte boven 767 px rapporteren.
      Herken hem daarom aan de lage hoogte, niet aan de brede ligstandmaat.
-     Pulse tekent visueel tot de Android-navigatie door; er blijft geen eigen
-     grijze reservekolom vóór de systeemknoppen over. */
+     Alle Pulse-zones gebruiken één bruikbare breedte: status/topbar,
+     inhoud en footer eindigen vóór Androids navigatierail. De rail zelf
+     krijgt dezelfde pagina-achtergrond, zodat er geen losse grijze strook
+     ontstaat en geen bediening onder Back, Home of Recents kan vallen. */
   html.pulse-platform-android .app-root {
-    padding-right:0;
+    padding-right:var(--pulse-android-navigation-right, 40px);
   }
   html.pulse-platform-android .app-root::after {
-    display:none;
+    display:block;
+  }
+
+  /* De reservering hoort uitsluitend bij de app-root. Een tweede reserve op
+     afzonderlijke panelen maakte de header, lijst en footer onderling
+     verschillend breed. */
+  html.pulse-platform-android .sidebar,
+  html.pulse-platform-android .sidebar.sidebar--light-home {
+    padding-right:0;
+  }
+
+  html.pulse-platform-android .chat-side-panel {
+    right:0;
+  }
+
+  html.pulse-platform-android .sidebar-footer--contact-profile-floating,
+  html.pulse-platform-android .sidebar-footer--context-panel-floating,
+  html.pulse-platform-android .sidebar-footer--group-info-floating {
+    right:18px;
   }
 
   html.pulse-platform-android .contact-profile-panel.profile-page-shell--scroll {
     left: 0;
     right: 0;
-    width: 100vw;
-    max-width: 100vw;
-    padding-right: calc(18px + var(--pulse-android-navigation-right, 40px));
+    width:100%;
+    max-width:100%;
+    padding-right:18px;
   }
 }
 
@@ -23100,6 +23170,55 @@ html.pulse-platform-android .pulse-system-profile-content {
 .settings-profile-page .contact-profile-card-danger {
   background: #fff7fa;
   border-color: #f6d9e2;
+}
+
+/* Account is a light settings page too. The generic app form controls use
+   dark chat variables, so explicitly bind this form to the shared page
+   palette. This deliberately applies to phone and tablet. */
+.settings-profile-page .account-page-section .profile-settings-field-label {
+  color: var(--pulse-page-text-muted);
+}
+.settings-profile-page .account-page-section .form-input {
+  min-height: 58px;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 20px;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  caret-color: var(--pulse-page-text);
+  -webkit-text-fill-color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.settings-profile-page .account-page-section .form-input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+  -webkit-text-fill-color: var(--pulse-page-text-muted);
+}
+.settings-profile-page .account-page-section .form-input:focus {
+  border-color: var(--pulse-page-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse-page-accent) 18%, transparent);
+}
+.settings-profile-page .account-page-section .profile-account-password-toggle {
+  color: var(--pulse-page-text-muted);
+}
+.settings-profile-page .account-page-section .btn-secondary {
+  min-height: 58px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  color: #fff;
+  box-shadow: none;
+}
+.settings-profile-page .account-page-section .btn-secondary:hover,
+.settings-profile-page .account-page-section .btn-secondary:focus-visible {
+  background: linear-gradient(135deg, #6538e4, #8d58ef);
+  color: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse-page-accent) 18%, transparent);
+}
+.settings-profile-page .account-page-section .btn-secondary:disabled {
+  opacity: .56;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Meer opties blijft bewust vlak: de lijstkaart krijgt geen zwevende
@@ -23984,6 +24103,134 @@ html.pulse-platform-android .pulse-system-profile-content {
   padding-inline: 14px;
   border-radius: 16px;
   box-shadow: none;
+}
+
+/* Contact delen op telefoon: behoud de compacte header van Nieuwe groep,
+   maar maak actie en zoeken als losse, volledig zichtbare bediening herkenbaar. */
+@media (max-width: 767px) {
+.share-contact-page-panel .contact-profile-topbar {
+  position: relative;
+  min-height: 50px;
+  align-items: center;
+}
+.share-contact-page-panel .new-group-header-actions {
+  margin-left: auto;
+  min-width: 0;
+}
+.share-contact-page-panel .share-contact-page-submit {
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: none;
+}
+.share-contact-page-panel .share-contact-page-submit:disabled {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text-muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.share-contact-page-panel .new-group-header-search-trigger {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.share-contact-page-panel .new-group-header-search-trigger svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.25;
+}
+.share-contact-page-list-heading {
+  flex: 0 0 auto;
+  padding: 2px 12px 12px;
+}
+.share-contact-page-list-heading h2 {
+  margin: 0;
+  color: var(--pulse-page-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+.share-contact-page-list-heading span {
+  display: block;
+  margin-top: 3px;
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.share-contact-page-panel .share-contact-page-list-scroll {
+  padding-right: 12px;
+}
+.share-contact-page-panel .share-contact-page-list-scroll .new-chat-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.share-contact-page-panel .share-contact-page-row {
+  width: 100%;
+  min-height: 76px;
+  text-align: left;
+}
+.share-contact-page-panel .share-contact-page-row .sidebar-contact-row {
+  min-width: 0;
+  min-height: 76px;
+  padding-left: 6px;
+  padding-right: 12px;
+}
+.share-contact-page-panel .share-contact-page-selection {
+  margin-right: 0;
+  border-color: var(--pulse-page-divider);
+}
+
+/* De deelactie staat in de header. Reserveer daarom geen oude, onzichtbare
+   footerhoogte onder de contactenlijst: de laatste rij eindigt precies bij
+   de vaste Pulse-footer, net als in Chatoverzicht. */
+.share-contact-page-panel .share-contact-page-list-scroll {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+}
+
+/* Nieuwe chat: een compacte, app-achtige contactenlijst. De pagina zelf
+   heeft 18 px binnenruimte; trek alleen de lijst 6 px terug en geef elke rij
+   6 px eigen padding. Avatar en tekst beginnen daardoor exact 18 px vanaf
+   de schermrand, zonder de brede dubbele zijmarge van hiervoor. */
+.new-chat-page-directory .new-chat-page-contact-list {
+  margin-left: -6px;
+  margin-right: -6px;
+  padding-left: 0;
+  padding-right: 0;
+}
+.new-chat-page-directory .new-chat-page-contact-list .sidebar-contact-card {
+  margin-left: 0;
+  margin-right: 0;
+}
+.new-chat-page-directory .new-chat-page-contact-list .sidebar-contact-row {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+/* Nieuwe groep gebruikt dezelfde 12 + 6-opbouw als Nieuwe chat. De
+   ledensectie is al 6 px teruggetrokken; een tweede negatieve marge op het
+   scrollvlak duwde avatars en selectiecirkels vervolgens bijna tegen de
+   schermrand. */
+.new-group-page-panel .new-group-page-list-scroll {
+  margin-left: 0;
+  margin-right: 0;
 }
 
 /* Op telefoons is gesprek-zoeken een echt voorgrondsscherm. De normale

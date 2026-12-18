@@ -1126,6 +1126,14 @@ export default function ChatSidebar({
         )}
       >
         <section className="calls-dashboard-section calls-dashboard-section--contacts new-chat-page-directory share-contact-page-directory">
+          <div className="share-contact-page-list-heading">
+            <h2>Selecteer contacten</h2>
+            <span aria-live="polite">
+              {shareRecipients.length === 0
+                ? 'Kies een of meer contacten.'
+                : `${shareRecipients.length} ${shareRecipients.length === 1 ? 'contact geselecteerd' : 'contacten geselecteerd'}`}
+            </span>
+          </div>
           <div className="share-contact-page-list-scroll">
             <div className="sidebar-call-list calls-dashboard-list calls-dashboard-list--contacts new-chat-contact-list">
               {filteredShareRecipients.map((contact) => {

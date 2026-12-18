@@ -33,11 +33,26 @@ const DISABLED_STATE = Object.freeze({
 
 const STARTUP_RETRY_DELAYS_MS = [1_000, 3_000, 7_000];
 
+// These errors mean that only this device's private E2EE material no longer
+// matches its public registration. A successful authenticated sign-in is
+// enough to safely create and register a replacement device binding.
+function isRecoverableLocalBindingFailure(error) {
+  const code = String(error?.code || error?.message || '');
+  return [
+    'e2ee_local_device_binding_failed',
+    'e2ee_local_device_binding_missing',
+    'e2ee_local_identity_invalid',
+    'e2ee_local_identity_load_failed',
+    'e2ee_local_identity_version_unsupported',
+  ].includes(code);
+}
+
 export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
   const [state, setState] = useState(DISABLED_STATE);
   const [startupRetryAttempt, setStartupRetryAttempt] = useState(0);
   const startupPromiseRef = useRef(null);
   const startupRetryTimerRef = useRef(null);
+  const silentRecoveryAttemptRef = useRef(0);
   const nativeRuntime = isNativePulseEnvironment();
   const pilotRuntime = E2EE_V2_PILOT_ENABLED;
   const qaRuntime = E2EE_V2_QA_ENABLED;
@@ -49,6 +64,7 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
 
   useEffect(() => {
     setStartupRetryAttempt(0);
+    silentRecoveryAttemptRef.current = 0;
   }, [user?.uid]);
 
   useEffect(() => {
@@ -152,7 +168,7 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
           binding.close?.();
         }
       })
-      .catch((error) => {
+      .catch(async (error) => {
         browserClient?.close();
         if (active) {
           if (isRecoverableE2eeBackendFailure(error)
@@ -169,6 +185,33 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
               setStartupRetryAttempt((attempt) => attempt + 1);
             }, STARTUP_RETRY_DELAYS_MS[startupRetryAttempt]);
             return;
+          }
+          // A missing or corrupt local binding is expected after a reinstall,
+          // data clear, or device migration. Recover it once silently after
+          // the authenticated session has been confirmed; never loop or
+          // silently accept a remote identity change.
+          if (
+            isRecoverableLocalBindingFailure(error)
+            && silentRecoveryAttemptRef.current < 1
+          ) {
+            silentRecoveryAttemptRef.current += 1;
+            setState({
+              enabled: true,
+              status: 'recovering_local_binding',
+              binding: null,
+              error: null,
+              sendingEnabled: false,
+            });
+            try {
+              await resetAndroidE2eeV2LocalBinding({
+                userId: user.uid,
+                bindingNamespace: pilotRuntime ? 'pilot' : 'qa',
+              });
+              if (active) setStartupRetryAttempt((attempt) => attempt + 1);
+              return;
+            } catch (recoveryError) {
+              error = recoveryError;
+            }
           }
           setState({
             enabled: false,

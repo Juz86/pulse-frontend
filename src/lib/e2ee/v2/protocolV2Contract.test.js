@@ -55,6 +55,7 @@ function validRegistration(overrides = {}) {
     capabilities: {
       messageEncryption: true,
       hardwareBackedKeystore: true,
+      structuredMessageContentV1: true,
     },
     registrationId: 42,
     identityKey: BASE64_KEY,
@@ -155,6 +156,16 @@ describe('pulse_e2ee_v2 message send contract', () => {
       validMessage(overrides),
       messageContext()
     ))).toContain(expectedCode);
+  });
+
+  test('accepts the public structured-content capability used by Android registration', () => {
+    expect(validateV2DeviceRegistration(validRegistration({
+      capabilities: {
+        messageEncryption: true,
+        hardwareBackedKeystore: true,
+        structuredMessageContentV1: true,
+      },
+    }))).toEqual({ ok: true, errors: [] });
   });
 
   test.each(['text', 'plaintext', 'preview', 'messageKey'])('rejects leaked %s fields', (field) => {

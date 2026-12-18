@@ -98,8 +98,9 @@ export function clearAndroidE2eeV2QaBinding(
   storage.removeItem(bindingKey(userId, bindingNamespace));
 }
 
-// This is intentionally an explicit recovery action. A native binding failure
-// must never silently discard a device's encrypted material during startup.
+// The caller may invoke this after a confirmed authenticated sign-in when the
+// local device binding is missing or corrupt. It only clears material on this
+// device; other registered devices remain untouched.
 export async function resetAndroidE2eeV2LocalBinding({
   userId,
   storage = window.localStorage,

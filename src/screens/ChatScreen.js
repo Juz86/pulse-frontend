@@ -26,6 +26,7 @@ import useRealtimeSync from '../hooks/useRealtimeSync';
 import useBrowserCall from '../hooks/useBrowserCall';
 import useAndroidE2eeV2QaRuntime from '../hooks/useAndroidE2eeV2QaRuntime';
 import useSwipeBack from '../hooks/useSwipeBack';
+import { getE2eeLoadErrorMessage } from '../lib/e2ee/v2/e2eeErrorCopy';
 import { auth, db } from '../firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import {
@@ -434,7 +435,11 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       });
       return;
     }
-    showErrToast(e2eeV2QaRuntime.error?.message || 'E2EE kon niet worden gestart.');
+    // Internal E2EE contract and key errors must never leak to the user.
+    showErrToast(getE2eeLoadErrorMessage(
+      e2eeV2QaRuntime.error,
+      'Beveiligde verbinding kon niet worden hersteld. Probeer het later opnieuw.',
+    ));
   }, [e2eeV2QaRuntime, setConfirmDialog, showErrToast]);
   const {
     conversations, setConversations, activeConv, setActiveConv,

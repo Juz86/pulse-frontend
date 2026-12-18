@@ -145,6 +145,9 @@ const ENVELOPE_FIELDS = Object.freeze([
 const CAPABILITY_FIELDS = Object.freeze([
   'messageEncryption',
   'hardwareBackedKeystore',
+  // Public compatibility metadata. This lets the backend keep structured
+  // encrypted content away from clients that cannot safely render it.
+  'structuredMessageContentV1',
 ]);
 const SIGNED_PREKEY_FIELDS = Object.freeze([
   'keyId',

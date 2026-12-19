@@ -21479,6 +21479,14 @@ html.pulse-high-contrast .msg-text {
   box-shadow: none;
 }
 
+/* Gebruik voor Kind toevoegen dezelfde kaartbreedte als Nieuw contact.
+   De ouderportaalcontainer had nog een extra 24 px eigen inhoudsinzet,
+   waardoor dit formulier zichtbaar smaller was dan de overige formulieren. */
+.parent-dashboard-panel .parent-dashboard-content-card--add .parent-dashboard-content {
+  padding-right: 0;
+  padding-left: 0;
+}
+
 /* Kind toevoegen volgt exact de rustige formulierhiërarchie van Nieuw
    contact: de uitleg maakt deel uit van de kaart, gevolgd door zachte
    lila velden en één duidelijke primaire actie. */
@@ -21489,6 +21497,20 @@ html.pulse-high-contrast .msg-text {
   font-size: 14px;
   font-weight: 500;
   line-height: 1.55;
+}
+.parent-root--embedded .parent-portal-view--add .parent-portal-form-field,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.parent-root--embedded .parent-portal-view--add .parent-portal-form-label,
+.parent-dashboard-panel .parent-portal-view--add .parent-portal-form-label {
+  color: var(--pulse-page-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 .parent-root--embedded .parent-portal-view--add .parent-input,
 .parent-dashboard-panel .parent-portal-view--add .parent-input {
@@ -24231,6 +24253,170 @@ html.pulse-platform-android .pulse-system-profile-content {
 .new-group-page-panel .new-group-page-list-scroll {
   margin-left: 0;
   margin-right: 0;
+}
+
+/* Contact delen gebruikt exact dezelfde lijstconstructie als Nieuwe groep.
+   Daarmee blijven avatar, naam, e-mailadres en selectiecirkels binnen één
+   rustige 12 + 6-inzet — op telefoon én tablet. */
+.share-contact-page-panel > .share-contact-page-directory {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-left: -6px;
+  margin-right: -6px;
+  margin-bottom: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.share-contact-page-panel .share-contact-page-list-heading {
+  flex: 0 0 auto;
+  padding: 0 6px 12px;
+}
+.share-contact-page-panel .share-contact-page-list-heading .contact-profile-field-label {
+  margin: 0;
+  color: var(--pulse-page-text-muted);
+}
+.share-contact-page-panel .share-contact-page-list-heading span {
+  display: block;
+  margin-top: 3px;
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.share-contact-page-panel .share-contact-page-list-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.share-contact-page-panel .share-contact-page-list {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.share-contact-page-panel .share-contact-page-list .share-contact-page-row {
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 6px;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.share-contact-page-panel .share-contact-page-list .share-contact-page-row + .share-contact-page-row {
+  border-top: 0;
+}
+.share-contact-page-panel .share-contact-page-list .share-contact-page-row:hover,
+.share-contact-page-panel .share-contact-page-list .share-contact-page-row.selected,
+.share-contact-page-panel .share-contact-page-list .share-contact-page-row.selected:hover {
+  background: transparent !important;
+}
+.share-contact-page-panel .share-contact-page-list .conv-name {
+  color: var(--pulse-page-text);
+}
+.share-contact-page-panel .share-contact-page-list .conv-preview {
+  color: var(--pulse-page-text-muted);
+}
+.share-contact-page-panel .share-contact-page-list .new-group-sheet-check {
+  width: 26px;
+  height: 26px;
+  border-width: 2px;
+  border-color: var(--pulse-page-divider);
+}
+.share-contact-page-panel .share-contact-page-list .new-group-sheet-check--selected {
+  border-color: #8b6cff;
+  background: linear-gradient(135deg, #8c7bff, #7160f5);
+  box-shadow: 0 6px 16px rgba(126, 99, 255, .34);
+}
+
+/* Chats en Oproepen hergebruiken exact de zoekbediening van Nieuwe chat:
+   dezelfde 50 px ronde knop en dezelfde ondoorzichtige headerzoekweergave.
+   Alleen de gefilterde gegevens blijven verschillend. */
+.sidebar--light-home .sidebar-search-trigger {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.sidebar--light-home .sidebar-search-trigger:hover,
+.sidebar--light-home .sidebar-search-trigger:focus-visible {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+}
+.sidebar-header--group-search .sidebar-search-window {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 14px;
+  border: 0;
+  border-radius: 0;
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-bg);
+  box-shadow: none;
+  animation: pulse-new-chat-search-in .18s ease-out both;
+}
+.sidebar-header--group-search .sidebar-search-window > svg {
+  flex: 0 0 auto;
+}
+.sidebar-header--group-search .sidebar-search-window > input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+}
+.sidebar-header--group-search .sidebar-search-window > input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+.sidebar-header--group-search .sidebar-search-window-close {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+  box-shadow: none;
+}
+.sidebar-header--group-search .sidebar-search-window-close:hover,
+.sidebar-header--group-search .sidebar-search-window-close:focus-visible {
+  background: var(--pulse-page-surface-muted);
 }
 
 /* Op telefoons is gesprek-zoeken een echt voorgrondsscherm. De normale

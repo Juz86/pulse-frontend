@@ -803,45 +803,51 @@ export default function ParentDashboard({
                   <p className="parent-portal-form-intro">
                     Maak een account aan voor uw kind. Het kind logt in met gebruikersnaam en wachtwoord.
                   </p>
-                  <input
-                    id="child-name"
-                    name="childName"
-                    className="parent-input"
-                    type="text"
-                    placeholder="Naam van het kind"
-                    aria-label="Naam van het kind"
-                    autoComplete="off"
-                    value={childName}
-                    onChange={e => setChildName(e.target.value)}
-                    required
-                  />
-                  <div className="parent-portal-username-field">
+                  <div className="parent-portal-form-field">
+                    <label className="parent-portal-form-label" htmlFor="child-name">Naam</label>
                     <input
-                      id="child-username"
-                      name="childUsername"
+                      id="child-name"
+                      name="childName"
                       className="parent-input"
                       type="text"
-                      placeholder="Gebruikersnaam (bijv. jan_2014)"
-                      aria-label="Gebruikersnaam"
+                      placeholder="Naam van het kind"
+                      aria-label="Naam van het kind"
                       autoComplete="off"
-                      value={childUsername}
-                      onChange={e => {
-                        setChildUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''));
-                        setCreateUsernameStatus('');
-                        setCreateError('');
-                      }}
-                      onBlur={() => validateCreateUsername()}
-                      autoCapitalize="none"
-                      autoCorrect="off"
+                      value={childName}
+                      onChange={e => setChildName(e.target.value)}
                       required
-                      minLength={3}
-                      maxLength={20}
                     />
-                    {createUsernameReady && (
-                      <span className="parent-portal-username-ready" title="Gebruikersnaam beschikbaar" aria-label="Gebruikersnaam beschikbaar">
-                        <Check />
-                      </span>
-                    )}
+                  </div>
+                  <div className="parent-portal-form-field">
+                    <label className="parent-portal-form-label" htmlFor="child-username">Gebruikersnaam</label>
+                    <div className="parent-portal-username-field">
+                      <input
+                        id="child-username"
+                        name="childUsername"
+                        className="parent-input"
+                        type="text"
+                        placeholder="Gebruikersnaam (bijv. jan_2014)"
+                        aria-label="Gebruikersnaam"
+                        autoComplete="off"
+                        value={childUsername}
+                        onChange={e => {
+                          setChildUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+                          setCreateUsernameStatus('');
+                          setCreateError('');
+                        }}
+                        onBlur={() => validateCreateUsername()}
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        required
+                        minLength={3}
+                        maxLength={20}
+                      />
+                      {createUsernameReady && (
+                        <span className="parent-portal-username-ready" title="Gebruikersnaam beschikbaar" aria-label="Gebruikersnaam beschikbaar">
+                          <Check />
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {createUsernameStatus !== 'Beschikbaar' && (
                     <div
@@ -852,28 +858,31 @@ export default function ParentDashboard({
                         : createUsernameStatus || '3–20 tekens · alleen letters, cijfers en _. Deze loginnaam is uniek binnen Pulse.'}
                     </div>
                   )}
-                  <div className="parent-portal-password-field">
-                    <input
-                      id="child-password"
-                      name="childPassword"
-                      className="parent-input"
-                      type={showCreatePw ? 'text' : 'password'}
-                      placeholder="Wachtwoord (minimaal 6 tekens)"
-                      aria-label="Wachtwoord"
-                      autoComplete="new-password"
-                      value={childPassword}
-                      onChange={e => setChildPassword(e.target.value)}
-                      required
-                      minLength={6}
-                    />
-                    <button
-                      type="button"
-                      className="parent-portal-password-toggle"
-                      aria-label={showCreatePw ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
-                      onClick={() => setShowCreatePw(p => !p)}
-                    >
-                      {showCreatePw ? <EyeOff size={18} aria-hidden="true" /> : <EyeOn size={18} aria-hidden="true" />}
-                    </button>
+                  <div className="parent-portal-form-field">
+                    <label className="parent-portal-form-label" htmlFor="child-password">Wachtwoord</label>
+                    <div className="parent-portal-password-field">
+                      <input
+                        id="child-password"
+                        name="childPassword"
+                        className="parent-input"
+                        type={showCreatePw ? 'text' : 'password'}
+                        placeholder="Wachtwoord (minimaal 6 tekens)"
+                        aria-label="Wachtwoord"
+                        autoComplete="new-password"
+                        value={childPassword}
+                        onChange={e => setChildPassword(e.target.value)}
+                        required
+                        minLength={6}
+                      />
+                      <button
+                        type="button"
+                        className="parent-portal-password-toggle"
+                        aria-label={showCreatePw ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
+                        onClick={() => setShowCreatePw(p => !p)}
+                      >
+                        {showCreatePw ? <EyeOff size={18} aria-hidden="true" /> : <EyeOn size={18} aria-hidden="true" />}
+                      </button>
+                    </div>
                   </div>
                   <button className="parent-btn-primary" type="submit" disabled={!canCreateChild}>
                     {createLoading ? 'Aanmaken…' : 'Kindaccount aanmaken →'}

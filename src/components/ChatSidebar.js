@@ -548,7 +548,7 @@ export default function ChatSidebar({
   }, [lightNativeChromeActive]);
   const footerClusterMode = (settingsProfilePageVisible || accountProfilePageVisible || historyProfilePageVisible || stylingProfilePageVisible || blockedProfilePageVisible || notificationsProfilePageVisible || accessibilityProfilePageVisible || parentPortalPageVisible || contactActionsPageVisible || conversationActionsPageVisible || moreActionsSheetVisible || newChatSheetVisible || shareContactPageVisible || addContactSheetVisible || newGroupSheetVisible || requestsSheetVisible) ? null : (settingsSheetVisible ? 'settings' : (contactSheetVisible ? 'contact' : (conversationSheetVisible ? 'conversation' : null)));
   const profileSections = useMemo(() => ([
-    { id: 'account', icon: <Shield size={18} aria-hidden="true" />, label: 'Account', description: 'Wachtwoord en accountbeheer' },
+    ...(isParent ? [{ id: 'account', icon: <Shield size={18} aria-hidden="true" />, label: 'Account', description: 'Wachtwoord en accountbeheer' }] : []),
     { id: 'styling', icon: <Palette size={18} aria-hidden="true" />, label: 'Vormgeving', description: 'Chatachtergrond en sfeer' },
     { id: 'geblokkeerd', icon: <Block size={18} aria-hidden="true" />, label: 'Geblokkeerd', description: 'Beheer geblokkeerde contacten' },
     { id: 'notifications', icon: <Bell size={18} aria-hidden="true" />, label: 'Meldingen', description: 'Kies welke meldingen je ontvangt' },
@@ -728,17 +728,19 @@ export default function ChatSidebar({
       >
         <section className="contact-profile-card contact-profile-card--settings-actions">
           {privacySection ? renderOverviewRow(privacySection) : null}
-          <button
-            type="button"
-            className="contact-profile-row-button"
-            onClick={() => setProfileTab?.('account')}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true"><Shield size={18} /></span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Account</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
+          {isParent && (
+            <button
+              type="button"
+              className="contact-profile-row-button"
+              onClick={() => setProfileTab?.('account')}
+            >
+              <span className="contact-profile-row-icon" aria-hidden="true"><Shield size={18} /></span>
+              <span className="contact-profile-row-copy">
+                <span className="contact-profile-row-title">Account</span>
+              </span>
+              <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
+            </button>
+          )}
           {stylingSection ? renderOverviewRow(stylingSection) : null}
           <button
             type="button"
@@ -1125,9 +1127,9 @@ export default function ChatSidebar({
           </div>
         )}
       >
-        <section className="calls-dashboard-section calls-dashboard-section--contacts new-chat-page-directory share-contact-page-directory">
+        <section className="contact-profile-card new-group-page-section new-group-page-section--members share-contact-page-directory">
           <div className="share-contact-page-list-heading">
-            <h2>Selecteer contacten</h2>
+            <div className="contact-profile-field-label">Selecteer contacten</div>
             <span aria-live="polite">
               {shareRecipients.length === 0
                 ? 'Kies een of meer contacten.'
@@ -1135,27 +1137,26 @@ export default function ChatSidebar({
             </span>
           </div>
           <div className="share-contact-page-list-scroll">
-            <div className="sidebar-call-list calls-dashboard-list calls-dashboard-list--contacts new-chat-contact-list">
+            <div className="pulse-sheet-list pulse-sheet-list--new-chat new-group-contact-list share-contact-page-list">
               {filteredShareRecipients.map((contact) => {
                 const selected = shareRecipients.includes(contact.uid);
                 return (
                   <button
                     key={contact.uid}
                     type="button"
-                    className={`sidebar-contact-card sidebar-contact-card--call-log share-contact-page-row${selected ? ' selected' : ''}`}
+                    className={`search-result new-chat-sheet-result new-group-sheet-result share-contact-page-row${selected ? ' selected' : ''}`}
                     aria-pressed={selected}
                     onClick={() => setShareRecipients?.((current) => current.includes(contact.uid) ? current.filter((uid) => uid !== contact.uid) : [...current, contact.uid])}
                   >
-                    <div className="sidebar-contact-row sidebar-contact-row--call-log">
-                      <UserAvatar photoURL={contact.photoURL} displayName={contact.displayName} className="sm" decorative />
-                      <div className="conv-info call-log-picker-copy">
-                        <div className="conv-name">{getContactDisplayName(contact)}</div>
-                        <div className="conv-preview">{contact.email}</div>
-                      </div>
-                      <span className="share-contact-page-selection" aria-hidden="true">
-                        {selected && <Check size={18} className="share-contact-page-check" />}
-                      </span>
+                    <UserAvatar photoURL={contact.photoURL} displayName={contact.displayName} className="sm" decorative />
+                    <div className="new-group-sheet-result-copy">
+                      <div className="conv-name">{getContactDisplayName(contact)}</div>
+                      <div className="conv-preview">{contact.email}</div>
                     </div>
+                    {selected
+                      ? <span className="new-group-sheet-check new-group-sheet-check--selected" aria-hidden="true"><Check size={14} color="#fff" /></span>
+                      : <span className="new-group-sheet-check" aria-hidden="true" />
+                    }
                   </button>
                 );
               })}
@@ -3492,7 +3493,7 @@ export default function ChatSidebar({
       {!isSidebarPageMode && (
         <>
           {/* Header */}
-          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${(activeTab === 'chats' || activeTab === 'calls') ? ' sidebar-header--group-search' : ''}`} ref={sidebarHeaderRef}>
+          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${(activeTab === 'chats' || activeTab === 'calls' || activeTab === 'contacts') ? ' sidebar-header--group-search' : ''}`} ref={sidebarHeaderRef}>
             <div className="sidebar-top">
               <PulseLogo size={50} textSize={26} color="var(--pulse-home-logo-color, #241b45)" />
               <div className="sidebar-header-actions">
@@ -3532,30 +3533,30 @@ export default function ChatSidebar({
               </div>
               {sidebarSearchOpen && (
                 <div className="sidebar-search-window" role="search" ref={sidebarSearchWindowRef}>
-                  <div className="search-box search-box--top">
-                    <Search size={18} aria-hidden="true" />
-                    <input
-                      aria-label={activeTab === 'chats'
-                        ? 'Zoeken in gesprekken'
-                        : activeTab === 'calls' && !showCallContacts
-                          ? 'Zoeken in oproepen'
-                          : 'Zoeken in contacten'}
-                      placeholder="Zoeken…"
-                      value={searchQuery}
-                      onChange={(event) => setSearchQuery(event.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="sidebar-search-window-close"
-                      aria-label="Zoekvenster sluiten"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setSidebarSearchOpen(false);
-                      }}
-                    >
-                      <XIcon size={18} aria-hidden="true" />
-                    </button>
-                  </div>
+                  <Search size={19} aria-hidden="true" />
+                  <input
+                    autoFocus
+                    aria-label={activeTab === 'chats'
+                      ? 'Zoeken in gesprekken'
+                      : activeTab === 'calls' && !showCallContacts
+                        ? 'Zoeken in oproepen'
+                        : 'Zoeken in contacten'}
+                    placeholder="Zoeken"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="sidebar-search-window-close"
+                    aria-label="Zoekvenster sluiten"
+                    title="Zoeken sluiten"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSidebarSearchOpen(false);
+                    }}
+                  >
+                    <XIcon size={20} aria-hidden="true" />
+                  </button>
                 </div>
               )}
             </div>

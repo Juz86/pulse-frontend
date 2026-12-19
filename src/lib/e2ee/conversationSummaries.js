@@ -205,9 +205,14 @@ function buildConversationSummaryUpdate(message = {}) {
 }
 
 function normalizeConversationAttachmentSummary(conversation = {}) {
+  const lastMessageType = conversation?.lastMessageType || null;
   return {
     ...conversation,
-    lastMessageType: conversation?.lastMessageType || null,
+    lastMessageType,
+    // A call presentation is valid only while the call itself is the latest
+    // summary. This makes stale server metadata harmless during rollouts or
+    // after an interrupted realtime update.
+    ...(lastMessageType === 'call' ? {} : { lastCallEvent: null }),
     ...buildNormalizedConversationAttachmentSummaryFields(conversation),
     ...buildNormalizedConversationReactionSummaryFields(conversation),
   };

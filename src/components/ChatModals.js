@@ -139,20 +139,30 @@ export default function ChatModals({
   const [groupMemberAction, setGroupMemberAction] = useState(null);
   const [confirmCheckboxChecked, setConfirmCheckboxChecked] = useState(false);
   const [forwardSearch, setForwardSearch] = useState('');
+  const [forwardSearchOpen, setForwardSearchOpen] = useState(false);
   const [selectedForwardConversationIds, setSelectedForwardConversationIds] = useState([]);
+  const [shareContactSearch, setShareContactSearch] = useState('');
+  const [shareContactSearchOpen, setShareContactSearchOpen] = useState(false);
   const groupInfoPanelRef = useRef(null);
   useEffect(() => {
     if (forwardMsg) return;
     setForwardSearch('');
+    setForwardSearchOpen(false);
     setSelectedForwardConversationIds([]);
   }, [forwardMsg]);
   useEffect(() => {
+    if (sharingContact) return;
+    setShareContactSearch('');
+    setShareContactSearchOpen(false);
+  }, [sharingContact]);
+  useEffect(() => {
     if (!forwardMsg) return undefined;
+    const isDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
     setNativeSystemBars({
-      statusBarColor: '#302b70',
-      navigationBarColor: '#211d4c',
-      lightStatusIcons: false,
-      lightNavigationIcons: false,
+      statusBarColor: isDark ? '#1c1830' : '#fbfaff',
+      navigationBarColor: isDark ? '#1c1830' : '#fbfaff',
+      lightStatusIcons: !isDark,
+      lightNavigationIcons: !isDark,
     });
     return () => { resetNativeSystemBars(); };
   }, [forwardMsg]);
@@ -395,60 +405,108 @@ export default function ChatModals({
       )}
 
       {/* ── CONTACTPERSOON DELEN ── */}
-      {sharingContact && !shareContactInSidebar && (
-        <PulseConfirmSheet
-          title="Contactpersoon delen"
-          onClose={() => { setSharingContact(null); setShareRecipients([]); }}
-          actions={[
-            {
-              label: `Versturen${shareRecipients.length > 1 ? ` (${shareRecipients.length})` : ''}`,
-              tone: 'primary',
-              disabled: shareRecipients.length === 0,
-              onSelect: () => {
-                if (shareRecipients.length === 0) return;
-                shareRecipients.forEach(uid => {
-                  const contact = contacts.find(item => item.uid === uid);
-                  if (contact) sendContactCard(contact, sharingContact);
-                });
-                setSharingContact(null);
-                setShareRecipients([]);
-              },
-            },
-          ]}
-        >
-          <div className="share-contact-sheet-body">
-              <div className="new-chat-sheet-section">
-                <div className="new-chat-sheet-kicker">Te delen contact</div>
-                <div className="share-contact-selected-card">
-                  <div className="avatar sm">{getInitials(getContactDisplayName(sharingContact))}</div>
-                  <div className="share-contact-selected-copy">
-                    <div className="share-contact-title-responsive">{getContactDisplayName(sharingContact)}</div>
-                    <div className="conv-preview">{sharingContact.email}</div>
-                  </div>
+      {sharingContact && !shareContactInSidebar && (() => {
+        const needle = shareContactSearch.trim().toLocaleLowerCase('nl-NL');
+        const candidates = contacts.filter((contact) => {
+          if (contact.uid === sharingContact.uid) return false;
+          const title = getContactDisplayName(contact) || contact.displayName || contact.username || contact.email || '';
+          return !needle || title.toLocaleLowerCase('nl-NL').includes(needle) || (contact.email || '').toLocaleLowerCase('nl-NL').includes(needle);
+        });
+        const closeShareContact = () => {
+          setSharingContact(null);
+          setShareRecipients([]);
+        };
+        const sendSharedContact = () => {
+          if (shareRecipients.length === 0) return;
+          shareRecipients.forEach((uid) => {
+            const contact = contacts.find((item) => item.uid === uid);
+            if (contact) sendContactCard(contact, sharingContact);
+          });
+          closeShareContact();
+        };
+        return (
+          <aside className="share-contact-modal-page" aria-label="Contact delen">
+            <div className="share-contact-modal-topbar">
+              <button type="button" className="share-contact-modal-back" onClick={closeShareContact} aria-label="Terug naar gesprek">
+                <PulseBackArrow size={24} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="share-contact-modal-send"
+                disabled={shareRecipients.length === 0}
+                onClick={sendSharedContact}
+              >
+                Contact delen{shareRecipients.length > 1 ? ` (${shareRecipients.length})` : ''}
+              </button>
+              <button
+                type="button"
+                className="share-contact-modal-search-trigger"
+                onClick={() => setShareContactSearchOpen(true)}
+                aria-label="Contacten zoeken"
+                aria-expanded={shareContactSearchOpen}
+                title="Zoeken"
+              >
+                <Search size={22} aria-hidden="true" />
+              </button>
+              {shareContactSearchOpen && (
+                <div className="share-contact-modal-header-search" role="search">
+                  <Search size={19} aria-hidden="true" />
+                  <input
+                    autoFocus
+                    type="search"
+                    value={shareContactSearch}
+                    onChange={(event) => setShareContactSearch(event.target.value)}
+                    placeholder="Zoeken"
+                    aria-label="Zoek contacten"
+                  />
+                  <button
+                    type="button"
+                    className="share-contact-modal-header-search-close"
+                    onClick={() => {
+                      setShareContactSearch('');
+                      setShareContactSearchOpen(false);
+                    }}
+                    aria-label="Zoeken sluiten"
+                    title="Zoeken sluiten"
+                  >
+                    <Cancel size={20} aria-hidden="true" />
+                  </button>
                 </div>
-              </div>
-              <div className="new-chat-sheet-section">
-                <div className="new-chat-sheet-kicker">Stuur naar</div>
-                <div className="pulse-sheet-list pulse-sheet-list--new-chat share-contact-list">
-                  {contacts.filter(c => c.uid !== sharingContact.uid).map(c => {
-                    const selected = shareRecipients.includes(c.uid);
+              )}
+            </div>
+            <div className="share-contact-modal-body">
+              <section className="share-contact-modal-directory" aria-label="Kies contacten">
+                <span className="share-contact-modal-directory-label">Kies contacten</span>
+                <div className="share-contact-modal-list">
+                  {candidates.map((contact) => {
+                    const selected = shareRecipients.includes(contact.uid);
+                    const title = getContactDisplayName(contact) || contact.displayName || contact.username || contact.email || 'Contactpersoon';
                     return (
-                      <button key={c.uid} type="button" className={`search-result new-chat-sheet-result share-contact-row${selected ? ' selected' : ''}`}
-                        onClick={() => setShareRecipients(prev => prev.includes(c.uid) ? prev.filter(id => id !== c.uid) : [...prev, c.uid])}>
-                        <div className="avatar sm">{getInitials(getContactDisplayName(c))}</div>
-                        <div className="share-contact-selected-copy">
-                          <div className="conv-name share-contact-title-responsive">{getContactDisplayName(c)}</div>
-                          <div className="conv-preview">{c.email}</div>
-                        </div>
-                        {selected && <Check size={18} aria-hidden="true" />}
+                      <button
+                        key={contact.uid}
+                        type="button"
+                        className={`share-contact-modal-row${selected ? ' selected' : ''}`}
+                        aria-pressed={selected}
+                        onClick={() => setShareRecipients((current) => (current.includes(contact.uid) ? current.filter((uid) => uid !== contact.uid) : [...current, contact.uid]))}
+                      >
+                        <UserAvatar photoURL={contact.photoURL} displayName={title} className="sm" decorative />
+                        <span className="share-contact-modal-row-copy">
+                          <strong>{title}</strong>
+                          <small>{contact.email}</small>
+                        </span>
+                        <span className="share-contact-modal-selection" aria-hidden="true">
+                          {selected && <Check size={17} />}
+                        </span>
                       </button>
                     );
                   })}
+                  {candidates.length === 0 && <div className="group-info-empty" role="status">Geen contacten gevonden.</div>}
                 </div>
-              </div>
-          </div>
-        </PulseConfirmSheet>
-      )}
+              </section>
+            </div>
+          </aside>
+        );
+      })()}
 
       {/* ── VRIENDSCHAPSVERZOEKEN ── */}
       {showFriendRequestsPanel && !friendRequestsSheetInSidebar && (
@@ -1880,30 +1938,52 @@ export default function ChatModals({
                 <PulseBackArrow size={24} aria-hidden="true" />
               </button>
               <h2 id="forward-message-title">Bericht</h2>
-              <button
-                type="button"
-                className="forward-message-page-send"
-                disabled={selectedConversations.length === 0}
-                onClick={sendForwardedMessage}
-              >
-                Doorsturen
-              </button>
-            </div>
-            <label className="forward-message-search pulse-system-search">
-              <Search size={20} aria-hidden="true" />
-              <input
-                type="search"
-                value={forwardSearch}
-                onChange={(event) => setForwardSearch(event.target.value)}
-                placeholder="Zoeken"
-                aria-label="Zoek een gesprek om het bericht naartoe te sturen"
-              />
-              {forwardSearch && (
-                <button type="button" onClick={() => setForwardSearch('')} aria-label="Zoekopdracht wissen">
-                  <Cancel size={18} aria-hidden="true" />
+              <div className="forward-message-header-actions">
+                <button
+                  type="button"
+                  className="forward-message-page-send"
+                  disabled={selectedConversations.length === 0}
+                  onClick={sendForwardedMessage}
+                >
+                  Doorsturen
                 </button>
+                <button
+                  type="button"
+                  className="forward-message-page-search-trigger"
+                  onClick={() => setForwardSearchOpen(true)}
+                  aria-label="Gesprekken zoeken"
+                  aria-expanded={forwardSearchOpen}
+                  title="Zoeken"
+                >
+                  <Search size={22} aria-hidden="true" />
+                </button>
+              </div>
+              {forwardSearchOpen && (
+                <div className="forward-message-header-search" role="search">
+                  <Search size={19} aria-hidden="true" />
+                  <input
+                    autoFocus
+                    type="search"
+                    value={forwardSearch}
+                    onChange={(event) => setForwardSearch(event.target.value)}
+                    placeholder="Zoeken"
+                    aria-label="Zoek een gesprek om het bericht naartoe te sturen"
+                  />
+                  <button
+                    type="button"
+                    className="forward-message-header-search-close"
+                    onClick={() => {
+                      setForwardSearch('');
+                      setForwardSearchOpen(false);
+                    }}
+                    aria-label="Zoeken sluiten"
+                    title="Zoeken sluiten"
+                  >
+                    <Cancel size={20} aria-hidden="true" />
+                  </button>
+                </div>
               )}
-            </label>
+            </div>
             <div className="forward-message-page-body">
               <section className="forward-message-directory" aria-label="Kies een gesprek">
                 <span className="forward-message-directory-label">Stuur naar</span>

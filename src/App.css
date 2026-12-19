@@ -21410,6 +21410,424 @@ html.pulse-high-contrast .msg-text {
   transform: none;
 }
 
+/* Bericht doorsturen volgt dezelfde pagina-opbouw als Nieuwe groep: een
+   lichte Pulse-pagina, compacte acties in de kop en één rustige, scrollbare
+   ontvangerslijst. Deze regels gelden voor telefoon én tablet; de gedeelde
+   paginavariabelen leveren automatisch de donkere variant. */
+.forward-message-page {
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-bg);
+}
+
+.forward-message-page-topbar {
+  position: relative;
+  min-height: 78px;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) clamp(12px, 2vw, 24px) 14px;
+  border-bottom-color: var(--pulse-page-divider);
+  background: var(--pulse-page-bg);
+}
+
+.forward-message-page-topbar h2 {
+  color: var(--pulse-page-text);
+  font-size: 20px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.forward-message-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.forward-message-page-send {
+  height: 50px;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.forward-message-page-send:disabled {
+  border-color: var(--pulse-page-divider);
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-surface-muted);
+  opacity: 1;
+}
+
+.forward-message-page-search-trigger,
+.forward-message-header-search-close {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+  box-shadow: none;
+}
+
+.forward-message-page-search-trigger svg,
+.forward-message-header-search-close svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.25;
+}
+
+.forward-message-header-search {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 clamp(12px, 2vw, 24px) 14px;
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-bg);
+  animation: pulse-new-chat-search-in .18s ease-out both;
+}
+
+.forward-message-header-search input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.forward-message-header-search input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+
+.forward-message-page-body {
+  gap: 0;
+  padding: 18px clamp(12px, 2vw, 24px) calc(max(12px, env(safe-area-inset-bottom)) + 4px);
+}
+
+.forward-message-directory {
+  gap: 12px;
+  margin: 0;
+}
+
+.forward-message-directory-label {
+  padding: 0 6px;
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.forward-message-list {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.forward-message-row {
+  min-height: 68px;
+  gap: 12px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+}
+
+.forward-message-row:hover,
+.forward-message-row.selected,
+.forward-message-row.selected:hover {
+  border-color: transparent;
+  background: transparent;
+}
+
+.forward-message-row-copy strong {
+  color: var(--pulse-page-text);
+  font-size: 16px;
+}
+
+.forward-message-row-copy small {
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+}
+
+.forward-message-selection {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--pulse-page-divider);
+  color: #fff;
+}
+
+.forward-message-row.selected .forward-message-selection {
+  border-color: #8b6cff;
+  background: linear-gradient(135deg, #8c7bff, #7160f5);
+  box-shadow: 0 6px 16px rgba(126, 99, 255, .34);
+}
+
+@media (max-width: 767px) {
+  html.pulse-platform-android .forward-message-page-topbar {
+    min-height: calc(78px + var(--pulse-android-status-inset));
+    padding-top: calc(var(--pulse-android-status-inset) + 4px);
+  }
+
+  .forward-message-page-topbar h2 {
+    font-size: 18px;
+  }
+
+  .forward-message-header-actions {
+    gap: 8px;
+  }
+
+  .forward-message-page-send {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+/* Op telefoon werd Contact delen nog door de oude sheet getoond, terwijl
+   tablets de Nieuwe groep-opbouw kregen. Gebruik overal dezelfde volledige
+   pagina: terug links, actie + zoeken rechts en één compacte keuzelijst. */
+.share-contact-modal-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-bg);
+}
+
+.share-contact-modal-topbar {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 78px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 50px;
+  align-items: center;
+  gap: 12px;
+  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) clamp(12px, 2vw, 24px) 14px;
+  border-bottom: 1px solid var(--pulse-page-divider);
+  background: var(--pulse-page-bg);
+}
+
+.share-contact-modal-back,
+.share-contact-modal-search-trigger,
+.share-contact-modal-header-search-close {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+  box-shadow: none;
+}
+
+.share-contact-modal-back svg,
+.share-contact-modal-search-trigger svg,
+.share-contact-modal-header-search-close svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.25;
+}
+
+.share-contact-modal-send {
+  grid-column: 2;
+  justify-self: center;
+  min-width: 146px;
+  height: 50px;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, .20);
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #7c6fff, #a855f7);
+  box-shadow: 0 6px 20px rgba(108,99,255,.50), 0 0 0 1px rgba(168,85,247,.20);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.share-contact-modal-send:disabled {
+  border-color: rgba(203, 190, 255, .34);
+  color: rgba(255, 255, 255, .88);
+  background: linear-gradient(135deg, rgba(124,111,255,.64), rgba(168,85,247,.64));
+  box-shadow: 0 5px 16px rgba(108,99,255,.24);
+  opacity: 1;
+}
+
+.share-contact-modal-search-trigger {
+  grid-column: 3;
+}
+
+.share-contact-modal-header-search {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 clamp(12px, 2vw, 24px) 14px;
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-bg);
+  animation: pulse-new-chat-search-in .18s ease-out both;
+}
+
+.share-contact-modal-header-search input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.share-contact-modal-header-search input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+
+.share-contact-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 18px clamp(12px, 2vw, 24px) calc(max(12px, env(safe-area-inset-bottom)) + 4px);
+}
+
+.share-contact-modal-directory {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-contact-modal-directory-label {
+  padding: 0 6px;
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.share-contact-modal-list {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.share-contact-modal-row {
+  width: 100%;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  text-align: left;
+}
+
+.share-contact-modal-row-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.share-contact-modal-row-copy strong {
+  overflow: hidden;
+  color: var(--pulse-page-text);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-contact-modal-row-copy small {
+  overflow: hidden;
+  color: var(--pulse-page-text-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-contact-modal-selection {
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  margin-right: 0;
+  border: 2px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.share-contact-modal-row.selected .share-contact-modal-selection {
+  border-color: #8b6cff;
+  background: linear-gradient(135deg, #8c7bff, #7160f5);
+  box-shadow: 0 6px 16px rgba(126, 99, 255, .34);
+}
+
+@media (max-width: 767px) {
+  html.pulse-platform-android .share-contact-modal-topbar {
+    min-height: calc(78px + var(--pulse-android-status-inset));
+    padding-top: calc(var(--pulse-android-status-inset) + 4px);
+  }
+
+  .share-contact-modal-actions {
+    gap: 8px;
+  }
+
+  .share-contact-modal-send {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   .chat-header-back-btn,
   .contact-profile-nav-btn,
@@ -22967,13 +23385,63 @@ html.pulse-platform-android .pulse-system-profile-content {
    geldt daarom alleen voor een telefoon; tabletindelingen blijven apart. */
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 767px) {
   html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats {
-    flex: 1 1 auto;
+    /* Gebruik een nul-flexbasis in plaats van de natuurlijke inhoudshoogte.
+       Samsung WebView kan `auto` na een rotatie of app-terugkeer opnieuw als
+       de volledige lijsthoogte lezen; dan verdwijnt het eigen scrollvlak. */
+    flex: 1 1 0;
     height: auto;
     min-height: 0;
-    overflow-y: auto;
+    max-height: none;
+    overflow-y: scroll;
     overflow-x: hidden;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Profiel op een telefoon in ligstand is een volledig scherm, terwijl de
+   Android-navigatie rechts staat. Een fixed profielpaneel erft de padding
+   van app-root niet; zonder deze begrenzing lopen kaarten en de footer dus
+   onder die rail. Laat bovendien het eigen scrollvlak vóór de vaste footer
+   eindigen, zodat profielopties niet zichtbaar onder de footer doorlopen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .contact-profile-panel.contact-profile-page-panel.profile-page-shell--scroll {
+    left: 0;
+    right: var(--pulse-android-navigation-right, 40px);
+    width: auto;
+    max-width: none;
+    padding-right: 18px;
+    box-sizing: border-box;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .profile-page-scroll-content {
+    /* The footer is rendered through a portal. Reserve its actual zone as a
+       viewport boundary, instead of merely adding invisible scroll padding. */
+    margin-bottom: var(--sidebar-local-sheet-bottom, 96px);
+    padding-bottom: 16px;
+    scroll-padding-bottom: 16px;
+  }
+
+  html.pulse-platform-android .sidebar-footer--contact-profile-floating {
+    left: 18px;
+    right: calc(18px + var(--pulse-android-navigation-right, 40px));
+    width: auto;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-actions {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-card {
+    min-height: 72px;
+    padding: 8px 6px;
+    border-radius: 18px;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-icon {
+    width: 32px;
+    height: 32px;
   }
 }
 
@@ -24419,6 +24887,48 @@ html.pulse-platform-android .pulse-system-profile-content {
   background: var(--pulse-page-surface-muted);
 }
 
+/* Zoeken is een compacte eigen kop, geen uitgerekte normale chatheader.
+   Daardoor blijven invoer en de ronde sluitknop exact 50 px, gelijk aan
+   Nieuwe chat, terwijl de Android-statusbalk erboven veilig gereserveerd is. */
+.sidebar-header.sidebar-header--group-search {
+  min-height: 66px;
+  height: 66px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.sidebar-header--group-search .sidebar-search-window {
+  inset: 8px 12px;
+  min-height: 50px;
+  padding: 0;
+}
+
+@media (max-width: 767px) {
+  html.pulse-platform-android .sidebar-header.sidebar-header--group-search {
+    min-height: calc(66px + var(--pulse-android-status-inset));
+    height: calc(66px + var(--pulse-android-status-inset));
+    padding: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
+  }
+
+  html.pulse-platform-android .sidebar-header--group-search .sidebar-search-window {
+    inset: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
+  }
+}
+
+/* De filterchips vormen direct de volgende flexrij na de compacte
+   zoekheader. Geef die rij een expliciete border-box-hoogte; zonder dit
+   rekende de flexkolom de oude hoge kop mee en sneed hij de chipranden af. */
+.sidebar-header--group-search + .chat-filters {
+  flex: 0 0 58px;
+  min-height: 58px;
+  height: 58px;
+  box-sizing: border-box;
+  padding-top: 12px;
+  padding-bottom: 14px;
+  overflow-y: hidden;
+}
+
 /* Op telefoons is gesprek-zoeken een echt voorgrondsscherm. De normale
    chatheader mag nooit zichtbaar blijven onder een halftransparant zoekveld.
    Dit geldt bewust voor zowel lig- als staanstand. */
@@ -24500,5 +25010,47 @@ html.pulse-platform-android .pulse-system-profile-content {
     inset: 0 var(--pulse-android-navigation-right, 40px) 0 0;
     width: auto;
     max-width: none;
+  }
+}
+
+/* Keep this final phone-landscape override after legacy panel rules. Fixed
+   profile pages are positioned against the viewport, so they need their own
+   Android rail boundary and a footer-free scroll viewport. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .contact-profile-panel.contact-profile-page-panel.profile-page-shell--scroll {
+    left: 0;
+    right: var(--pulse-android-navigation-right, 40px);
+    width: auto;
+    max-width: none;
+    padding-right: 18px;
+    box-sizing: border-box;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .profile-page-scroll-content {
+    margin-bottom: var(--sidebar-local-sheet-bottom, 96px);
+    padding-bottom: 16px;
+    scroll-padding-bottom: 16px;
+  }
+
+  html.pulse-platform-android .sidebar-footer--contact-profile-floating {
+    left: 18px;
+    right: calc(18px + var(--pulse-android-navigation-right, 40px));
+    width: auto;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-actions {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-card {
+    min-height: 72px;
+    padding: 8px 6px;
+    border-radius: 18px;
+  }
+
+  html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-icon {
+    width: 32px;
+    height: 32px;
   }
 }

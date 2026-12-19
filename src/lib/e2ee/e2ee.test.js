@@ -304,6 +304,18 @@ describe('e2ee message model helpers', () => {
     });
   });
 
+  test('normalizes a stale call event away when the latest summary is a text message', () => {
+    expect(normalizeConversationSummaryRecord({
+      lastMessage: 'Versleuteld bericht',
+      lastMessageType: 'text',
+      lastCallEvent: { sessionId: 'old-call' },
+    })).toMatchObject({
+      lastMessage: 'Versleuteld bericht',
+      lastMessageType: 'text',
+      lastCallEvent: null,
+    });
+  });
+
   test('applyConversationSummaryToList stores and sorts a realtime call event', () => {
     const conversations = applyConversationSummaryToList([{
       id: 'conv-call',

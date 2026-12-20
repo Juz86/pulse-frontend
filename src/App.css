@@ -11222,6 +11222,82 @@ html.pulse-high-contrast .msg-text {
      navigatiebalk daarom achter de oproep, niet erboven. */
 }
 
+/* Groepsinfo volgt in lichtmodus dezelfde rustige Pulse-taal als
+   Instellingen: licht oppervlak, witte kaarten, lila randen en donkere
+   tekst. De donkere groepsvariant hierboven blijft uitsluitend actief in
+   donkermodus. */
+@media (prefers-color-scheme: light) {
+  .group-info-panel {
+    background: #fbfaff;
+    color: #211936;
+    box-shadow: none;
+  }
+
+  .group-info-panel .group-info-topbar {
+    background: #fbfaff;
+    border-bottom: 1px solid #ebe7f2;
+  }
+
+  .group-info-panel .contact-profile-heading,
+  .group-info-panel .group-info-title,
+  .group-info-panel .group-info-subview-title,
+  .group-info-panel .group-info-member-row .conv-name,
+  .group-info-panel .group-info-all-members-row,
+  .group-info-panel .group-info-quick-card {
+    color: #211936;
+  }
+
+  .group-info-panel .group-info-subtitle,
+  .group-info-panel .group-info-subview-subtitle,
+  .group-info-panel .group-info-member-row .conv-preview {
+    color: #716982;
+  }
+
+  .group-info-panel .contact-profile-nav-btn,
+  .group-info-panel .group-info-back-btn,
+  .group-info-panel .group-info-hero-action {
+    border-color: #e3ddec;
+    background: #f6f3f9;
+    color: #30264e;
+  }
+
+  .group-info-panel .group-info-hero,
+  .group-info-panel .group-info-member-list,
+  .group-info-panel .group-info-quick-card-list {
+    border-color: #e3ddec;
+    background: #ffffff;
+    box-shadow: none;
+  }
+
+  .group-info-panel .group-info-member-row + .group-info-member-row::before,
+  .group-info-panel .group-info-quick-card + .group-info-quick-card {
+    background: #ebe7f2;
+    border-color: #ebe7f2;
+  }
+
+  .group-info-panel .group-info-hero-action:hover:not(:disabled),
+  .group-info-panel .group-info-quick-card:hover {
+    background: #f4f1f8;
+  }
+
+  .group-info-panel .group-info-quick-icon,
+  .group-info-panel .group-info-all-members-icon {
+    background: #ede8ff;
+    color: #6547d8;
+  }
+
+  .group-info-panel .group-info-quick-arrow {
+    color: #716982;
+  }
+
+  .group-info-panel .group-info-name-edit .form-input,
+  .group-info-panel .group-info-search-wrap {
+    border-color: #e3ddec;
+    background: #f6f3f9;
+    color: #211936;
+  }
+}
+
 /* ── CALL OVERLAY ── */
 .video-remote    { width:100%; height:100%; object-fit:cover; opacity:1; filter:none; }
 
@@ -13005,6 +13081,14 @@ html.pulse-high-contrast .msg-text {
   border-top: 0;
   background: linear-gradient(180deg, rgba(246, 243, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
 }
+
+/* Contacten eindigt visueel precies bij de vaste footer. Een extra
+   footerreserve maakt na het laatste contact een leeg vlak zichtbaar. */
+.parent-root--embedded .pd-content--sheet.pd-content--contacts,
+.parent-dashboard-panel .pd-content--sheet.pd-content--contacts {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
 .parent-root--embedded .parent-portal-view {
   display: flex;
   flex: 0 0 auto;
@@ -13550,6 +13634,51 @@ html.pulse-high-contrast .msg-text {
 .parent-portal-picker-menu--floating .parent-portal-picker-option.active {
   background: rgba(124, 111, 255, 0.24);
   color: #fff;
+}
+
+/* Kindkiezer in lichtmodus: dit is een vervolg op de lichte
+   Ouderportaal-pagina, geen donkere dialoog. */
+@media (prefers-color-scheme: light) {
+  .parent-dashboard-panel .parent-portal-picker-menu,
+  .parent-portal-picker-menu--floating {
+    border-color: #e3ddec;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(54, 40, 91, 0.12);
+  }
+
+  .parent-dashboard-panel .parent-portal-picker-option,
+  .parent-portal-picker-menu--floating .parent-portal-picker-option {
+    color: #211936;
+  }
+
+  .parent-dashboard-panel .parent-portal-picker-option:hover,
+  .parent-dashboard-panel .parent-portal-picker-option.active,
+  .parent-portal-picker-menu--floating .parent-portal-picker-option:hover,
+  .parent-portal-picker-menu--floating .parent-portal-picker-option.active {
+    background: #ede8ff;
+    color: #4f36b1;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .parent-dashboard-panel .parent-portal-picker-menu,
+  .parent-portal-picker-menu--floating {
+    background: rgba(36, 28, 69, 0.98);
+    border-color: rgba(120, 104, 198, 0.34);
+  }
+
+  .parent-dashboard-panel .parent-portal-picker-option,
+  .parent-portal-picker-menu--floating .parent-portal-picker-option {
+    color: #ddd8f4;
+  }
+
+  .parent-dashboard-panel .parent-portal-picker-option:hover,
+  .parent-dashboard-panel .parent-portal-picker-option.active,
+  .parent-portal-picker-menu--floating .parent-portal-picker-option:hover,
+  .parent-portal-picker-menu--floating .parent-portal-picker-option.active {
+    background: rgba(124, 111, 255, 0.24);
+    color: #fff;
+  }
 }
 
 .parent-dashboard-panel .parent-portal-analytics-block {
@@ -23462,6 +23591,174 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-icon {
     width: 32px;
     height: 32px;
+  }
+}
+
+/* ── Groepsinfo: dezelfde profielpagina-taal ────────────────────────────
+   Groepsinfo is een profiel van een gesprek. Laat het daarom dezelfde
+   oppervlakken, kop en kaarten gebruiken als een contactprofiel, in plaats
+   van een derde (donkerpaarse) sheet-variant. De gedeelde tokens wisselen
+   vanzelf mee met de lichte of donkere apparaatmodus. */
+.group-info-panel {
+  background: var(--pulse-page-bg);
+  color: var(--pulse-page-text);
+  border-right: 1px solid var(--pulse-page-divider);
+  box-shadow: none;
+}
+
+.group-info-panel .group-info-topbar {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pulse-page-divider);
+  background: var(--pulse-page-bg);
+}
+
+.group-info-panel .contact-profile-heading,
+.group-info-panel .group-info-title,
+.group-info-panel .group-info-subview-title,
+.group-info-panel .group-info-member-row .conv-name,
+.group-info-panel .group-info-all-members-row,
+.group-info-panel .group-info-quick-card {
+  color: var(--pulse-page-text);
+}
+
+.group-info-panel .group-info-subtitle,
+.group-info-panel .group-info-subview-subtitle,
+.group-info-panel .group-info-member-row .conv-preview {
+  color: var(--pulse-page-text-muted);
+}
+
+.group-info-panel .contact-profile-nav-btn,
+.group-info-panel .group-info-back-btn,
+.group-info-panel .group-info-hero-action {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+
+.group-info-panel .group-info-hero,
+.group-info-panel .group-info-member-list,
+.group-info-panel .group-info-quick-card-list {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface);
+  box-shadow: none;
+}
+
+.group-info-panel .group-info-member-row + .group-info-member-row::before,
+.group-info-panel .group-info-quick-card + .group-info-quick-card {
+  background: var(--pulse-page-divider);
+  border-color: var(--pulse-page-divider);
+}
+
+.group-info-panel .group-info-hero-action:hover:not(:disabled),
+.group-info-panel .group-info-quick-card:hover {
+  background: var(--pulse-page-surface-muted);
+}
+
+.group-info-panel .group-info-quick-icon,
+.group-info-panel .group-info-all-members-icon {
+  background: var(--pulse-page-icon-bg);
+  color: var(--pulse-page-accent);
+}
+
+.group-info-panel .group-info-quick-arrow {
+  color: var(--pulse-page-text-muted);
+}
+
+.group-info-panel .group-info-name-edit .form-input,
+.group-info-panel .group-info-search-wrap {
+  border-color: var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+}
+
+/* De profiel-footer zweeft met dezelfde marge boven de Android-inset. Zo
+   wordt de laatste groepsoptie niet door de balk weggedrukt en ontstaat er
+   geen aparte donkere onderzone. */
+.sidebar-footer--context-panel-floating.sidebar-footer--group-info-floating {
+  bottom: 16px;
+  background: transparent;
+}
+
+@media (max-width: 767px) {
+  .sidebar-footer--context-panel-floating.sidebar-footer--group-info-floating {
+    left: max(18px, env(safe-area-inset-left));
+    right: max(18px, env(safe-area-inset-right));
+    width: auto;
+    padding: 0;
+    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+  }
+}
+
+/* In ligstand blijft Groepsinfo even compact als een gewoon profiel:
+   topbar, groepskaart en footer krijgen ieder hun eigen zone. */
+@media (orientation: landscape) and (max-height: 820px) {
+  .group-info-panel .group-info-topbar {
+    padding-top: max(10px, env(safe-area-inset-top));
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .group-info-panel .group-info-hero {
+    grid-template-columns: 76px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 6px;
+    margin: 0 18px 12px;
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .group-info-panel .group-info-photo {
+    width: 76px;
+    height: 76px;
+  }
+
+  .group-info-panel .group-info-title {
+    font-size: 21px;
+  }
+
+  .group-info-panel .group-info-hero-action {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 14px;
+  }
+
+  .group-info-quick-actions {
+    gap: 12px;
+    margin-top: 12px;
+  }
+}
+
+/* De rechter Android-rail bestaat alleen op compacte telefoons in ligstand.
+   Tablets houden hun systeemknoppen onderaan en mogen daarom geen extra
+   rechterreserve krijgen. */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 1024px) and (max-height: 520px) {
+  html.pulse-platform-android .group-info-panel {
+    left: 0;
+    right: var(--pulse-android-navigation-right, 40px);
+    width: auto;
+    max-width: none;
+  }
+
+  html.pulse-platform-android .sidebar-footer--context-panel-floating.sidebar-footer--group-info-floating {
+    right: calc(18px + var(--pulse-android-navigation-right, 40px));
+    width: auto;
+  }
+}
+
+/* Profiel gebruikt op een telefoon in ligstand dezelfde compacte,
+   gecentreerde vijfknopsbalk als Chatoverzicht. De berekening vertrekt van
+   de bruikbare breedte vóór Androids navigatierail; staanstand en tablets
+   houden bewust hun bestaande brede footer. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .sidebar-footer--context-panel-floating.sidebar-footer--contact-profile-floating {
+    left: calc((100% - var(--pulse-android-navigation-right, 40px)) / 2);
+    right: auto;
+    width: min(calc(100% - var(--pulse-android-navigation-right, 40px) - 24px), 360px);
+    max-width: calc(100% - var(--pulse-android-navigation-right, 40px) - 24px);
+    transform: translateX(-50%);
   }
 }
 

@@ -1816,7 +1816,7 @@ export default function ParentDashboard({
             <>
               <section className={`contact-profile-card parent-dashboard-content-card parent-dashboard-content-card--${activeTab}`}>
                 <div className="pd-layout pd-layout--sheet parent-dashboard-layout">
-                  <div className="pd-content pd-content--sheet parent-dashboard-content">
+                  <div className={`pd-content pd-content--sheet parent-dashboard-content${activeTab === 'contacts' ? ' pd-content--contacts' : ''}`}>
                     {renderPortalContent()}
                   </div>
                 </div>
@@ -1867,7 +1867,7 @@ export default function ParentDashboard({
           <div className="parent-sheet-shell parent-sheet-shell--embedded">
             <div className="pd-layout pd-layout--sheet pd-layout--embedded">
               <div className="parent-embedded-content-shell">
-                <div className="pd-content pd-content--sheet pd-content--embedded">
+                <div className={`pd-content pd-content--sheet pd-content--embedded${activeTab === 'contacts' ? ' pd-content--contacts' : ''}`}>
                   {renderPortalContent()}
                 </div>
               </div>

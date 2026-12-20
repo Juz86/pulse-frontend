@@ -1096,7 +1096,11 @@ export default function useConversations({
       const recipientUserIds = getConversationRecipients(conv);
       const useV2 = usesV2Protocol(conv);
       if (useV2 && !e2eeV2QaRuntime?.ready) {
-        showErrToast(e2eeV2QaRuntime?.error?.message || 'E2EE is nog niet gereed.');
+        // Startup registration is intentionally silent. Do not expose native
+        // key or contract errors while the authenticated device is recovering.
+        if (e2eeV2QaRuntime?.status === 'failed') {
+          showErrToast('Beveiligde berichten zijn tijdelijk niet beschikbaar. Probeer het zo opnieuw.');
+        }
         return false;
       }
       if (useV2 && conv.isGroup && !e2eeV2QaRuntime?.groupsEnabled) {

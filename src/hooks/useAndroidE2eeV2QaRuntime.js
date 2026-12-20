@@ -20,6 +20,7 @@ import { createBrowserE2eeWorkerClient } from '../lib/e2ee/v2/browserE2eeWorkerC
 import { checkE2eeV2PilotEnrollment } from '../lib/e2ee/v2/pilotEnrollment';
 import { createV2ApiClient } from '../lib/e2ee/v2/v2ApiClient';
 import { isRecoverableE2eeBackendFailure } from '../lib/e2ee/v2/backendRecovery';
+import { isRecoverableLocalBindingFailure } from '../lib/e2ee/v2/localBindingRecovery';
 import { isNativePulseEnvironment } from '../lib/platform/runtime';
 import { BACKEND_URL, setSocketE2EEDeviceId } from '../services/socket';
 
@@ -36,17 +37,6 @@ const STARTUP_RETRY_DELAYS_MS = [1_000, 3_000, 7_000];
 // These errors mean that only this device's private E2EE material no longer
 // matches its public registration. A successful authenticated sign-in is
 // enough to safely create and register a replacement device binding.
-function isRecoverableLocalBindingFailure(error) {
-  const code = String(error?.code || error?.message || '');
-  return [
-    'e2ee_local_device_binding_failed',
-    'e2ee_local_device_binding_missing',
-    'e2ee_local_identity_invalid',
-    'e2ee_local_identity_load_failed',
-    'e2ee_local_identity_version_unsupported',
-  ].includes(code);
-}
-
 export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
   const [state, setState] = useState(DISABLED_STATE);
   const [startupRetryAttempt, setStartupRetryAttempt] = useState(0);
@@ -289,19 +279,32 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
     }
     const result = state.binding.invalidateLocalDevice(payload);
     startupPromiseRef.current = null;
-    const error = new Error(
-      payload?.revoked ? 'v2_local_device_revoked' : 'v2_local_identity_invalidated'
-    );
-    error.code = error.message;
     setState({
       enabled: true,
-      status: 'invalidated',
+      status: 'recovering_local_binding',
       binding: null,
-      error,
+      error: null,
       sendingEnabled: false,
     });
+    // A confirmed account can safely replace only this device's private
+    // material. Do this in the background for device removal, app-data loss
+    // and identity invalidation; other registered devices are untouched.
+    resetAndroidE2eeV2LocalBinding({
+      userId: user.uid,
+      bindingNamespace: pilotRuntime ? 'pilot' : 'qa',
+    }).then(() => {
+      setStartupRetryAttempt((attempt) => attempt + 1);
+    }).catch((error) => {
+      setState({
+        enabled: false,
+        status: 'failed',
+        binding: null,
+        error,
+        sendingEnabled: false,
+      });
+    });
     return result;
-  }, [state]);
+  }, [pilotRuntime, state, user?.uid]);
 
   const recoverLocalBinding = useCallback(async () => {
     if (!nativeRuntime || state.status !== 'failed' || !user?.uid) {

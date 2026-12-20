@@ -748,13 +748,15 @@ export default function useChat({
             lastMessage: conversation.lastMessage ? 'Versleuteld bericht' : '',
             lastReactionTargetText: null,
           })));
-          showErrToast(
-            result?.revoked
-              ? 'Dit E2EE-apparaat is ingetrokken. Herstart Pulse om opnieuw te registreren.'
-              : 'De E2EE-identiteit is gewijzigd. Herstart de testapp om veilig opnieuw te registreren.'
-          );
         },
         onError: (error) => {
+          // Invalid ciphertext/contract data is rejected, but it is never a
+          // user-facing error. A subsequent background sync retries safely.
+          if (error?.name === 'V2ContractValidationError'
+            || error?.message === 'Ongeldig pulse_e2ee_v2-contract.') {
+            console.warn('[Pulse] E2EE-bericht afgewezen wegens ongeldig contract.');
+            return;
+          }
           showErrToast(error?.message || 'Versleuteld bericht verwerken mislukt');
         },
       });

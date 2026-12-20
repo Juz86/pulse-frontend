@@ -1069,7 +1069,7 @@ export default function ChatSidebar({
     };
     return (
       <ProfilePageShell
-        className="chat-side-panel contact-profile-panel share-contact-page-panel"
+        className="chat-side-panel contact-profile-panel new-group-page-panel share-contact-page-panel"
         panelRef={profilePanelRef}
         hideTitle
         titleId="share-contact-page-title"
@@ -1136,7 +1136,7 @@ export default function ChatSidebar({
                 : `${shareRecipients.length} ${shareRecipients.length === 1 ? 'contact geselecteerd' : 'contacten geselecteerd'}`}
             </span>
           </div>
-          <div className="share-contact-page-list-scroll">
+          <div className="new-group-page-list-scroll share-contact-page-list-scroll">
             <div className="pulse-sheet-list pulse-sheet-list--new-chat new-group-contact-list share-contact-page-list">
               {filteredShareRecipients.map((contact) => {
                 const selected = shareRecipients.includes(contact.uid);

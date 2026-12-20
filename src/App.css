@@ -23385,11 +23385,11 @@ html.pulse-platform-android .pulse-system-profile-content {
    geldt daarom alleen voor een telefoon; tabletindelingen blijven apart. */
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 767px) {
   html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats {
-    /* Gebruik een nul-flexbasis in plaats van de natuurlijke inhoudshoogte.
-       Samsung WebView kan `auto` na een rotatie of app-terugkeer opnieuw als
-       de volledige lijsthoogte lezen; dan verdwijnt het eigen scrollvlak. */
+    /* Geef de lijst een concrete, resterende flexhoogte. `height:auto` laat
+       Samsung WebView de inhoudshoogte gebruiken; dan heeft de lijst zelf geen
+       scrollbereik meer. */
     flex: 1 1 0;
-    height: auto;
+    height: 0;
     min-height: 0;
     max-height: none;
     overflow-y: scroll;
@@ -23397,6 +23397,26 @@ html.pulse-platform-android .pulse-system-profile-content {
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
   }
+}
+
+/* Chats en Oproepen volgen dezelfde footeropbouw als Nieuwe groep: de
+   inhoud blijft het eigen scrollvlak, maar krijgt géén kunstmatige lege
+   ruimte onder de laatste rij. De vaste, ondoorzichtige footer vormt de
+   zichtbare ondergrens en bedekt alleen volgende rijen tijdens scrollen. */
+html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats,
+html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Profiel op een telefoon in ligstand is een volledig scherm, terwijl de
@@ -24585,18 +24605,9 @@ html.pulse-platform-android .pulse-system-profile-content {
   color: var(--pulse-page-accent);
 }
 
-/* De primaire actie blijft herkenbaar Pulse-paars maar wordt even hoog als
-   de andere headerknoppen, zodat de titel ruimte houdt. */
-.share-contact-page-panel .share-contact-page-submit {
-  height: 44px;
-  min-height: 44px;
-  padding-inline: 14px;
-  border-radius: 16px;
-  box-shadow: none;
-}
-
-/* Contact delen op telefoon: behoud de compacte header van Nieuwe groep,
-   maar maak actie en zoeken als losse, volledig zichtbare bediening herkenbaar. */
+/* Contact delen gebruikt dezelfde headeracties als Nieuwe groep. De
+   deelknop erft daarom zonder afwijkende kleur, hoogte of schaduw de exacte
+   groepsstijl; alleen de tekst en selectielogica verschillen. */
 @media (max-width: 767px) {
 .share-contact-page-panel .contact-profile-topbar {
   position: relative;
@@ -24606,25 +24617,6 @@ html.pulse-platform-android .pulse-system-profile-content {
 .share-contact-page-panel .new-group-header-actions {
   margin-left: auto;
   min-width: 0;
-}
-.share-contact-page-panel .share-contact-page-submit {
-  min-width: 0;
-  height: 50px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #7548f5, #9c69ff);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: none;
-}
-.share-contact-page-panel .share-contact-page-submit:disabled {
-  border-color: var(--pulse-page-divider);
-  background: var(--pulse-page-surface-muted);
-  color: var(--pulse-page-text-muted);
-  cursor: not-allowed;
-  opacity: 1;
 }
 .share-contact-page-panel .new-group-header-search-trigger {
   width: 50px;
@@ -24661,14 +24653,6 @@ html.pulse-platform-android .pulse-system-profile-content {
   color: var(--pulse-page-text-muted);
   font-size: 13px;
   line-height: 1.35;
-}
-.share-contact-page-panel .share-contact-page-list-scroll {
-  padding-right: 12px;
-}
-.share-contact-page-panel .share-contact-page-list-scroll .new-chat-contact-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 .share-contact-page-panel .share-contact-page-row {
   width: 100%;

@@ -130,6 +130,7 @@ export default function ChatModals({
   const [starredSearch,   setStarredSearch]   = useState('');
   const [requestsTab,     setRequestsTab]     = useState('ontvangen');
   const [groupMemberSearch, setGroupMemberSearch] = useState('');
+  const [groupMemberSearchOpen, setGroupMemberSearchOpen] = useState(false);
   const [allGroupMembersSearch, setAllGroupMembersSearch] = useState('');
   const [showAllGroupMembers, setShowAllGroupMembers] = useState(false);
   const [selectedGroupMemberUids, setSelectedGroupMemberUids] = useState([]);
@@ -211,6 +212,7 @@ export default function ChatModals({
   useEffect(() => {
     if (!addingMember) {
       setGroupMemberSearch('');
+      setGroupMemberSearchOpen(false);
       setSelectedGroupMemberUids([]);
     }
   }, [addingMember]);
@@ -1305,38 +1307,65 @@ export default function ChatModals({
               className="chat-side-panel contact-profile-panel group-info-panel group-member-add-page-panel"
               titleId="group-member-add-title"
               title={`Leden toevoegen (${selectedGroupMemberUids.length})`}
+              hideTitle
               description={`Selecteer contacten om toe te voegen aan ${getConvName(activeConv)}.`}
-              onBack={() => setAddingMember(false)}
+              onBack={() => {
+                setGroupMemberSearchOpen(false);
+                setAddingMember(false);
+              }}
               backLabel="Terug naar groepsinfo"
               panelProps={{ onClick: (event) => event.stopPropagation() }}
               headerAction={(
-                <button
-                  type="button"
-                  className="contact-profile-edit-btn new-group-create-header-btn"
-                  disabled={selectedGroupMemberUids.length === 0}
-                  onClick={addSelectedGroupMembers}
-                >
-                  Voeg toe
-                </button>
+                <div className="new-group-header-actions">
+                  <button
+                    type="button"
+                    className="contact-profile-edit-btn new-group-create-header-btn"
+                    disabled={selectedGroupMemberUids.length === 0}
+                    onClick={addSelectedGroupMembers}
+                  >
+                    Voeg toe{selectedGroupMemberUids.length > 0 ? ` (${selectedGroupMemberUids.length})` : ''}
+                  </button>
+                  <button
+                    type="button"
+                    className="contact-profile-edit-btn contact-profile-close-btn new-group-header-search-trigger"
+                    aria-label="Contacten zoeken"
+                    aria-expanded={groupMemberSearchOpen}
+                    title="Zoeken"
+                    onClick={() => setGroupMemberSearchOpen(true)}
+                  >
+                    <Search size={22} aria-hidden="true" />
+                  </button>
+                  {groupMemberSearchOpen && (
+                    <div className="new-group-header-search" role="search">
+                      <Search size={19} aria-hidden="true" />
+                      <input
+                        id="group-member-search-page"
+                        autoFocus
+                        type="search"
+                        value={groupMemberSearch}
+                        onChange={(event) => setGroupMemberSearch(event.target.value)}
+                        placeholder="Zoeken"
+                        aria-label="Zoek contact om toe te voegen"
+                        autoComplete="off"
+                      />
+                      <button
+                        type="button"
+                        className="new-group-header-search-close"
+                        aria-label="Zoeken sluiten"
+                        title="Zoeken sluiten"
+                        onClick={() => {
+                          setGroupMemberSearch('');
+                          setGroupMemberSearchOpen(false);
+                        }}
+                      >
+                        <Cancel size={20} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
             >
               <section className="group-member-add-content group-info-add-view" aria-label="Contacten selecteren">
-                <div className="group-info-add-toolbar">
-                  <label className="sr-only" htmlFor="group-member-search-page">Zoek contact om toe te voegen</label>
-                  <div className="starred-search-wrap call-log-search-wrap call-log-search-wrap--full group-info-search-wrap">
-                    <Search size={18} aria-hidden="true" />
-                    <input
-                      id="group-member-search-page"
-                      className="starred-search-input group-info-search"
-                      type="search"
-                      value={groupMemberSearch}
-                      onChange={(event) => setGroupMemberSearch(event.target.value)}
-                      placeholder="Zoek op naam of e-mailadres"
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
-
                 <div role="list" className={`pulse-sheet-list pulse-sheet-list--new-chat group-info-member-list group-info-add-list${availableContacts.length === 0 ? ' is-empty' : ''}`}>
                   {availableContacts.length === 0 ? (
                     <div className="group-info-empty group-info-empty--all-members" role="status">Alle contacten zijn al lid van deze groep.</div>

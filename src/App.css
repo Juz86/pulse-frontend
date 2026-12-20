@@ -9110,11 +9110,6 @@ html.pulse-high-contrast .msg-text {
     padding-right:14px;
   }
 
-  .parent-dashboard-panel .profile-page-scroll-content {
-    margin-right:-14px;
-    padding-right:14px;
-  }
-
   .new-chat-page-directory .new-chat-page-contact-list {
     margin-right:-14px;
     padding-right:14px;
@@ -10589,30 +10584,51 @@ html.pulse-high-contrast .msg-text {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: min(220px, calc(100vw - 72px));
+  gap: 2px;
+  width: min(236px, calc(100vw - 52px));
+  max-height: min(360px, calc(100dvh - 240px));
   margin: 0;
   padding: 8px;
-  border: 1px solid rgba(151, 133, 255, .28);
+  overflow-y: auto;
+  border: 1px solid var(--pulse-page-divider);
   border-radius: 18px;
-  background: rgba(30, 27, 70, .96);
-  box-shadow: 0 16px 34px rgba(8, 6, 24, .26);
+  background: var(--pulse-page-surface);
+  box-shadow: 0 12px 28px rgba(60, 43, 122, .14);
+  scrollbar-width: none;
 }
+.group-info-admin-picker::-webkit-scrollbar { display: none; }
 .group-info-admin-picker button {
   width: 100%;
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: #f8f7ff;
+  color: var(--pulse-page-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
-.group-info-admin-picker button:hover { background: rgba(108, 99, 255, .16); }
+.group-info-admin-picker button:hover,
+.group-info-admin-picker button:focus-visible {
+  outline: 0;
+  background: #f0ebff;
+  color: #5d35c7;
+}
+@media (prefers-color-scheme: dark) {
+  .group-info-admin-picker {
+    border-color: rgba(197, 182, 255, .24);
+    background: #272137;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .28);
+  }
+  .group-info-admin-picker button:hover,
+  .group-info-admin-picker button:focus-visible {
+    background: rgba(142, 112, 255, .18);
+    color: #eee9ff;
+  }
+}
 .group-info-add-btn {
   width:calc(100% - 44px);
   margin:14px 22px 0;
@@ -11176,6 +11192,27 @@ html.pulse-high-contrast .msg-text {
   overflow: hidden;
   padding: max(16px, env(safe-area-inset-top)) 18px max(16px, calc(env(safe-area-inset-bottom) + 8px));
   scroll-padding-bottom: 0;
+}
+.group-member-add-page-panel .contact-profile-topbar {
+  position: relative;
+  border-bottom: 1px solid var(--pulse-page-divider);
+  padding-bottom: 14px;
+}
+.group-member-add-page-panel .contact-profile-nav-btn,
+.group-member-add-page-panel .contact-profile-close-btn {
+  width: 50px;
+  height: 50px;
+  border-color: var(--pulse-page-divider);
+  border-radius: 50%;
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  box-shadow: none;
+}
+.group-member-add-page-panel .contact-profile-nav-btn svg,
+.group-member-add-page-panel .contact-profile-close-btn svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.25;
 }
 .group-member-add-page-panel .group-member-add-content {
   display: flex;
@@ -23548,6 +23585,19 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   -webkit-overflow-scrolling: touch;
 }
 
+/* De onderkant van Chats en Oproepen is overal dezelfde als Nieuwe chat:
+   geen lege reserve onder de laatste rij; volgende rijen mogen tijdens
+   scrollen achter de ondoorzichtige footer verdwijnen. Telefoon-ligstand
+   had dit al. Deze eindregel borgt het nu ook voor telefoon-staanstand en
+   tablets in beide oriëntaties, zonder telefoon- en tabletlay-out te mengen. */
+@media (min-width: 768px), (pointer: coarse) and (orientation: portrait) and (max-width: 767px) {
+  html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats,
+  html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
+    padding-bottom: 0;
+    scroll-padding-bottom: 0;
+  }
+}
+
 /* Profiel op een telefoon in ligstand is een volledig scherm, terwijl de
    Android-navigatie rechts staat. Een fixed profielpaneel erft de padding
    van app-root niet; zonder deze begrenzing lopen kaarten en de footer dus
@@ -23607,10 +23657,20 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 }
 
 .group-info-panel .group-info-topbar {
+  position: relative;
   margin-bottom: 14px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--pulse-page-divider);
+  border-bottom: 0;
   background: var(--pulse-page-bg);
+}
+.group-info-panel .group-info-topbar::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  height: 1px;
+  background: var(--pulse-page-divider);
 }
 
 .group-info-panel .contact-profile-heading,
@@ -23656,6 +23716,23 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   background: var(--pulse-page-surface-muted);
 }
 
+/* Houd de drie groepsacties betekenisvol én leesbaar op de lichte kaart. */
+.group-info-panel .group-info-hero-action:nth-child(1) svg {
+  color: #7548f5;
+}
+.group-info-panel .group-info-hero-action:nth-child(2) svg {
+  color: #c68100;
+}
+.group-info-panel .group-info-hero-action:nth-child(3) svg {
+  color: #168f60;
+}
+.group-info-panel .admin-badge {
+  color: #5d35c7;
+  border-color: #cfc1ff;
+  background: #eee8ff;
+  font-weight: 700;
+}
+
 .group-info-panel .group-info-quick-icon,
 .group-info-panel .group-info-all-members-icon {
   background: var(--pulse-page-icon-bg);
@@ -23664,6 +23741,30 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 
 .group-info-panel .group-info-quick-arrow {
   color: var(--pulse-page-text-muted);
+}
+
+/* Onomkeerbare groepsacties volgen exact de rustige waarschuwingstaal van
+   de profielpagina: wit vlak, roze icoonvlak en rode actiecopy. */
+.group-info-panel .group-info-quick-card-list--danger {
+  border-color: #f6d9e2;
+  background: var(--pulse-page-surface);
+  box-shadow: none;
+}
+.group-info-panel .group-info-quick-card--danger {
+  color: #c2365b;
+}
+.group-info-panel .group-info-quick-card--danger + .group-info-quick-card--danger {
+  border-top-color: #f6d9e2;
+}
+.group-info-panel .group-info-quick-card--danger .group-info-quick-icon {
+  background: #fff0f4;
+  color: #c2365b;
+}
+.group-info-panel .group-info-quick-card--danger .group-info-quick-arrow {
+  color: #776a8f;
+}
+.group-info-panel .group-info-quick-card--danger:hover {
+  background: #fff7fa;
 }
 
 .group-info-panel .group-info-name-edit .form-input,
@@ -25295,6 +25396,13 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 
 .sidebar-header--search-open + .chat-filters {
   display: none;
+}
+
+/* Zoeken hoort visueel één vlak met de lichte header te zijn. De eerdere
+   lila/grijze invulling maakte de zoekkop eruitzien als een losse kaart. */
+.sidebar--light-home .sidebar-header--search-open .sidebar-search-window,
+.sidebar--light-home .sidebar-header--group-search .sidebar-search-window {
+  background: var(--pulse-page-surface);
 }
 
 @media (max-width: 767px) {

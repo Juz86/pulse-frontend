@@ -1727,9 +1727,13 @@ export default function useConversations({
   function removeMemberFromGroup(uid) {
     const socket = getSocket();
     if (!socket || !activeConv) return;
+    const memberName = uid === user?.uid
+      ? (user?.displayName || user?.email || 'dit groepslid')
+      : (activeConv.memberNames?.[uid] || 'dit groepslid');
     setConfirmDialog({
       title: 'Groepslid verwijderen',
-      message: 'Weet je zeker dat je deze persoon wilt verwijderen uit de groep?',
+      message: `Weet je zeker dat je ${memberName} uit de groep wilt verwijderen?`,
+      hideCancel: true,
       confirmLabel: 'Verwijderen uit groep',
       confirmIcon: 'trash',
       onConfirm: () => {

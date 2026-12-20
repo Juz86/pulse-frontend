@@ -184,6 +184,7 @@ export default function ParentDashboard({
   const [coparentInvitations,    setCoparentInvitations]    = useState([]);
   const [invitationActionId,     setInvitationActionId]     = useState(null);
   const [invitationError,        setInvitationError]        = useState('');
+  const [coparentInviteDialogOpen, setCoparentInviteDialogOpen] = useState(true);
 
   // Contacten tab
   const [contactsChildUid,    setContactsChildUid]    = useState(null);
@@ -1724,51 +1725,44 @@ export default function ParentDashboard({
         />
       )}
 
-      {coparentInvitations.length > 0 && (
-        <div className="modal-overlay" data-parent-portal-overlay="true" onClick={() => {}}>
-          <div className="modal-box" role="dialog" aria-modal="true" aria-labelledby="coparent-requests-title" onClick={e => e.stopPropagation()} style={{ maxWidth: 420 }}>
-            <h2 className="modal-title" id="coparent-requests-title">Co-ouder uitnodigingen</h2>
-            <p style={{ color: 'var(--text2)', fontSize: 14, margin: '10px 0 20px', lineHeight: 1.6 }}>
-              Je hebt {coparentInvitations.length} uitnodiging{coparentInvitations.length > 1 ? 'en' : ''} ontvangen om mede-ouder te worden.
-            </p>
+      {coparentInvitations.length > 0 && coparentInviteDialogOpen && (() => {
+        const invitation = coparentInvitations[0];
+        const isProcessing = invitationActionId === invitation.id;
+        return (
+          <PulseConfirmSheet
+            title="Uitnodiging"
+            description={(
+              <>Wordt mede-ouder van {invitation.childName}. Uitgenodigd door: {invitation.fromParentName} ({invitation.fromParentEmail}).</>
+            )}
+            tone="info"
+            onClose={() => setCoparentInviteDialogOpen(false)}
+          >
             {invitationError && (
-              <div className="parent-error" role="alert" aria-live="assertive" style={{ marginBottom: 12 }}>
+              <div className="parent-error" role="alert" aria-live="assertive">
                 <span aria-hidden="true">⚠️ </span>{invitationError}
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {coparentInvitations.map(inv => (
-                <div key={inv.id} style={{ background: 'var(--surface2, #f5f5fa)', borderRadius: 12, padding: '14px 16px', border: '1px solid var(--border, #e0e0e8)' }}>
-                  <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{inv.childName}</div>
-                  <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: 12 }}>
-                    Uitgenodigd door <strong>{inv.fromParentName}</strong> ({inv.fromParentEmail})
-                  </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      style={{ flex: 1, fontSize: 13, padding: '8px 0', opacity: invitationActionId === inv.id ? 0.6 : 1 }}
-                      disabled={invitationActionId === inv.id}
-                      onClick={() => acceptCoparentInvitation(inv.id)}
-                    >
-                      {invitationActionId === inv.id ? 'Verwerken…' : 'Accepteren'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      style={{ flex: 1, fontSize: 13, padding: '8px 0', opacity: invitationActionId === inv.id ? 0.6 : 1 }}
-                      disabled={invitationActionId === inv.id}
-                      onClick={() => declineCoparentInvitation(inv.id)}
-                    >
-                      Weigeren
-                    </button>
-                  </div>
-                </div>
-              ))}
+            <div className="coparent-invitation-actions">
+              <button
+                type="button"
+                className="coparent-invitation-action coparent-invitation-action--accept"
+                disabled={isProcessing}
+                onClick={() => acceptCoparentInvitation(invitation.id)}
+              >
+                {isProcessing ? 'Verwerken…' : 'Accepteren'}
+              </button>
+              <button
+                type="button"
+                className="coparent-invitation-action coparent-invitation-action--decline"
+                disabled={isProcessing}
+                onClick={() => declineCoparentInvitation(invitation.id)}
+              >
+                Weigeren
+              </button>
             </div>
-          </div>
-        </div>
-      )}
+          </PulseConfirmSheet>
+        );
+      })()}
     </>
   );
 

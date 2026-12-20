@@ -23762,6 +23762,62 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   }
 }
 
+/* Een co-ouderuitnodiging is één duidelijke Pulse-melding, geen donkere
+   kaart met daarbinnen nog een tweede kaart. De sheet gebruikt dezelfde
+   rustige opbouw als Uitloggen: titel, uitleg, sluitknop en acties. */
+.pulse-confirm-sheet--info .coparent-invitation-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.coparent-invitation-action {
+  min-height: 54px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.coparent-invitation-action:active {
+  transform: scale(.98);
+}
+
+.coparent-invitation-action:disabled {
+  cursor: wait;
+  opacity: .58;
+}
+
+.coparent-invitation-action--accept {
+  border: 1px solid transparent;
+  color: #fff;
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  box-shadow: 0 10px 22px rgba(106, 72, 220, .22);
+}
+
+.coparent-invitation-action--accept:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6840e7, #8d59f3);
+}
+
+.coparent-invitation-action--decline {
+  border: 1px solid var(--pulse-page-divider);
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+}
+
+.coparent-invitation-action--decline:hover:not(:disabled) {
+  background: var(--pulse-page-accent-soft);
+}
+
+@media (max-width: 360px) {
+  .pulse-confirm-sheet--info .coparent-invitation-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Android toont in ligstand de drie systeemknoppen als een rechter rail.
    Reserveer die rail één keer op het hoogste appniveau. Elke pagina erft
    daardoor dezelfde heldere grens — chat, Instellingen, Profiel, Beheer en
@@ -25208,6 +25264,49 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   padding-top: 12px;
   padding-bottom: 14px;
   overflow-y: hidden;
+}
+
+/* Chatoverzicht-zoeken gebruikt exact dezelfde zelfstandige kop als Nieuwe
+   chat. De normale Pulse-kop en de filters verdwijnen volledig tijdens
+   zoeken; alleen zoekicoon, invoer, ronde sluitknop en de resultatenlijst
+   blijven zichtbaar. */
+.sidebar-header.sidebar-header--search-open {
+  min-height: 66px;
+  height: 66px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.sidebar-header--search-open .sidebar-top {
+  position: static;
+}
+
+.sidebar-header--search-open .sidebar-top > :not(.sidebar-search-window) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sidebar-header--search-open .sidebar-search-window {
+  inset: 8px 12px;
+  min-height: 50px;
+  padding: 0;
+}
+
+.sidebar-header--search-open + .chat-filters {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  html.pulse-platform-android .sidebar-header.sidebar-header--search-open {
+    min-height: calc(66px + var(--pulse-android-status-inset));
+    height: calc(66px + var(--pulse-android-status-inset));
+    padding: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
+  }
+
+  html.pulse-platform-android .sidebar-header--search-open .sidebar-search-window {
+    inset: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
+  }
 }
 
 /* Op telefoons is gesprek-zoeken een echt voorgrondsscherm. De normale

@@ -96,10 +96,19 @@ public class PulseCallPlugin extends Plugin {
     @PluginMethod
     public void getCapabilities(PluginCall call) {
         JSObject result = new JSObject();
-        result.put("audio", Build.VERSION.SDK_INT >= Build.VERSION_CODES.O);
+        // ChromeOS runs Android apps through ARC. Its Android layer can expose
+        // camera and microphone features, but does not reliably support the
+        // self-managed Core-Telecom flow that Pulse uses on phones. Advertising
+        // native calling there makes the app start a foreground Telecom service
+        // which can terminate the whole ARC app. ChromeOS should instead use
+        // Pulse's browser/WebRTC implementation, which already has its own
+        // camera and microphone permission flow.
+        boolean nativeCallsSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !isChromeOsRuntime();
+        result.put("audio", nativeCallsSupported);
         result.put(
             "video",
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            nativeCallsSupported &&
                 getContext().getPackageManager().hasSystemFeature("android.hardware.camera.any")
         );
         result.put("protocolVersion", 2);
@@ -107,6 +116,28 @@ public class PulseCallPlugin extends Plugin {
         result.put("microphonePermission", getPermissionState(MICROPHONE).toString());
         result.put("cameraPermission", getPermissionState(CAMERA).toString());
         call.resolve(result);
+    }
+
+    private boolean isChromeOsRuntime() {
+        if (getContext().getPackageManager().hasSystemFeature("org.chromium.arc")) {
+            return true;
+        }
+        String[] identifiers = new String[] {
+            Build.DEVICE,
+            Build.BOARD,
+            Build.PRODUCT,
+            Build.HARDWARE,
+            Build.MANUFACTURER,
+            Build.BRAND,
+        };
+        for (String identifier : identifiers) {
+            if (identifier == null) continue;
+            String value = identifier.toLowerCase(java.util.Locale.ROOT);
+            if (value.contains("cheets") || value.contains("chromeos") || value.contains("arc")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @PluginMethod

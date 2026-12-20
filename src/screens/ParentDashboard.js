@@ -271,7 +271,25 @@ export default function ParentDashboard({
       const res  = await authFetch(`${BACKEND}/api/parent/child/${childUid}/contacts`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Ophalen mislukt.');
-      setChildContacts(Array.isArray(data) ? data : []);
+      const contacts = Array.isArray(data) ? data : [];
+      // De oudercontactroute levert niet bij elke account een avatar mee.
+      // Vul een ontbrekende foto daarom stil aan vanuit het bestaande
+      // gebruikersprofiel; bij een mislukte profielopvraag blijft de veilige
+      // initialen-avatar zichtbaar.
+      const contactsWithAvatars = await Promise.all(contacts.map(async (contact) => {
+        if (contact.photoURL || contact.photoUrl || !contact.uid) return contact;
+        try {
+          const profileSnapshot = await getDocFromServer(doc(db, 'users', contact.uid));
+          const profile = profileSnapshot.data() || {};
+          return {
+            ...contact,
+            photoURL: profile.photoURL || profile.photoUrl || null,
+          };
+        } catch {
+          return contact;
+        }
+      }));
+      setChildContacts(contactsWithAvatars);
     } catch (err) { setContactsError(err.message); setChildContacts([]); }
     setContactsLoading(false);
   }, [authFetch]);
@@ -1151,7 +1169,12 @@ export default function ParentDashboard({
                   <div className="pd-contacts-list">
                     {childContacts.map(contact => (
                       <div key={contact.uid} className="pd-contact-row">
-                        <div className="pd-contact-avatar" aria-hidden="true">{getInitials(contact.displayName)}</div>
+                        <UserAvatar
+                          photoURL={contact.photoURL || contact.photoUrl || null}
+                          displayName={contact.displayName}
+                          className="pd-contact-avatar"
+                          decorative
+                        />
                         <div className="pd-contact-info">
                           <div className="pd-contact-name">{contact.displayName}</div>
                           <div className="pd-contact-sub">{contact.email || (contact.username ? `@${contact.username}` : '')}</div>

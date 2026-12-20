@@ -17,8 +17,11 @@ function callError(code) {
   return error;
 }
 
-export default function useBrowserCall({ user, resolvePeer }) {
-  const supported = useMemo(() => supportsBrowserCalls(), []);
+export default function useBrowserCall({ user, resolvePeer, allowNativeRuntime = false }) {
+  const supported = useMemo(
+    () => supportsBrowserCalls(undefined, { allowNativeRuntime }),
+    [allowNativeRuntime]
+  );
   const installationId = useMemo(
     () => (supported ? getOrCreatePushInstallationId() : null),
     [supported]

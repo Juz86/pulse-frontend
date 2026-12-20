@@ -12,8 +12,11 @@ let socket = null;
 let socketToken = null;
 let socketE2EEDeviceId = null;
 
-export function supportsBrowserCalls(runtime = (typeof window === 'undefined' ? {} : window)) {
-  return !isNativePulseEnvironment()
+export function supportsBrowserCalls(
+  runtime = (typeof window === 'undefined' ? {} : window),
+  { allowNativeRuntime = false } = {}
+) {
+  return (allowNativeRuntime || !isNativePulseEnvironment())
     && typeof runtime?.RTCPeerConnection === 'function'
     && typeof runtime?.navigator?.mediaDevices?.getUserMedia === 'function'
     && runtime?.isSecureContext !== false;

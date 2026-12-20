@@ -71,7 +71,11 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const [showContactProfile, setShowContactProfile] = useState(false);
   const [contactProfileContact, setContactProfileContact] = useState(null);
   const [confirmDialog,  setConfirmDialog]  = useState(null);
-  const [nativeCallCapabilities, setNativeCallCapabilities] = useState({ audio: false, video: false });
+  const [nativeCallCapabilities, setNativeCallCapabilities] = useState({
+    audio: false,
+    video: false,
+    browserFallback: false,
+  });
   const [callLaunchPending, setCallLaunchPending] = useState(false);
   const [callHistory, setCallHistory] = useState([]);
   const [callHistoryLoading, setCallHistoryLoading] = useState(false);
@@ -961,7 +965,14 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       new Date(right.message.createdAt || 0) - new Date(left.message.createdAt || 0)
     ));
   }, [activeConv?.id, conversations, getConvName, hydratedStarredMessages, messages, starredMsgs, user.uid]);
-  const browserCall = useBrowserCall({ user, resolvePeer: resolveCallPeer });
+  const browserCall = useBrowserCall({
+    user,
+    resolvePeer: resolveCallPeer,
+    // ChromeOS runs Pulse through Android ARC. It must not launch the native
+    // Core-Telecom service, but can safely use the same WebRTC call path as
+    // Pulse Web. Android phones never receive this flag.
+    allowNativeRuntime: nativeCallCapabilities.browserFallback === true,
+  });
   const nativeCallE2eeReady = nativeCallCapabilities.e2eeRequired !== true || e2eeV2QaRuntime.ready;
   const nativeAudioCallingAvailable = nativeCallCapabilities.audio && nativeCallE2eeReady;
   const nativeVideoCallingAvailable = nativeCallCapabilities.video && nativeCallE2eeReady;

@@ -103,8 +103,9 @@ public class PulseCallPlugin extends Plugin {
         // which can terminate the whole ARC app. ChromeOS should instead use
         // Pulse's browser/WebRTC implementation, which already has its own
         // camera and microphone permission flow.
+        boolean chromeOsRuntime = isChromeOsRuntime();
         boolean nativeCallsSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !isChromeOsRuntime();
+            !chromeOsRuntime;
         result.put("audio", nativeCallsSupported);
         result.put(
             "video",
@@ -112,6 +113,11 @@ public class PulseCallPlugin extends Plugin {
                 getContext().getPackageManager().hasSystemFeature("android.hardware.camera.any")
         );
         result.put("protocolVersion", 2);
+        // ARC cannot safely run Pulse's Core-Telecom call service. Tell the
+        // web layer to use its WebRTC implementation instead. This flag is
+        // deliberately ChromeOS-only: ordinary Android phones keep using the
+        // native call path.
+        result.put("browserFallback", chromeOsRuntime);
         result.put("e2eeRequired", BuildConfig.PULSE_CALL_E2EE_ENABLED);
         result.put("microphonePermission", getPermissionState(MICROPHONE).toString());
         result.put("cameraPermission", getPermissionState(CAMERA).toString());

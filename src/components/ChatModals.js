@@ -1306,8 +1306,7 @@ export default function ChatModals({
             <ProfilePageShell
               className="chat-side-panel contact-profile-panel group-info-panel group-member-add-page-panel"
               titleId="group-member-add-title"
-              title={`Leden toevoegen (${selectedGroupMemberUids.length})`}
-              hideTitle
+              title="Groepslid"
               description={`Selecteer contacten om toe te voegen aan ${getConvName(activeConv)}.`}
               onBack={() => {
                 setGroupMemberSearchOpen(false);
@@ -1323,7 +1322,7 @@ export default function ChatModals({
                     disabled={selectedGroupMemberUids.length === 0}
                     onClick={addSelectedGroupMembers}
                   >
-                    Voeg toe{selectedGroupMemberUids.length > 0 ? ` (${selectedGroupMemberUids.length})` : ''}
+                    Toevoegen{selectedGroupMemberUids.length > 0 ? ` (${selectedGroupMemberUids.length})` : ''}
                   </button>
                   <button
                     type="button"
@@ -1365,7 +1364,8 @@ export default function ChatModals({
                 </div>
               )}
             >
-              <section className="group-member-add-content group-info-add-view" aria-label="Contacten selecteren">
+              <section className="group-member-add-content group-info-add-view" aria-labelledby="group-member-add-list-title">
+                <h3 id="group-member-add-list-title" className="group-member-add-list-title">Kies deelnemers</h3>
                 <div role="list" className={`pulse-sheet-list pulse-sheet-list--new-chat group-info-member-list group-info-add-list${availableContacts.length === 0 ? ' is-empty' : ''}`}>
                   {availableContacts.length === 0 ? (
                     <div className="group-info-empty group-info-empty--all-members" role="status">Alle contacten zijn al lid van deze groep.</div>

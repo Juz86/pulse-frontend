@@ -4876,6 +4876,17 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   -webkit-backdrop-filter: blur(22px);
   pointer-events: auto;
 }
+
+/* De navigatie zelf blijft compact en zwevend; het brede witte capsulevlak
+   voegde geen functie toe en maakte de footer zwaarder dan de inhoud. Alleen
+   de actieve tab houdt zijn eigen zachte selectieachtergrond. */
+.sidebar-footer-tabbar,
+.sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .sidebar:has(.new-chat-page-panel) .sidebar-footer-tabbar {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.82),
@@ -21500,7 +21511,7 @@ html.pulse-high-contrast .msg-text {
 
 @media (prefers-color-scheme: dark) {
   .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-    background: var(--pulse-page-surface);
+    background: transparent;
   }
 }
 
@@ -23642,6 +23653,144 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
     width: 32px;
     height: 32px;
   }
+}
+
+/* Laat de vaste navigatie op elk apparaat één licht, open vlak zijn. De
+   selectiepil blijft zichtbaar, maar de brede witte/donkere achtergrond van
+   de footer zelf komt niet terug via oudere thema-regels. */
+.sidebar-footer-tabbar,
+.sidebar-footer-tabbar--cluster,
+.sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Chatoverzicht gebruikt bij zoeken één zelfstandige kop, dezelfde compacte
+   opbouw als Nieuwe chat. Houd dit bewust los van de oude groepszoekmodus:
+   twee modifiers rekenden ieder een headerhoogte/safe-area mee, waardoor het
+   invoerveld bij openen zichtbaar naar beneden versprong. */
+.sidebar-header.sidebar-header--search-open {
+  position: relative;
+  min-height: 66px;
+  height: 66px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+.sidebar-header--search-open .sidebar-search-window {
+  position: absolute;
+  inset: 8px 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--pulse-page-text-muted);
+  background: var(--pulse-page-bg);
+  box-shadow: none;
+  animation: pulse-new-chat-search-in .18s ease-out both;
+}
+.sidebar-header--search-open .sidebar-search-window > svg {
+  flex: 0 0 auto;
+}
+.sidebar-header--search-open .sidebar-search-window > input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--pulse-page-text);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 650;
+}
+.sidebar-header--search-open .sidebar-search-window > input::placeholder {
+  color: var(--pulse-page-text-muted);
+  opacity: 1;
+}
+.sidebar-header--search-open .sidebar-search-window-close {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  color: var(--pulse-page-text);
+  background: var(--pulse-page-surface-muted);
+  box-shadow: none;
+}
+@media (max-width: 767px) {
+  html.pulse-platform-android .sidebar-header.sidebar-header--search-open {
+    min-height: calc(66px + var(--pulse-android-status-inset));
+    height: calc(66px + var(--pulse-android-status-inset));
+    padding: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
+  }
+  html.pulse-platform-android .sidebar-header--search-open .sidebar-search-window {
+    inset: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
+  }
+}
+
+/* Leden toevoegen volgt de vlakke deelnemerslijst van Nieuwe groep: een
+   kleine sectietitel, geen omringende kaart en geen rijscheidingen. */
+.group-member-add-page-panel .contact-profile-heading {
+  min-width: 0;
+  color: var(--pulse-page-text);
+  font-size: 18px;
+  text-align: left;
+}
+.group-member-add-page-panel .new-group-header-actions {
+  flex: 0 0 auto;
+}
+.group-member-add-page-panel .group-member-add-list-title {
+  flex: 0 0 auto;
+  margin: 0 0 12px;
+  color: var(--pulse-page-text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.group-member-add-page-panel .group-info-add-list {
+  /* Zelfde rekenregel als Nieuwe groep: 12 px buitenmarge en 6 px
+     rijpadding maken de avatar, tekst en selectiecirkels precies 18 px
+     vanaf de zichtbare rand. */
+  margin-right: -6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.group-member-add-page-panel .group-info-add-row {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+.group-member-add-page-panel .group-info-add-row + .group-info-add-row::before,
+.group-member-add-page-panel .group-info-member-row + .group-info-member-row::before {
+  display: none;
+}
+
+/* Iedere groepsinfo-actie is een ondoorzichtige rij op hetzelfde kaartvlak.
+   Transparante rijen lieten op sommige Android-WebViews de lila laag van de
+   kaart eronder doorschijnen, vooral vanaf de tweede actie. */
+.group-info-panel .group-info-quick-card,
+.group-info-panel .group-info-quick-card--danger {
+  background: var(--pulse-page-surface);
+}
+.group-info-panel .group-info-quick-card:hover,
+.group-info-panel .group-info-quick-card--danger:hover {
+  background: var(--pulse-page-surface-muted);
 }
 
 /* ── Groepsinfo: dezelfde profielpagina-taal ────────────────────────────

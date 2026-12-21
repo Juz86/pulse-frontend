@@ -3493,7 +3493,7 @@ export default function ChatSidebar({
       {!isSidebarPageMode && (
         <>
           {/* Header */}
-          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${sidebarSearchOpen && (activeTab === 'chats' || activeTab === 'calls' || activeTab === 'contacts') ? ' sidebar-header--group-search' : ''}`} ref={sidebarHeaderRef}>
+          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}`} ref={sidebarHeaderRef}>
             <div className="sidebar-top">
               <PulseLogo size={50} textSize={26} color="var(--pulse-home-logo-color, #241b45)" />
               <div className="sidebar-header-actions">

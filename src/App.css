@@ -4877,16 +4877,6 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   pointer-events: auto;
 }
 
-/* De navigatie zelf blijft compact en zwevend; het brede witte capsulevlak
-   voegde geen functie toe en maakte de footer zwaarder dan de inhoud. Alleen
-   de actieve tab houdt zijn eigen zachte selectieachtergrond. */
-.sidebar-footer-tabbar,
-.sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-  background: transparent;
-  border-color: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
 .sidebar:has(.new-chat-page-panel) .sidebar-footer-tabbar {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.82),
@@ -21511,7 +21501,7 @@ html.pulse-high-contrast .msg-text {
 
 @media (prefers-color-scheme: dark) {
   .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-    background: transparent;
+    background: var(--pulse-page-surface);
   }
 }
 
@@ -23653,19 +23643,6 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
     width: 32px;
     height: 32px;
   }
-}
-
-/* Laat de vaste navigatie op elk apparaat één licht, open vlak zijn. De
-   selectiepil blijft zichtbaar, maar de brede witte/donkere achtergrond van
-   de footer zelf komt niet terug via oudere thema-regels. */
-.sidebar-footer-tabbar,
-.sidebar-footer-tabbar--cluster,
-.sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 /* Chatoverzicht gebruikt bij zoeken één zelfstandige kop, dezelfde compacte

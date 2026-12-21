@@ -1,7 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, MagicEdit, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, Child, MagicEdit, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
@@ -3165,7 +3165,7 @@ export default function ChatSidebar({
         >
           <span className="sidebar-footer-tab-wrap">
             <span className="sidebar-footer-tab-icon" aria-hidden="true">
-              <Shield size={26} aria-hidden="true" />
+              <Child size={26} aria-hidden="true" />
             </span>
             {parentActivityBadge > 0 && <span className="sidebar-footer-tab-count" aria-hidden="true">{parentActivityBadge > 9 ? '9+' : parentActivityBadge}</span>}
           </span>

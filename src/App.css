@@ -4868,12 +4868,13 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   gap: 1px;
   padding: 8px 8px;
   border-radius: 32px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 245, 255, 0.92) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  /* Transparante zwevende vorm: de lila rand geeft de Pulse-identiteit,
+     zonder een groot gekleurd vlak onder de inhoud te leggen. */
+  background: transparent;
+  border: 1.5px solid rgba(126, 91, 235, .72);
   box-shadow: none;
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
   pointer-events: auto;
 }
 
@@ -4908,11 +4909,10 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .sidebar-footer-tabbar--cluster {
   position: relative;
   z-index: 3;
-  border: none;
-  border-top: 1px solid rgba(112, 92, 191, 0.08);
-  border-radius: 0 0 28px 28px;
+  border: 1.5px solid rgba(126, 91, 235, .72);
+  border-radius: 32px;
   box-shadow: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: transparent;
   margin-top: 0;
   padding: 0 8px 0;
   pointer-events: auto;
@@ -4946,13 +4946,13 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   height: 100%;
 }
 .sidebar-footer-tab:hover {
-  background: rgba(118, 94, 221, 0.08);
+  background: rgba(108, 79, 220, .08);
 }
 .sidebar-footer-tab:active {
   transform: scale(0.98);
 }
 .sidebar-footer-tab.active {
-  background: rgba(39, 31, 71, 0.1);
+  background: rgba(108, 79, 220, .14);
 }
 .sidebar-footer-tab--requests .sidebar-footer-tab-icon {
   color: #e85b82;
@@ -21305,17 +21305,17 @@ html.pulse-high-contrast .msg-text {
   .sidebar--light-home .calls-history-state strong { color:#f2edf8; }
 
   .sidebar-footer-tabbar {
-    border-color:rgba(255,255,255,.09);
-    background:linear-gradient(180deg, rgba(45,40,54,.98), rgba(31,27,38,.98));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 18px 44px rgba(0,0,0,.34);
+    border-color:rgba(184,157,255,.70);
+    background:transparent;
+    box-shadow:none;
   }
   .sidebar-footer-tabbar--cluster {
-    border-top-color:rgba(255,255,255,.08);
-    background:rgba(34,30,42,.96);
+    border-color:rgba(184,157,255,.70);
+    background:transparent;
   }
   .sidebar-footer-tab { color:#e9e2f2; }
-  .sidebar-footer-tab:hover { background:rgba(151,123,255,.12); }
-  .sidebar-footer-tab.active { background:rgba(151,123,255,.2); }
+  .sidebar-footer-tab:hover { background:rgba(169,138,255,.12); }
+  .sidebar-footer-tab.active { background:rgba(169,138,255,.20); }
   .sidebar-footer-tab-badge,
   .sidebar-footer-tab-count { border-color:#2b2633; }
 
@@ -21493,15 +21493,16 @@ html.pulse-high-contrast .msg-text {
 }
 
 .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-  background: #ffffff;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: transparent;
+  border-color: rgba(126, 91, 235, .72);
+  backdrop-filter: blur(18px) saturate(1.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
   box-shadow: none;
 }
 
 @media (prefers-color-scheme: dark) {
   .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-    background: var(--pulse-page-surface);
+    background: transparent;
   }
 }
 
@@ -23891,6 +23892,18 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 }
 .group-info-panel .group-info-quick-card--danger:hover {
   background: #fff7fa;
+}
+
+/* Android WebView kan de transparante basislaag van de tweede actieknop
+   opnieuw toepassen. Maak daarom in lichtmodus zowel de kaart als elke rij
+   expliciet wit; alleen de rand, iconen en gevaartekst mogen kleur dragen. */
+@media (prefers-color-scheme: light) {
+  .group-info-panel .group-info-quick-card-list,
+  .group-info-panel .group-info-quick-card-list--danger,
+  .group-info-panel .group-info-quick-card,
+  .group-info-panel .group-info-quick-card--danger {
+    background-color: #ffffff !important;
+  }
 }
 
 .group-info-panel .group-info-name-edit .form-input,

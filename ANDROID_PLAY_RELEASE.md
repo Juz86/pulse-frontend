@@ -72,6 +72,25 @@ The workflow reconstructs the key only on GitHub's temporary runner, builds a
 signed AAB, uploads it as an artifact for 30 days, and removes the temporary
 signing files afterward. It does not upload to Google Play automatically.
 
+### Verplichte commitcontrole vóór elke AAB
+
+Een AAB mag pas worden gestart nadat de bedoelde wijzigingen aantoonbaar in
+`main` staan. Dit voorkomt dat een release-omschrijving een wijziging noemt die
+niet in het geïnstalleerde artefact zit.
+
+1. Controleer de werkboom: `git status --short` moet leeg zijn.
+2. Commit alle bedoelde wijzigingen en push ze naar `origin/main`.
+3. Noteer de exacte commit-ID met `git rev-parse HEAD`.
+4. Verhoog voor **elke** Play-upload de `versionCode`; een gebruikte code mag
+   nooit opnieuw worden gebruikt.
+5. Start de GitHub-workflow pas daarna vanaf `main` en controleer in de run dat
+   de weergegeven commit-ID gelijk is aan stap 3.
+6. Controleer na installatie op een echt apparaat juist de gewijzigde schermen
+   én de weergegeven appversie.
+
+Een wijziging die na stap 3 lokaal blijft staan, hoort expliciet niet bij die
+AAB en mag niet in de release-omschrijving worden opgenomen.
+
 ## 7) Optional local terminal build (after signing config is set)
 
 ```bash

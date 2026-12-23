@@ -8452,6 +8452,22 @@ html.pulse-high-contrast .msg-text {
   flex:1;
   text-align:center;
 }
+.settings-profile-page .settings-header-logout {
+  color: #c2365b;
+}
+.settings-profile-page .settings-header-logout:hover {
+  background: #fff0f4;
+  border-color: #f6d9e2;
+}
+@media (prefers-color-scheme: dark) {
+  .settings-profile-page .settings-header-logout {
+    color: #ff8ead;
+    border-color: #60334d;
+  }
+  .settings-profile-page .settings-header-logout:hover {
+    background: #321d36;
+  }
+}
 .contact-profile-edit-btn {
   min-width:98px;
   height:50px;
@@ -10740,6 +10756,8 @@ html.pulse-high-contrast .msg-text {
 .group-info-content {
   flex: 1 1 auto;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -10749,8 +10767,11 @@ html.pulse-high-contrast .msg-text {
 .group-info-content::-webkit-scrollbar { display: none; }
 @media (max-width: 767px) {
   .group-info-content {
-    padding-bottom: calc(56px + max(8px, env(safe-area-inset-bottom)));
-    scroll-padding-bottom: calc(56px + max(8px, env(safe-area-inset-bottom)));
+    /* Houd bij korte groepsinfo de onderste actiegroep net boven de
+       zwevende footer. Zo blijft er een kleine, bewuste tussenruimte,
+       zonder een groot leeg eindvlak of overlap met de footer. */
+    padding-bottom: calc(112px + max(8px, env(safe-area-inset-bottom)));
+    scroll-padding-bottom: calc(112px + max(8px, env(safe-area-inset-bottom)));
   }
 }
 @media (max-width: 430px) {
@@ -10872,6 +10893,9 @@ html.pulse-high-contrast .msg-text {
   flex-direction: column;
   gap: 16px;
   margin: 20px 18px 18px;
+  /* Vult alleen ongebruikte hoogte. Bij lange ledenlijsten blijft deze
+     sectie gewoon onderdeel van de normale scrollstroom. */
+  margin-top: auto;
 }
 .group-info-quick-card-list {
   overflow: hidden;
@@ -13656,7 +13680,10 @@ html.pulse-high-contrast .msg-text {
 .parent-portal-picker-menu--floating::-webkit-scrollbar { display:none; }
 
 .parent-portal-picker-menu--floating .parent-portal-picker-option {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
   padding: 10px 12px;
   border: 0;
@@ -13666,6 +13693,23 @@ html.pulse-high-contrast .msg-text {
   text-align: left;
   font-size: 14px;
   cursor: pointer;
+}
+
+.parent-portal-picker-badge {
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #7654ee, #a95df5);
+  box-shadow: 0 3px 9px rgba(118, 84, 238, .28);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .parent-portal-picker-menu--floating .parent-portal-picker-option:hover,
@@ -21592,9 +21636,21 @@ html.pulse-high-contrast .msg-text {
   min-height: 78px;
   grid-template-columns: 50px minmax(0, 1fr) auto;
   gap: 12px;
-  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) clamp(12px, 2vw, 24px) 14px;
-  border-bottom-color: var(--pulse-page-divider);
+  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) 18px 14px;
+  border-bottom-color: transparent;
   background: var(--pulse-page-bg);
+}
+
+/* De kop en zoekweergave volgen dezelfde 18px-inzet als Nieuwe chat.
+   Daardoor eindigt de scheidingslijn niet tegen de schermranden. */
+.forward-message-page-topbar::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  height: 1px;
+  background: var(--pulse-page-divider);
 }
 
 .forward-message-page-topbar h2 {
@@ -21653,6 +21709,20 @@ html.pulse-high-contrast .msg-text {
   stroke-width: 2.25;
 }
 
+/* Houd de zoekactie visueel identiek aan de ronde Nieuwe-chatknop. De
+   algemene toetsenbord-focusring is rechthoekig en werd op Android rond het
+   icoon getekend; voor deze ronde knop hoort hij de cirkel te volgen. */
+.forward-message-page-search-trigger:focus-visible,
+.forward-message-header-search-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pulse-page-accent);
+}
+
+.forward-message-page-search-trigger svg {
+  display: block;
+  fill: currentColor;
+}
+
 .forward-message-header-search {
   position: absolute;
   inset: 0;
@@ -21660,7 +21730,7 @@ html.pulse-high-contrast .msg-text {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 clamp(12px, 2vw, 24px) 14px;
+  padding: 0 18px 14px;
   color: var(--pulse-page-text-muted);
   background: var(--pulse-page-bg);
   animation: pulse-new-chat-search-in .18s ease-out both;
@@ -21795,9 +21865,19 @@ html.pulse-high-contrast .msg-text {
   grid-template-columns: 50px minmax(0, 1fr) 50px;
   align-items: center;
   gap: 12px;
-  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) clamp(12px, 2vw, 24px) 14px;
-  border-bottom: 1px solid var(--pulse-page-divider);
+  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) 18px 14px;
+  border-bottom: 1px solid transparent;
   background: var(--pulse-page-bg);
+}
+
+.share-contact-modal-topbar::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  height: 1px;
+  background: var(--pulse-page-divider);
 }
 
 .share-contact-modal-back,
@@ -21823,6 +21903,27 @@ html.pulse-high-contrast .msg-text {
   width: 22px;
   height: 22px;
   stroke-width: 2.25;
+}
+
+/* Zelfde ronde, rustige zoekactie als Nieuwe chat. Voorkom dat Android een
+   hoekige focusomlijning rond het SVG-icoon tekent. */
+.share-contact-modal-search-trigger,
+.share-contact-modal-header-search-close {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.share-contact-modal-search-trigger:focus,
+.share-contact-modal-search-trigger:focus-visible,
+.share-contact-modal-header-search-close:focus,
+.share-contact-modal-header-search-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pulse-page-accent);
+}
+
+.share-contact-modal-search-trigger svg {
+  display: block;
+  fill: currentColor;
 }
 
 .share-contact-modal-send {
@@ -21861,7 +21962,7 @@ html.pulse-high-contrast .msg-text {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 clamp(12px, 2vw, 24px) 14px;
+  padding: 0 18px 14px;
   color: var(--pulse-page-text-muted);
   background: var(--pulse-page-bg);
   animation: pulse-new-chat-search-in .18s ease-out both;
@@ -23600,6 +23701,17 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   }
 }
 
+/* Chats en Oproepen volgen op elk platform dezelfde voeterrand als Nieuwe
+   chat: er bestaat geen extra reserve onder de laatste rij. De vaste footer
+   ligt erboven, zodat volgende rijen tijdens scrollen er visueel achter
+   verdwijnen — op telefoon en tablet, in beide oriëntaties. */
+.sidebar.sidebar--light-home > .conv-list--chats,
+.sidebar.sidebar--light-home > .calls-history-list {
+  margin-bottom: 0;
+  padding-bottom: 0 !important;
+  scroll-padding-bottom: 0 !important;
+}
+
 /* Profiel op een telefoon in ligstand is een volledig scherm, terwijl de
    Android-navigatie rechts staat. Een fixed profielpaneel erft de padding
    van app-root niet; zonder deze begrenzing lopen kaarten en de footer dus
@@ -23799,6 +23911,52 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   height: 1px;
   background: var(--pulse-page-divider);
 }
+.group-info-panel .group-info-topbar {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.group-info-panel .group-info-topbar .contact-profile-heading {
+  min-width: 0;
+}
+.group-info-header-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.group-info-header-action {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 50%;
+  background: var(--pulse-page-surface-muted);
+  color: #c2365b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+}
+.group-info-header-action:hover {
+  background: #fff0f4;
+}
+.group-info-header-action:focus-visible {
+  outline: 3px solid rgba(124, 92, 255, .26);
+  outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .group-info-header-action {
+    background: var(--pulse-page-surface);
+    border-color: #60334d;
+    color: #ff8ead;
+  }
+  .group-info-header-action:hover {
+    background: #321d36;
+  }
+}
 
 .group-info-panel .contact-profile-heading,
 .group-info-panel .group-info-title,
@@ -23903,6 +24061,16 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   .group-info-panel .group-info-quick-card,
   .group-info-panel .group-info-quick-card--danger {
     background-color: #ffffff !important;
+  }
+}
+
+/* In donkere WebViews kon de tweede rij alsnog de gedempte kaartkleur
+   erven. Alle groepsacties gebruiken daarom bewust één kaartoppervlak;
+   alleen hover, iconen en gevaartekst verschillen. */
+@media (prefers-color-scheme: dark) {
+  .group-info-panel .group-info-quick-card:not(:hover),
+  .group-info-panel .group-info-quick-card--danger:not(:hover) {
+    background-color: var(--pulse-page-surface) !important;
   }
 }
 
@@ -24649,6 +24817,25 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
     background: #3a2334;
     color: #ff9ab2;
   }
+  /* Profielacties volgen exact dezelfde rustige waarschuwingstaal als
+     Uitloggen: geen witte/roze tegels, maar het donkere rode icoonvlak. */
+  .contact-profile-page-panel .contact-profile-card--profile-danger {
+    background: #321d36;
+    border-color: #60334d;
+  }
+  .contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger {
+    color: #ff9ab2;
+  }
+  .contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger + .contact-profile-row-button.danger {
+    border-top-color: #60334d;
+  }
+  .contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger .contact-profile-row-icon {
+    background: #3a2334;
+    color: #ff9ab2;
+  }
+  .contact-profile-page-panel .contact-profile-card--profile-danger .contact-profile-row-button.danger .contact-profile-row-arrow {
+    color: rgba(255, 154, 178, .62);
+  }
 }
 
 /* ── Meer opties: onderliggende pagina's ────────────────────────────────
@@ -24919,24 +25106,42 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   color: var(--pulse-page-text-muted);
 }
 
-/* Verzoeken gebruikt dezelfde duidelijke keuzeknoppen als de rest van
-   Instellingen: rustig contrast voor de inactieve tab en altijd wit op de
-   paarse geselecteerde tab, ook nadat het paginathema is toegepast. */
+/* Verzoeken: compacte Pulse-segmentkeuze. De twee opties vormen samen één
+   rustige kaart met een lila rand; alleen de actuele keuze krijgt het Pulse-
+   paarse accent. Dit schaalt vanzelf mee naar de donkere themavariabelen. */
+.friend-requests-page-panel .friend-requests-tabs {
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 4px;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 16px;
+  background: var(--pulse-page-surface);
+}
 .friend-requests-page-panel .friend-requests-tab {
-  min-height: 54px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   font-family: var(--font-primary);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 0;
   color: var(--pulse-page-text-muted);
+  background: transparent;
+  box-shadow: none;
 }
 .friend-requests-page-panel .friend-requests-tab.active {
   color: #fff;
-  background: linear-gradient(135deg, #7c6fff 0%, #a855f7 100%);
-  box-shadow: 0 8px 18px rgba(112, 76, 232, .28), inset 0 1px 0 rgba(255,255,255,.28);
+  background: linear-gradient(135deg, #7654ee 0%, #9a5df4 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.26);
 }
 .friend-requests-page-panel .friend-requests-tab:hover:not(.active) {
   color: var(--pulse-page-text);
   background: var(--pulse-page-accent-soft);
+}
+.friend-requests-page-panel .friend-requests-tab:focus-visible {
+  outline: 2px solid var(--pulse-page-accent);
+  outline-offset: 2px;
 }
 
 /* De lijstreserve hoort bij de lijst zelf: zo blijft de navigatie zichtbaar
@@ -25554,6 +25759,53 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   html.pulse-platform-android .sidebar-header--search-open .sidebar-search-window {
     inset: calc(var(--pulse-android-status-inset) + 8px) 12px 8px;
   }
+}
+
+/* Chatoverzicht-zoeken gebruikt dezelfde rustige 18px-contentinzet als de
+   Nieuwe chat-pagina. De normale brede headerrand wordt vervangen door een
+   ingesprongen scheidingslijn, zodat zoeken als één compacte pagina voelt. */
+.sidebar-header.sidebar-header--search-open {
+  padding-right: 18px;
+  padding-left: 18px;
+  border-bottom-color: transparent;
+}
+.sidebar-header.sidebar-header--search-open::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  height: 1px;
+  background: var(--pulse-page-divider);
+}
+.sidebar-header--search-open .sidebar-search-window {
+  right: 18px;
+  left: 18px;
+}
+
+@media (max-width: 767px) {
+  html.pulse-platform-android .sidebar-header.sidebar-header--search-open {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+  html.pulse-platform-android .sidebar-header--search-open .sidebar-search-window {
+    right: 18px;
+    left: 18px;
+  }
+}
+
+/* Bewaar voor elk gesprek een vaste rechterkolom. Zo blijven datum en tijd
+   aan de rechterrand staan, ook tijdens zoeken en bij lange contactnamen. */
+.conv-list--chats .conv-meta {
+  width: 64px;
+  min-width: 64px;
+}
+.conv-list--chats .conv-meta-time {
+  width: 100%;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Op telefoons is gesprek-zoeken een echt voorgrondsscherm. De normale

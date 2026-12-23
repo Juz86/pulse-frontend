@@ -652,6 +652,15 @@ export default function ChatSidebar({
         description="Bekijk en beheer je instellingen in dezelfde profielopbouw."
         onBack={dismissProfileOverviewSheet}
         backLabel="Instellingen sluiten"
+        headerAction={(
+          <PulseIconButton
+            Icon={Logout}
+            className="contact-profile-nav-btn settings-header-logout"
+            label="Uitloggen"
+            title="Uitloggen"
+            onClick={() => onRequestSettingsLogout?.()}
+          />
+        )}
         hero={(
           <ProfilePageHero
             className="contact-profile-hero contact-profile-hero--main"
@@ -803,24 +812,6 @@ export default function ChatSidebar({
             <span className="contact-profile-row-copy"><span className="contact-profile-row-title">Pulse Beheer</span></span>
             <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
           </button>}
-        </section>
-
-        <section className="contact-profile-card contact-profile-card-danger contact-profile-card--profile-danger">
-          <button
-            type="button"
-            className="contact-profile-row-button danger"
-            onClick={() => {
-              onRequestSettingsLogout?.();
-            }}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true">
-              <Logout size={18} />
-            </span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Uitloggen</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
         </section>
 
       </ProfilePageShell>
@@ -1130,11 +1121,11 @@ export default function ChatSidebar({
         <section className="contact-profile-card new-group-page-section new-group-page-section--members share-contact-page-directory">
           <div className="share-contact-page-list-heading">
             <div className="contact-profile-field-label">Selecteer contacten</div>
-            <span aria-live="polite">
-              {shareRecipients.length === 0
-                ? 'Kies een of meer contacten.'
-                : `${shareRecipients.length} ${shareRecipients.length === 1 ? 'contact geselecteerd' : 'contacten geselecteerd'}`}
-            </span>
+            {shareRecipients.length > 0 && (
+              <span aria-live="polite">
+                {`${shareRecipients.length} ${shareRecipients.length === 1 ? 'contact geselecteerd' : 'contacten geselecteerd'}`}
+              </span>
+            )}
           </div>
           <div className="new-group-page-list-scroll share-contact-page-list-scroll">
             <div className="pulse-sheet-list pulse-sheet-list--new-chat new-group-contact-list share-contact-page-list">
@@ -2145,7 +2136,10 @@ export default function ChatSidebar({
       || row.appearance.label.toLowerCase().includes(normalizedSearch)
   )), [callHistory, contacts, conversations, getContactDisplayName, getConvName, getConvPhoto, getOtherUid, normalizedSearch, user.uid]);
   const groupConversationCount = useMemo(
-    () => conversations.filter((conversation) => conversation?.isGroup).length,
+    // De officiële Pulse-systeemchat kan intern groepsmetadata hebben, maar
+    // verschijnt bewust niet in de groepsfilter. Tel daarom exact dezelfde
+    // gesprekken als ConversationList onder de filter “groepen” toont.
+    () => conversations.filter((conversation) => conversation?.isGroup && !conversation?.isPulseSystem).length,
     [conversations],
   );
   const normalizedNewChatQuery = searchEmail.trim().toLowerCase();

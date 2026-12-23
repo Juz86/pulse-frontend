@@ -133,6 +133,7 @@ export default function ParentDashboard({
   const [loading,        setLoading]        = useState(true);
   const [activities,     setActivities]     = useState([]);
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
+  const [unreadActivitiesByChildUid, setUnreadActivitiesByChildUid] = useState({});
 
   // Kindaccount aanmaken
   const [childName,      setChildName]      = useState('');
@@ -368,6 +369,22 @@ export default function ParentDashboard({
       setUnreadActivityCount(lastSeenAt > 0
         ? nextActivities.filter((activity) => toMs(activity.createdAt) > lastSeenAt).length
         : 0);
+
+      // Bewaar ongelezen activiteit per kind. Een oudere globale markering
+      // blijft de veilige terugval voor bestaande installaties; na het
+      // bekijken van één kind krijgt dat kind zijn eigen leesmoment.
+      const byChildUid = {};
+      if (lastSeenAt > 0) {
+        nextActivities.forEach((activity) => {
+          const childUid = activity?.childUid;
+          if (!childUid) return;
+          const childSeenAt = Number(localStorage.getItem(`${activitySeenStorageKey}_${childUid}`) || lastSeenAt);
+          if (toMs(activity.createdAt) > childSeenAt) {
+            byChildUid[childUid] = (byChildUid[childUid] || 0) + 1;
+          }
+        });
+      }
+      setUnreadActivitiesByChildUid(byChildUid);
     } catch (e) { console.warn('[Pulse] Fout:', e.message); }
   }, [activitySeenStorageKey, authFetch]);
 
@@ -414,11 +431,8 @@ export default function ParentDashboard({
   }, [activeTab]);
 
   useEffect(() => {
-    if (activeTab !== 'activities') return;
-    localStorage.setItem(activitySeenStorageKey, String(Date.now()));
-    setUnreadActivityCount(0);
-    if (parentActivityBadge > 0) onActivitiesViewed?.();
-  }, [activeTab, activitySeenStorageKey, parentActivityBadge, onActivitiesViewed]);
+    if (activeTab === 'activities' && parentActivityBadge > 0) loadActivities();
+  }, [activeTab, parentActivityBadge, loadActivities]);
 
   useEffect(() => {
     setActivityContactFilter('all');
@@ -714,6 +728,20 @@ export default function ParentDashboard({
   ).slice().sort((a, b) => toMs(b?.createdAt) - toMs(a?.createdAt));
   const visibleActivities = activityLogExpanded ? filteredActivities : filteredActivities.slice(0, 3);
 
+  const selectActivityChild = useCallback((childUid) => {
+    setSelectedChildUid(childUid);
+    if (activeTab !== 'activities') return;
+
+    const seenAt = Date.now();
+    localStorage.setItem(`${activitySeenStorageKey}_${childUid}`, String(seenAt));
+    setUnreadActivitiesByChildUid((current) => {
+      const next = { ...current, [childUid]: 0 };
+      const hasOtherUnread = Object.entries(next).some(([uid, count]) => uid !== childUid && count > 0);
+      if (!hasOtherUnread && parentActivityBadge > 0) onActivitiesViewed?.();
+      return next;
+    });
+  }, [activeTab, activitySeenStorageKey, parentActivityBadge, onActivitiesViewed]);
+
   const toggleChildPicker = useCallback((event, target) => {
     event.stopPropagation();
     if (childDropdownOpen) {
@@ -747,7 +775,9 @@ export default function ParentDashboard({
         onTouchStart={(event) => event.stopPropagation()}
         onClick={(event) => event.stopPropagation()}
       >
-        {children.map((child) => (
+        {children.map((child) => {
+          const badgeCount = activeTab === 'activities' ? (unreadActivitiesByChildUid[child.uid] || 0) : 0;
+          return (
           <button
             key={child.uid}
             type="button"
@@ -768,9 +798,15 @@ export default function ParentDashboard({
               setChildPickerTarget(null);
             }}
           >
-            {child.displayName}
+            <span>{child.displayName}</span>
+            {badgeCount > 0 && (
+              <span className="parent-portal-picker-badge" aria-label={`${badgeCount} nieuwe activite${badgeCount === 1 ? 'it' : 'iten'}`}>
+                {badgeCount > 9 ? '9+' : badgeCount}
+              </span>
+            )}
           </button>
-        ))}
+          );
+        })}
       </div>,
       document.body,
     );
@@ -1812,7 +1848,7 @@ export default function ParentDashboard({
           backLabel={showingMenu ? 'Ouderportaal sluiten' : 'Terug naar ouderportaal overzicht'}
           headerAction={!showingMenu && activeTab === 'contacts'
             ? renderPortalChildPicker({ selectedUid: contactsChildUid, onSelect: setContactsChildUid, placeholder: 'Selecteer kind' })
-            : !showingMenu && (activeTab === 'activities' || activeTab === 'children' || activeTab === 'location') ? renderPortalChildPicker() : onClose ? (
+            : !showingMenu && (activeTab === 'activities' || activeTab === 'children' || activeTab === 'location') ? renderPortalChildPicker({ onSelect: activeTab === 'activities' ? selectActivityChild : setSelectedChildUid }) : onClose ? (
             <button
               type="button"
               className="contact-profile-nav-btn contact-profile-close-btn"

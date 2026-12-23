@@ -1502,7 +1502,28 @@ export default function ChatModals({
                 <PulseBackArrow size={24} aria-hidden="true" />
               </button>
               <h2 id="group-info-title" className="contact-profile-heading">Groepsinfo</h2>
-              <span className="contact-profile-topbar-spacer" aria-hidden="true" />
+              <div className="group-info-header-actions" aria-label="Groepsacties">
+                {isGroupInfoAdmin && (
+                  <button
+                    type="button"
+                    className="group-info-header-action group-info-header-action--dissolve"
+                    aria-label="Groep opheffen"
+                    title="Groep opheffen"
+                    onClick={dissolveCurrentGroup}
+                  >
+                    <Trash2 size={20} aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="group-info-header-action group-info-header-action--leave"
+                  aria-label="Groep verlaten"
+                  title="Groep verlaten"
+                  onClick={leaveCurrentGroup}
+                >
+                  <Logout size={20} aria-hidden="true" />
+                </button>
+              </div>
             </div>
             <div className="group-info-content">
             {addingMember ? (() => {
@@ -1790,7 +1811,7 @@ export default function ChatModals({
                 </>
               );
             })()}
-            <div className="group-info-quick-actions" aria-label="Groepsacties">
+            <div className="group-info-quick-actions" aria-label="Groepsinstellingen">
               <div className="group-info-quick-card-list">
                 <button
                   type="button"
@@ -1805,9 +1826,7 @@ export default function ChatModals({
                   <ArrowRight className="group-info-quick-arrow" size={20} aria-hidden="true" />
                 </button>
                 <button type="button" className="group-info-quick-card" onClick={openGroupMessageSelection}>
-                  <span className="group-info-quick-icon" aria-hidden="true">
-                    <List size={22} aria-hidden="true" />
-                  </span>
+                  <span className="group-info-quick-icon" aria-hidden="true"><List size={22} aria-hidden="true" /></span>
                   <span>Berichten selecteren</span>
                   <ArrowRight className="group-info-quick-arrow" size={20} aria-hidden="true" />
                 </button>
@@ -1816,20 +1835,6 @@ export default function ChatModals({
                   <span>Berichten met ster</span>
                   <ArrowRight className="group-info-quick-arrow" size={20} aria-hidden="true" />
                 </button>
-              </div>
-              <div className="group-info-quick-card-list group-info-quick-card-list--danger">
-                <button type="button" className="group-info-quick-card group-info-quick-card--danger" onClick={leaveCurrentGroup}>
-                  <span className="group-info-quick-icon"><Logout size={22} aria-hidden="true" /></span>
-                  <span>Groep verlaten</span>
-                  <ArrowRight className="group-info-quick-arrow" size={20} aria-hidden="true" />
-                </button>
-                {isGroupInfoAdmin && (
-                  <button type="button" className="group-info-quick-card group-info-quick-card--danger" onClick={dissolveCurrentGroup}>
-                    <span className="group-info-quick-icon"><Trash2 size={22} aria-hidden="true" /></span>
-                    <span>Groep opheffen</span>
-                    <ArrowRight className="group-info-quick-arrow" size={20} aria-hidden="true" />
-                  </button>
-                )}
               </div>
             </div>
               </>

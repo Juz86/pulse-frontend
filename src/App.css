@@ -4829,7 +4829,9 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .sidebar-footer {
   position: relative;
   z-index: 3705;
-  padding: 16px var(--sidebar-footer-inline);
+  /* Houd de zwevende navigatie compact: alleen een kleine ademruimte rond
+     de pil, niet opnieuw een hoge, ondoorzichtige onderbalk. */
+  padding: 10px var(--sidebar-footer-inline);
   padding-bottom: var(--pulse-footer-bottom-inset);
   /* De footerbalk zweeft als zelfstandig, afgerond oppervlak. Het oude
      achtergrondverloop liet eronder een grijs/paarse slagschaduw achter,
@@ -4866,12 +4868,17 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   align-items: stretch;
   justify-content: space-between;
   gap: 1px;
-  padding: 8px 8px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 6px 8px;
   border-radius: 32px;
   /* Transparante zwevende vorm: de lila rand geeft de Pulse-identiteit,
      zonder een groot gekleurd vlak onder de inhoud te leggen. */
-  background: transparent;
-  border: 1.5px solid rgba(126, 91, 235, .72);
+  /* De achtergrond is bewust doorschijnend. Met een echte alfa-laag kan
+     Android WebView de inhoud erachter vervagen; transparent alleen gaf
+     een vlakke, beige kaart in plaats van Pulse-glas. */
+  background: rgba(251, 250, 255, .56);
+  border: 1px solid rgba(126, 91, 235, .66);
   box-shadow: none;
   backdrop-filter: blur(18px) saturate(1.08);
   -webkit-backdrop-filter: blur(18px) saturate(1.08);
@@ -4922,14 +4929,15 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   min-width: 0;
   border: none;
   background: transparent;
-  border-radius: 24px;
+  border-radius: 20px;
   color: #21193f;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 8px 4px 7px;
+  margin: 2px 1px;
+  padding: 5px 4px;
   cursor: pointer;
   transition: background .2s ease, transform .2s ease, color .2s ease;
   pointer-events: auto;
@@ -4952,7 +4960,8 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   transform: scale(0.98);
 }
 .sidebar-footer-tab.active {
-  background: rgba(108, 79, 220, .14);
+  background: rgba(108, 79, 220, .13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38);
 }
 .sidebar-footer-tab--requests .sidebar-footer-tab-icon {
   color: #e85b82;
@@ -5058,10 +5067,11 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   }
   .sidebar-footer-tabbar {
     gap: 1px;
-    padding: 7px 6px;
+    min-height: 60px;
+    padding: 5px 6px;
   }
   .sidebar-footer-tab {
-    padding: 7px 2px 6px;
+    padding: 4px 2px;
   }
   .sidebar-footer-tab-icon {
     width: 30px;
@@ -21434,12 +21444,12 @@ html.pulse-high-contrast .msg-text {
 
   .sidebar-footer-tabbar {
     border-color:rgba(184,157,255,.70);
-    background:transparent;
+    background:rgba(31, 25, 55, .58);
     box-shadow:none;
   }
   .sidebar-footer-tabbar--cluster {
     border-color:rgba(184,157,255,.70);
-    background:transparent;
+    background:rgba(31, 25, 55, .58);
   }
   .sidebar-footer-tab { color:#e9e2f2; }
   .sidebar-footer-tab:hover { background:rgba(169,138,255,.12); }
@@ -21621,7 +21631,7 @@ html.pulse-high-contrast .msg-text {
 }
 
 .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-  background: transparent;
+  background: rgba(251, 250, 255, .56);
   border-color: rgba(126, 91, 235, .72);
   backdrop-filter: blur(18px) saturate(1.08);
   -webkit-backdrop-filter: blur(18px) saturate(1.08);
@@ -21630,7 +21640,7 @@ html.pulse-high-contrast .msg-text {
 
 @media (prefers-color-scheme: dark) {
   .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-    background: transparent;
+    background: rgba(31, 25, 55, .58);
   }
 }
 

@@ -1,0 +1,65 @@
+name: Build Pulse Preview APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulse-android-preview
+  cancel-in-progress: true
+
+jobs:
+  build-preview:
+    name: Build USB live-preview APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android build requirements
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+
+      - name: Install web dependencies
+        run: npm ci
+
+      # Capacitor needs a web directory to synchronise. The installed Preview
+      # itself subsequently loads the Chromebook dev server via USB/adb reverse.
+      - name: Build web assets for Capacitor sync
+        run: npm run build:webapp:native
+
+      - name: Configure local live-preview host
+        run: npm run preview:android:sync
+
+      - name: Build isolated Pulse Preview APK
+        working-directory: android
+        run: ./gradlew :app:assembleDebug -PpulsePreview=true --no-daemon --max-workers=2 --console=plain
+
+      - name: Upload Pulse Preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-preview-apk-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

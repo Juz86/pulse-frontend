@@ -21656,6 +21656,20 @@ html.pulse-high-contrast .msg-text {
   }
 }
 
+/* Chatoproepen blijven altijd rechts uitgelijnd, los van de beschikbare
+   naamruimte in de contactpil. Geldt voor telefoon/tablet en beide standen. */
+.chat-header-actions {
+  margin-left: auto;
+  order: 3;
+  flex: 0 0 auto;
+}
+.chat-header-contact {
+  order: 2;
+}
+.chat-header-back-btn {
+  order: 1;
+}
+
 /* Nieuwe groep volgt dezelfde harde footergrens als Nieuwe chat: de
    deelnemerslijst krijgt geen eigen reserve onder de laatste rij. Daardoor
    verdwijnt een volgende deelnemer achter de vaste footer, zonder lege ruimte. */

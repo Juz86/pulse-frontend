@@ -23962,18 +23962,26 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 /* De achtergrondlaag zelf is randloos en vervaagd. Alleen de bediening
    erboven krijgt een eigen, beter leesbare glaslaag. */
 .chat-header {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  background: rgba(244, 238, 255, .46);
-  backdrop-filter: blur(30px) saturate(1.22);
-  -webkit-backdrop-filter: blur(30px) saturate(1.22);
+  padding-top: 5px;
+  padding-bottom: 5px;
+  background: rgba(255, 253, 251, .44);
+  backdrop-filter: blur(38px) saturate(1.28);
+  -webkit-backdrop-filter: blur(38px) saturate(1.28);
 }
 .chat-header::after { background: transparent; }
 .chat-header-back-btn,
 .chat-header-contact,
 .chat-header-actions {
-  background: rgba(255, 255, 255, .50);
+  background: rgba(255, 255, 255, .54);
   border-color: rgba(135, 105, 212, .16);
+}
+html.pulse-platform-android .chat-header {
+  padding-top: calc(var(--pulse-android-status-inset) + 4px);
+}
+html.pulse-platform-android.pulse-native-call-minimized .chat-header {
+  padding-top: calc(
+    var(--pulse-android-status-inset) + var(--pulse-native-call-bar-height) + 4px
+  );
 }
 
 /* Houd kaarten altijd onder een vaste header bereikbaar, ook na scrollen. */

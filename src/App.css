@@ -23943,6 +23943,102 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 .chat-main .composer-emoji-picker button:hover {
   background: rgba(117, 72, 245, .12);
 }
+
+/* ── Rustigere chatlagen: lichte lila glasbasis, compacte oproepen ─────── */
+/* De achtergrondlaag zelf is randloos en vervaagd. Alleen de bediening
+   erboven krijgt een eigen, beter leesbare glaslaag. */
+.chat-header {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: rgba(244, 238, 255, .46);
+  backdrop-filter: blur(30px) saturate(1.22);
+  -webkit-backdrop-filter: blur(30px) saturate(1.22);
+}
+.chat-header::after { background: transparent; }
+.chat-header-back-btn,
+.chat-header-contact,
+.chat-header-actions {
+  background: rgba(255, 255, 255, .50);
+  border-color: rgba(135, 105, 212, .16);
+}
+
+/* Houd kaarten altijd onder een vaste header bereikbaar, ook na scrollen. */
+.messages-area {
+  padding-top: max(22px, env(safe-area-inset-top));
+  scroll-padding-top: 24px;
+}
+
+.msg-call-card {
+  width: min(74%, 300px);
+  min-width: min(220px, 74%);
+  min-height: 60px;
+  padding: 8px 10px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 8px;
+  border-radius: 16px;
+}
+.msg-call-card-icon {
+  width: 36px;
+  height: 36px;
+}
+.msg-call-card-copy { gap: 1px; }
+.msg-call-card-copy strong { font-size: 13px; }
+.msg-call-card-copy span,
+.msg-call-card-time { font-size: 11px; }
+
+/* De verzonden ballon mag zich rustiger maar duidelijker van de achtergrond
+   onderscheiden, vooral boven een foto- of patroonachtergrond. */
+.messages-area-wrap.has-chat-bg .msg-group.out .msg-bubble,
+.msg-group.out .msg-bubble {
+  background: rgba(213, 201, 255, .98);
+  border-color: rgba(173, 151, 238, .94);
+  color: #241a47;
+  box-shadow: 0 5px 14px rgba(73, 48, 147, .18);
+}
+
+.chat-main .chat-input-area {
+  border-top-color: transparent;
+  background: rgba(244, 238, 255, .46);
+  box-shadow: none;
+  backdrop-filter: blur(30px) saturate(1.22);
+  -webkit-backdrop-filter: blur(30px) saturate(1.22);
+}
+.chat-main .composer-emoji-btn,
+.chat-main .chat-textarea {
+  background: rgba(255, 255, 255, .56);
+  border-color: rgba(255, 255, 255, .80);
+  box-shadow: 0 5px 16px rgba(80, 52, 150, .09);
+}
+.chat-main .send-btn {
+  background: linear-gradient(135deg, #9657f6, #5d2fd0);
+  box-shadow: 0 8px 20px rgba(91, 47, 208, .42);
+}
+.chat-main .send-btn:disabled {
+  opacity: 1;
+  background: linear-gradient(135deg, #d5c3fb, #ad8eea);
+  color: rgba(255, 255, 255, .92);
+  box-shadow: 0 5px 14px rgba(116, 77, 201, .20);
+}
+
+@media (prefers-color-scheme: dark) {
+  .chat-header,
+  .chat-main .chat-input-area {
+    background: rgba(28, 21, 54, .52);
+  }
+  .chat-header-back-btn,
+  .chat-header-contact,
+  .chat-header-actions,
+  .chat-main .composer-emoji-btn,
+  .chat-main .chat-textarea {
+    background: rgba(57, 43, 96, .62);
+  }
+  .messages-area-wrap.has-chat-bg .msg-group.out .msg-bubble,
+  .msg-group.out .msg-bubble {
+    background: rgba(91, 69, 145, .96);
+    border-color: rgba(147, 119, 214, .80);
+    color: #fbf8ff;
+  }
+}
 @media (prefers-color-scheme: dark) {
   .chat-main .chat-input-area {
     border-top-color: rgba(218, 204, 255, .16);

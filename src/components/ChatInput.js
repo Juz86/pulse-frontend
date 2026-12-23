@@ -1,7 +1,7 @@
 // src/components/ChatInput.js
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { getSocket } from '../services/socket';
-import { Send, PauseCircle } from '../components/Icons';
+import { Send, PauseCircle, Smile } from '../components/Icons';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
 
 const ChatInput = React.memo(function ChatInput({
@@ -29,6 +29,7 @@ const ChatInput = React.memo(function ChatInput({
   onFocus,
 }) {
   const composingRef = useRef(false);
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const canSend = text.trim().length > 0;
   const typingDisplayName = user.displayName || user.email?.split('@')[0] || 'Iemand';
 
@@ -68,6 +69,18 @@ const ChatInput = React.memo(function ChatInput({
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 120) + 'px';
     }, 0);
   }, [text, typingDisplayName, setText, setPendingMentions, setMentionSuggestions, textareaRef, activeConvRef, typingTimerRef, stopTyping]);
+
+  const insertEmoji = useCallback((emoji) => {
+    const cursorPos = textareaRef.current?.selectionStart ?? text.length;
+    const nextText = `${text.slice(0, cursorPos)}${emoji}${text.slice(cursorPos)}`;
+    const nextCursorPos = cursorPos + emoji.length;
+    setText(nextText);
+    setEmojiPickerOpen(false);
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(nextCursorPos, nextCursorPos);
+    });
+  }, [text, setText, textareaRef]);
 
   const handleKeyDown = useCallback((e) => {
     if (composingRef.current || e.nativeEvent?.isComposing) return;
@@ -183,6 +196,24 @@ const ChatInput = React.memo(function ChatInput({
         </div>
       ) : (
         <div className="input-row">
+          <button
+            type="button"
+            className="composer-emoji-btn"
+            aria-label="Emoji kiezen"
+            aria-haspopup="dialog"
+            aria-expanded={emojiPickerOpen}
+            onClick={() => setEmojiPickerOpen((open) => !open)}
+          >
+            <Smile size={25} aria-hidden="true" />
+          </button>
+          {emojiPickerOpen && (
+            <div className="composer-emoji-picker" role="dialog" aria-label="Emoji kiezen">
+              {['😀', '😂', '❤️', '👍', '🎉', '😢', '😡', '🙏'].map((emoji) => (
+                <button key={emoji} type="button" aria-label={`Voeg ${emoji} toe`} onClick={() => insertEmoji(emoji)}>{emoji}</button>
+              ))}
+            </div>
+          )}
+          <span className="composer-input-divider" aria-hidden="true" />
           <textarea
             ref={textareaRef}
             className="chat-textarea"

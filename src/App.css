@@ -5377,6 +5377,90 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   justify-content:center;
   cursor:pointer;
 }
+
+/* Gewone gesprekken gebruiken een rustige, WhatsApp-achtige glasheader.
+   De header blijft volledig leesbaar, terwijl de chatachtergrond subtiel
+   door het glas zichtbaar is. De officiële Pulse-chat heeft zijn eigen
+   paarse .pulse-system-hero en valt dus bewust buiten deze stijl. */
+.chat-header {
+  /* Eén randloze glaslaag over de volle kop, zoals WhatsApp. De losse
+     terug-, contact- en oproepvlakken komen daar helderder bovenop te liggen;
+     het is dus geen extra afgerond kader rond de drie componenten. */
+  background: rgba(251, 250, 255, .46);
+  border-bottom-color: transparent;
+  box-shadow: none;
+  backdrop-filter: blur(22px) saturate(1.16);
+  -webkit-backdrop-filter: blur(22px) saturate(1.16);
+}
+.chat-header-back-btn {
+  background: rgba(255, 255, 255, .58);
+  border-color: rgba(94, 72, 152, .16);
+}
+.chat-header-contact {
+  flex: 0 1 auto;
+  max-width: min(44vw, 360px);
+  padding: 4px 14px 4px 4px;
+  border: 1px solid rgba(94, 72, 152, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .54);
+  box-shadow: 0 5px 16px rgba(54, 35, 101, .06);
+}
+.chat-header-avatar.avatar-circle.sm,
+.chat-header-avatar.sm {
+  width: 46px;
+  height: 46px;
+}
+.chat-header-actions {
+  gap: 0;
+  padding: 4px;
+  border: 1px solid rgba(94, 72, 152, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .54);
+  box-shadow: 0 5px 16px rgba(54, 35, 101, .06);
+}
+.chat-header-actions:empty { display: none; }
+.chat-header .chat-header-action-btn,
+.chat-header .chat-header-menu-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #251f49;
+  box-shadow: none;
+}
+.chat-header .chat-header-menu-btn:hover:not(:disabled),
+.chat-header .chat-header-menu-btn:focus-visible:not(:disabled) {
+  border: 0;
+  background: rgba(117, 72, 245, .14);
+  color: #5630cc;
+  box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  .chat-header {
+    background: rgba(23, 19, 45, .54);
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  .chat-header-back-btn,
+  .chat-header-contact,
+  .chat-header-actions {
+    background: rgba(48, 38, 83, .68);
+    border-color: rgba(190, 174, 245, .22);
+    box-shadow: none;
+  }
+  .chat-header-back-btn,
+  .chat-header .chat-header-action-btn,
+  .chat-header .chat-header-menu-btn,
+  .chat-header-name {
+    color: #f6f2ff;
+  }
+  .chat-header .chat-header-menu-btn:hover:not(:disabled),
+  .chat-header .chat-header-menu-btn:focus-visible:not(:disabled) {
+    background: rgba(169, 138, 255, .20);
+    color: #d7c8ff;
+  }
+}
 .chat-header-menu-btn {
   border:1.5px solid #b66cff;
   background:linear-gradient(135deg,#be67ff,#8b5cf6);
@@ -23755,6 +23839,125 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   html.pulse-platform-android .contact-profile-page-panel .contact-profile-quick-icon {
     width: 32px;
     height: 32px;
+  }
+}
+
+/* ── Composer: glazen invoerbalk ─────────────────────────────────────── */
+.chat-main .chat-input-area {
+  padding: 10px clamp(14px, 2.2vw, 22px) max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, .48);
+  background: rgba(251, 250, 255, .42);
+  box-shadow: 0 -8px 22px rgba(67, 45, 122, .06);
+  backdrop-filter: blur(22px) saturate(1.14);
+  -webkit-backdrop-filter: blur(22px) saturate(1.14);
+}
+.chat-main .input-row {
+  position: relative;
+  min-height: 60px;
+  gap: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.chat-main .composer-emoji-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .66);
+  background: rgba(255, 255, 255, .48);
+  color: #281c66;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.chat-main .composer-emoji-btn:hover,
+.chat-main .composer-emoji-btn[aria-expanded='true'] {
+  background: rgba(117, 72, 245, .12);
+  color: #6537dd;
+}
+.chat-main .composer-input-divider {
+  width: 1px;
+  height: 30px;
+  flex: 0 0 1px;
+  background: rgba(111, 77, 201, .24);
+}
+.chat-main .chat-textarea {
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, .66);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .50);
+  box-shadow: 0 5px 14px rgba(67, 45, 122, .08);
+  font-family: var(--font-primary);
+  font-size: 16px;
+}
+.chat-main .send-btn {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #a964ff, #7040e8);
+  box-shadow: 0 8px 18px rgba(105, 61, 220, .34);
+}
+.chat-main .composer-emoji-picker {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 10px);
+  left: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 42px);
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, .74);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .84);
+  box-shadow: 0 12px 28px rgba(48, 34, 91, .18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.chat-main .composer-emoji-picker button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 21px;
+  cursor: pointer;
+}
+.chat-main .composer-emoji-picker button:hover {
+  background: rgba(117, 72, 245, .12);
+}
+@media (prefers-color-scheme: dark) {
+  .chat-main .chat-input-area {
+    border-top-color: rgba(218, 204, 255, .16);
+    background: rgba(23, 19, 45, .48);
+    box-shadow: 0 -8px 22px rgba(0, 0, 0, .20);
+  }
+  .chat-main .input-row {
+    background: transparent;
+    box-shadow: none;
+  }
+  .chat-main .composer-emoji-btn {
+    border-color: rgba(218, 204, 255, .20);
+    background: rgba(42, 34, 74, .70);
+    color: #d7c8ff;
+  }
+  .chat-main .composer-input-divider { background: rgba(215, 200, 255, .28); }
+  .chat-main .chat-textarea {
+    border-color: rgba(218, 204, 255, .20);
+    background: rgba(42, 34, 74, .70);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .18);
+  }
+  .chat-main .composer-emoji-picker {
+    border-color: rgba(218, 204, 255, .20);
+    background: rgba(42, 34, 74, .92);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .34);
   }
 }
 

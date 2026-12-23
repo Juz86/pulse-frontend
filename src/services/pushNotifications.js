@@ -200,6 +200,21 @@ export async function setupPulsePushNotifications({
 
   if (isNativePulseEnvironment()) {
     try {
+      // Pulse Preview deliberately has no Firebase configuration: it is a
+      // separate, USB-only debug application that loads its web UI from the
+      // local development server. Calling the native Capacitor push plugin in
+      // that variant would make FirebaseMessaging throw and terminate the
+      // whole app. Production builds do not have a localhost server URL and
+      // therefore retain their normal native push registration.
+      const { Capacitor } = await import('@capacitor/core');
+      const nativeServerUrl = typeof Capacitor.getServerUrl === 'function'
+        ? Capacitor.getServerUrl()
+        : '';
+      if (/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(nativeServerUrl || '')) {
+        logInfo('Native push overgeslagen in USB Pulse Preview.');
+        return () => {};
+      }
+
       const nativeSetup = await registerNativePush({ onOpenConversation, onOpenSystemChat });
       return async () => {
         await nativeSetup?.cleanup?.();

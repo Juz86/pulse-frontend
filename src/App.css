@@ -23866,6 +23866,34 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   }
 }
 
+/* Een telefoon in ligstand is breed, maar geen tablet. Laat de tabletkop
+   (min-width:768px) hier nooit extra hoogte of statusbalkruimte toevoegen. */
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .chat-header {
+    height: auto;
+    min-height: 0;
+    padding: 4px 14px;
+    gap: 10px;
+  }
+
+  html.pulse-platform-android.pulse-native-call-minimized .chat-header {
+    padding-top: calc(var(--pulse-native-call-bar-height) + 4px);
+  }
+
+  html.pulse-platform-android .chat-header-back-btn,
+  html.pulse-platform-android .chat-header .chat-header-action-btn,
+  html.pulse-platform-android .chat-header .chat-header-menu-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  html.pulse-platform-android .chat-header-avatar.avatar-circle.sm,
+  html.pulse-platform-android .chat-header-avatar.sm {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* ── Composer: glazen invoerbalk ─────────────────────────────────────── */
 .chat-main .chat-input-area {
   padding: 10px clamp(14px, 2.2vw, 22px) max(10px, env(safe-area-inset-bottom));

@@ -49,6 +49,17 @@ jobs:
       - name: Build web assets for Capacitor sync
         run: npm run build:webapp:native
 
+      # This lightweight artifact is what the installed Pulse Preview app
+      # consumes over USB. It lets us review web/UI changes without a new
+      # Android APK or a local React compilation on the Chromebook.
+      - name: Upload Pulse Preview web bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-preview-web-${{ github.run_number }}
+          path: build
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Configure local live-preview host
         run: npm run preview:android:sync
 

@@ -23964,7 +23964,7 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 .chat-header {
   padding-top: 5px;
   padding-bottom: 5px;
-  background: rgba(255, 253, 251, .44);
+  background: rgba(255, 253, 251, .68);
   backdrop-filter: blur(38px) saturate(1.28);
   -webkit-backdrop-filter: blur(38px) saturate(1.28);
 }
@@ -23972,15 +23972,17 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 .chat-header-back-btn,
 .chat-header-contact,
 .chat-header-actions {
-  background: rgba(255, 255, 255, .54);
+  background: rgba(255, 255, 255, .66);
   border-color: rgba(135, 105, 212, .16);
 }
 html.pulse-platform-android .chat-header {
-  padding-top: calc(var(--pulse-android-status-inset) + 4px);
+  /* De Android WebView start op dit toestel al onder de statusbalk.
+     Tel de statusbalk hier dus niet nogmaals mee op. */
+  padding-top: 4px;
 }
 html.pulse-platform-android.pulse-native-call-minimized .chat-header {
   padding-top: calc(
-    var(--pulse-android-status-inset) + var(--pulse-native-call-bar-height) + 4px
+    var(--pulse-native-call-bar-height) + 4px
   );
 }
 

@@ -18,9 +18,6 @@ def pulseNativeUpdatePublicKey = System.getenv('PULSE_NATIVE_UPDATE_PUBLIC_KEY')
 def pulseE2eeInstrumentedTest = providers.gradleProperty('pulseE2eeInstrumentedTest')
     .map { it.toBoolean() }
     .getOrElse(false)
-def pulsePreview = providers.gradleProperty('pulsePreview')
-    .map { it.toBoolean() }
-    .getOrElse(false)
 def pulseE2eeQa = providers.gradleProperty('pulseE2eeQa')
     .map { it.toBoolean() }
     .getOrElse(false)
@@ -116,12 +113,7 @@ android {
     }
     buildTypes {
         debug {
-            if (pulsePreview) {
-                // Keep the USB live-preview app separate from the installed
-                // production Pulse app and from QA instances.
-                applicationIdSuffix ".preview"
-                versionNameSuffix "-preview"
-            } else if (pulseE2eeQa) {
+            if (pulseE2eeQa) {
                 // QA instances use isolated app identities and Android Keystores.
                 def qaSuffix = pulseE2eeQaInstance == 'a' ? '' : pulseE2eeQaInstance
                 applicationIdSuffix ".e2eeqa${qaSuffix}"
@@ -433,9 +425,7 @@ try {
         file('src/release/google-services.json'),
         file('src/debug/google-services.json'),
     ].find { it.exists() && it.length() > 0 }
-    // Pulse Preview is a visual-development companion. It intentionally has
-    // no Firebase app registration or production push identity.
-    if (!pulsePreview && servicesJSON != null) {
+    if (servicesJSON != null) {
         apply plugin: 'com.google.gms.google-services'
     }
 } catch(Exception e) {

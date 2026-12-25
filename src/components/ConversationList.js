@@ -1,5 +1,6 @@
 // src/components/ConversationList.js
 import React, { useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import ConversationItem from './ConversationItem';
 import { toMs } from '../utils';
 
@@ -30,10 +31,22 @@ const ConversationList = React.memo(function ConversationList({
   getConvPhoto,
   onOpen,
   onSwipeMoreActions,
+  onMarkRead,
+  onTogglePin,
+  onClearConversation,
+  onHardDeleteConversation,
+  readAvailable = false,
   setLabelMenuConvId,
 }) {
   const [swipedConvId, setSwipedConvId] = React.useState(null);
+  const [actionConvId, setActionConvId] = React.useState(null);
   const listRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!actionConvId) return undefined;
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setActionConvId(null); };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [actionConvId]);
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const pinnedUidSet = useMemo(() => new Set(pinnedContacts), [pinnedContacts]);
   const manuallyUnreadConversationIdSet = useMemo(
@@ -76,8 +89,8 @@ const ConversationList = React.memo(function ConversationList({
         return matchSearch && matchFilter;
       })
       .sort((a, b) => {
-        const aPinned = pinnedUidSet.has(getOtherUid(a));
-        const bPinned = pinnedUidSet.has(getOtherUid(b));
+        const aPinned = pinnedUidSet.has(a.isGroup ? `group:${a.id}` : getOtherUid(a));
+        const bPinned = pinnedUidSet.has(b.isGroup ? `group:${b.id}` : getOtherUid(b));
         if (aPinned !== bPinned) return bPinned - aPinned;
         const aHasDraft = Boolean(draftPreviews?.[a.id]);
         const bHasDraft = Boolean(draftPreviews?.[b.id]);
@@ -132,7 +145,7 @@ const ConversationList = React.memo(function ConversationList({
         const unread    = unreadCounts[conv.id] || 0;
         const manuallyUnread = manuallyUnreadConversationIdSet.has(conv.id)
           && !(incomingUnreadCounts[conv.id] > 0);
-        const isPinned  = pinnedUidSet.has(otherUid);
+        const isPinned  = pinnedUidSet.has(conv.isGroup ? `group:${conv.id}` : otherUid);
         return (
           <ConversationItem
             key={conv.id}
@@ -155,6 +168,7 @@ const ConversationList = React.memo(function ConversationList({
             onRequestSwipeClose={() => setSwipedConvId((prev) => (prev === conv.id ? null : prev))}
             onToggleSelect={onToggleSelectConversation}
             onOpen={() => onOpen(conv)}
+            onLongPress={() => setActionConvId(conv.id)}
             onCallBack={(mediaType) => onCallBack?.(conv, otherUid, mediaType)}
             onSwipeMoreActions={() => {
               setSwipedConvId(null);
@@ -163,6 +177,24 @@ const ConversationList = React.memo(function ConversationList({
           />
         );
       })}
+      {actionConvId && (() => {
+        const conv = conversations.find((item) => item.id === actionConvId);
+        if (!conv || conv.isPulseSystem) return null;
+        const pinKey = conv.isGroup ? `group:${conv.id}` : getOtherUid(conv);
+        const pinned = pinKey && pinnedUidSet.has(pinKey);
+        const run = (action) => { setActionConvId(null); action?.(); };
+        return createPortal(
+          <div className="conv-longpress-backdrop" onClick={() => setActionConvId(null)}>
+            <div className="conv-longpress-menu" role="dialog" aria-modal="true" aria-label={`Acties voor ${getConvName(conv)}`} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === 'Escape') setActionConvId(null); }}>
+              <button type="button" disabled={!readAvailable} onClick={() => run(() => onMarkRead?.(conv))}>Gelezen</button>
+              <button type="button" autoFocus disabled={!pinKey} onClick={() => run(() => onTogglePin?.(pinKey))}>{pinned ? 'Maak los' : 'Maak vast'}</button>
+              <button type="button" onClick={() => run(() => onClearConversation?.(conv))}>Wis chat</button>
+              <button type="button" onClick={() => run(() => onHardDeleteConversation?.(conv))}>Verwijder chat</button>
+              <button type="button" onClick={() => setActionConvId(null)}>Sluiten</button>
+            </div>
+          </div>, document.body
+        );
+      })()}
     </div>
   );
 });

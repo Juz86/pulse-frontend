@@ -27,11 +27,14 @@ function ConversationItemBase({
   onOpen,
   onCallBack,
   onSwipeMoreActions,
+  onLongPress,
 }) {
   const SWIPE_ACTION_WIDTH = 92;
   const SWIPE_OPEN_THRESHOLD = 42;
   const SWIPE_CLOSE_THRESHOLD = 28;
   const [swipeOffset, setSwipeOffset] = React.useState(0);
+  const longPressTimer = React.useRef(null);
+  React.useEffect(() => () => clearTimeout(longPressTimer.current), []);
   const pointerStateRef = React.useRef({
     active: false,
     pointerId: null,
@@ -81,7 +84,8 @@ function ConversationItemBase({
   }, [isSwipedOpen]);
 
   const onPointerDown = (event) => {
-    if (selectionMode) return;
+    if (selectionMode || event.target.closest('button, input, a')) return;
+    clearTimeout(longPressTimer.current);
     pointerStateRef.current = {
       active: true,
       pointerId: event.pointerId,
@@ -92,6 +96,13 @@ function ConversationItemBase({
       lockAxis: null,
       moved: false,
     };
+    if (event.pointerType !== 'mouse') longPressTimer.current = setTimeout(() => {
+      if (!pointerStateRef.current.active) return;
+      pointerStateRef.current.moved = true;
+      pointerStateRef.current.active = false;
+      onRequestSwipeClose?.();
+      onLongPress?.();
+    }, 500);
   };
 
   const onPointerMove = (event) => {
@@ -103,6 +114,7 @@ function ConversationItemBase({
       const absX = Math.abs(dx);
       const absY = Math.abs(dy);
       if (absX < 8 && absY < 8) return;
+      clearTimeout(longPressTimer.current);
       state.lockAxis = absX > absY ? 'x' : 'y';
     }
     if (state.lockAxis !== 'x') return;
@@ -117,6 +129,7 @@ function ConversationItemBase({
   };
 
   const onPointerUp = (event) => {
+    clearTimeout(longPressTimer.current);
     const state = pointerStateRef.current;
     if (!state.active || state.pointerId !== event.pointerId) return;
     pointerStateRef.current.active = false;
@@ -131,6 +144,7 @@ function ConversationItemBase({
   };
 
   const onPointerCancel = (event) => {
+    clearTimeout(longPressTimer.current);
     const state = pointerStateRef.current;
     if (!state.active || state.pointerId !== event.pointerId) return;
     pointerStateRef.current.active = false;

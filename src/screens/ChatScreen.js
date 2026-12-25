@@ -1224,6 +1224,17 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         blockedContacts={blockedContacts}
         parentBlockedUids={parentBlockedUids}
         onOpenConversation={openConversationWithUnreadClear}
+        conversationReadAvailable={Boolean(socket?.connected)}
+        onMarkConversationRead={(conv) => {
+          if (!conv?.id || !socket?.connected) return;
+          socket.emit('messages:read', { convId: conv.id });
+          clearManuallyUnreadConversation(conv.id);
+          setUnreadCounts((previous) => {
+            const next = { ...previous };
+            delete next[conv.id];
+            return next;
+          });
+        }}
         onClearConversation={(conv) => {
           openClearConversationConfirm(conv);
         }}
@@ -1502,7 +1513,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         showStarredMsgs={showStarredMsgs} setShowStarredMsgs={setShowStarredMsgs}
         starredMsgs={starredMsgs} messages={messages}
         onJumpToMsg={handleJumpToMsg}
-        onToggleConversationMute={() => toggleConversationMute(activeConv?.id)}
+        onToggleConversationMute={toggleConversationMute}
+        mutedConversationIds={mutedConversationIds}
         markConversationUnreadEnabled={markConversationUnreadEnabled}
         onMarkConversationUnread={markConversationUnread}
         onEnterMessageSelection={() => messageSelectionMode ? cancelMessageSelection() : enterMessageSelection()}

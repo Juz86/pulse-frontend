@@ -101,6 +101,7 @@ export default function ChatModals({
   onOpenConversationSearch,
   onOpenConversationStarred,
   conversationMuted = false,
+  mutedConversationIds = [],
   messageSelectionMode = false,
   callLaunchPending = false,
   audioCallingAvailable = false,
@@ -141,6 +142,7 @@ export default function ChatModals({
   const [confirmCheckboxChecked, setConfirmCheckboxChecked] = useState(false);
   const [forwardSearch, setForwardSearch] = useState('');
   const [forwardSearchOpen, setForwardSearchOpen] = useState(false);
+  const forwardSearchInputRef = useRef(null);
   const [selectedForwardConversationIds, setSelectedForwardConversationIds] = useState([]);
   const [shareContactSearch, setShareContactSearch] = useState('');
   const [shareContactSearchOpen, setShareContactSearchOpen] = useState(false);
@@ -455,6 +457,7 @@ export default function ChatModals({
                   <Search size={19} aria-hidden="true" />
                   <input
                     autoFocus
+                    ref={forwardSearchInputRef}
                     type="search"
                     value={shareContactSearch}
                     onChange={(event) => setShareContactSearch(event.target.value)}
@@ -972,6 +975,7 @@ export default function ChatModals({
         } : null);
         if (!targetContact) return null;
         const targetConv = targetContact?.uid ? findConvWithUid?.(targetContact.uid) : null;
+        const targetConversationMuted = Boolean(targetConv?.id && mutedConversationIds.includes(targetConv.id));
         const uid       = targetContact.uid;
         const isBlocked = (blockedContacts || []).some((blockedContact) => blockedContact.uid === uid);
         const name      = getContactDisplayName?.(targetContact) || targetContact.name || targetContact.email || 'Contact';
@@ -1105,10 +1109,10 @@ export default function ChatModals({
               </div>
 
               <section className="contact-profile-card contact-profile-card--profile-actions">
-                <button type="button" className={`contact-profile-row-button${conversationMuted ? ' danger' : ''}`} onClick={toggleMuteFromProfile}>
-                  <span className="contact-profile-row-icon">{conversationMuted ? <BellOff size={20} aria-hidden="true" /> : <Bell size={20} aria-hidden="true" />}</span>
+                <button type="button" className={`contact-profile-row-button${targetConversationMuted ? ' danger' : ''}`} disabled={!targetConv?.id} onClick={() => onToggleConversationMute?.(targetConv.id)} aria-pressed={targetConversationMuted}>
+                  <span className="contact-profile-row-icon">{targetConversationMuted ? <BellOff size={20} aria-hidden="true" /> : <Bell size={20} aria-hidden="true" />}</span>
                   <span className="contact-profile-row-copy">
-                    <span className="contact-profile-row-title">Meldingen {conversationMuted ? 'uit' : 'aan'}</span>
+                    <span className="contact-profile-row-title">Meldingen {targetConversationMuted ? 'uit' : 'aan'}</span>
                   </span>
                   <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
                 </button>
@@ -2007,11 +2011,15 @@ export default function ChatModals({
                     type="button"
                     className="forward-message-header-search-close"
                     onClick={() => {
-                      setForwardSearch('');
-                      setForwardSearchOpen(false);
+                      if (forwardSearch) {
+                        setForwardSearch('');
+                        forwardSearchInputRef.current?.focus();
+                      } else {
+                        setForwardSearchOpen(false);
+                      }
                     }}
-                    aria-label="Zoeken sluiten"
-                    title="Zoeken sluiten"
+                    aria-label={forwardSearch ? 'Zoekterm wissen' : 'Zoeken sluiten'}
+                    title={forwardSearch ? 'Zoekterm wissen' : 'Zoeken sluiten'}
                   >
                     <Cancel size={20} aria-hidden="true" />
                   </button>
@@ -2024,6 +2032,11 @@ export default function ChatModals({
                 <div className="forward-message-list">
                   {candidates.map((conversation) => {
                     const selected = selectedForwardConversationIds.includes(conversation.id);
+                    const otherUid = conversation.isGroup ? null : getOtherUid(conversation);
+                    const contact = otherUid ? contacts.find((item) => item.uid === otherUid) : null;
+                    const subtitle = conversation.isGroup
+                      ? 'Groepsgesprek'
+                      : contact?.email || conversation.memberEmails?.[otherUid] || '';
                     return (
                       <button
                         key={conversation.id}
@@ -2035,7 +2048,7 @@ export default function ChatModals({
                         <UserAvatar photoURL={getConvPhoto(conversation)} displayName={getConvName(conversation)} className="sm" decorative />
                         <span className="forward-message-row-copy">
                           <strong>{getConvName(conversation)}</strong>
-                          <small>{conversation.isGroup ? 'Groepsgesprek' : 'Privégesprek'}</small>
+                          {subtitle && <small>{subtitle}</small>}
                         </span>
                         <span className="forward-message-selection" aria-hidden="true">
                           {selected && <Check size={17} />}
@@ -2044,7 +2057,7 @@ export default function ChatModals({
                     );
                   })}
                   {candidates.length === 0 && (
-                    <div className="group-info-empty" role="status">Geen gesprekken die overeenkomen met je zoekopdracht.</div>
+                    <div className="forward-message-empty" role="status">Geen contactpersoon gevonden.</div>
                   )}
                 </div>
               </section>

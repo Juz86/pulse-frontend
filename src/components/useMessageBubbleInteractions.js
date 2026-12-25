@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const LONG_PRESS_DELAY_MS = 420;
 
 export default function useMessageBubbleInteractions(onShowContextMenu, onOpenReactionPicker) {
   const longPressTimer = useRef(null);
   const longPressFired = useRef(false);
+  useEffect(() => () => clearTimeout(longPressTimer.current), []);
 
   function clearLongPressTimer() {
     clearTimeout(longPressTimer.current);
@@ -12,10 +13,16 @@ export default function useMessageBubbleInteractions(onShowContextMenu, onOpenRe
   }
 
   function handleTouchStart(event) {
+    clearLongPressTimer();
     longPressFired.current = false;
+    if (event.touches.length !== 1 || event.target.closest('button, a, input, textarea, select')) return;
+    const touch = event.touches[0];
+    const anchorRect = event.currentTarget.querySelector('.msg-bubble')?.getBoundingClientRect()
+      || event.currentTarget.getBoundingClientRect();
+    const { clientX, clientY } = touch;
     longPressTimer.current = setTimeout(() => {
       longPressFired.current = true;
-      onOpenReactionPicker?.();
+      onShowContextMenu?.({ clientX, clientY, anchorRect });
     }, LONG_PRESS_DELAY_MS);
   }
 

@@ -1,5 +1,5 @@
 // src/components/MsgContextMenu.js
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { canEditMessage } from '../lib/e2ee/policy';
 import {
   Reply, Copy, Smile, Forward, Pin, StarFilled, StarOutline,
@@ -16,9 +16,9 @@ export default function MsgContextMenu({
   onDeleteRequest, onRetry,
 }) {
   const menuWidth     = 220;
-  const menuEstHeight = 380;
+  const menuEstHeight = 430;
   const menuGap       = 8;
-  const [reactionPickerOpen, setReactionPickerOpen] = useState(false);
+  const firstReactionRef = useRef(null);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -85,7 +85,23 @@ export default function MsgContextMenu({
   return (
     <>
       <div className="msg-ctx-backdrop" aria-hidden="true" onClick={e => { e.stopPropagation(); onClose(); }} />
-      <div className="msg-ctx-menu" role="menu" aria-label="Berichtopties" style={{ left, top }} onClick={e => e.stopPropagation()}>
+      <div className="msg-ctx-menu" role="menu" aria-label="Berichtopties" style={{ left, top, maxHeight: Math.max(100, bounds.bottom - top - menuGap) }} onClick={e => e.stopPropagation()}>
+
+        <div className="msg-ctx-emoji-row" role="group" aria-label="Snelle reacties">
+          {QUICK_EMOJI.map((emoji, index) => (
+            <button
+              ref={index === 0 ? firstReactionRef : undefined}
+              type="button"
+              key={emoji}
+              className="msg-ctx-emoji"
+              aria-label={`Reageer met ${emoji}`}
+              onClick={() => handleReact(emoji)}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+        <div className="msg-ctx-divider" />
 
         {isOwn && msg.failed && (
           <button type="button" role="menuitem" className="msg-ctx-item" onClick={doAndClose(onRetry)}>
@@ -109,29 +125,12 @@ export default function MsgContextMenu({
         <button
           type="button"
           role="menuitem"
-          className={`msg-ctx-item${reactionPickerOpen ? ' active' : ''}`}
-          aria-expanded={reactionPickerOpen}
-          onClick={() => setReactionPickerOpen((open) => !open)}
+          className="msg-ctx-item"
+          onClick={() => firstReactionRef.current?.focus()}
         >
           <Smile size={MENU_ICON_SIZE} className="msg-ctx-icon" aria-hidden="true" />
           <span>Reageren</span>
         </button>
-
-        {reactionPickerOpen && (
-          <div className="msg-ctx-emoji-row" role="group" aria-label="Snelle reacties">
-            {QUICK_EMOJI.map((emoji) => (
-              <button
-                type="button"
-                key={emoji}
-                className="msg-ctx-emoji"
-                aria-label={`Reageer met ${emoji}`}
-                onClick={() => handleReact(emoji)}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-        )}
 
         {canForward && (
           <button type="button" role="menuitem" className="msg-ctx-item" onClick={doAndClose(onForward)}>

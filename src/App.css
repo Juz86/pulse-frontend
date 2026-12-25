@@ -3693,13 +3693,6 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .sidebar--light-home.sidebar--more-actions-open > .sidebar-footer {
   background-color: #262150;
 }
-.sidebar-footer--more-open .sidebar-footer-tabbar {
-  border-top: 1px solid rgba(140, 122, 214, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.84),
-    0 10px 22px rgba(31, 22, 68, 0.12);
-  background: rgba(255, 255, 255, 0.94);
-}
 .sidebar-bottom-cluster-sheet.is-closing {
   animation: pulse-navigation-sidebar-out var(--pulse-navigation-exit-duration) var(--pulse-navigation-exit-ease) both;
 }
@@ -4217,6 +4210,43 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   box-shadow:0 3px 8px rgba(31,170,98,.22);
 }
 .conv-call-back-btn:hover { background:#198f53; }
+.conv-longpress-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(25, 18, 45, .35);
+}
+.conv-longpress-menu {
+  box-sizing: border-box;
+  width: min(320px, 100%);
+  max-height: min(80dvh, 480px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 22px;
+  background: var(--pulse-page-surface);
+  box-shadow: var(--pulse-page-shadow);
+}
+.conv-longpress-menu button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--pulse-page-text);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+}
+.conv-longpress-menu button:hover,
+.conv-longpress-menu button:focus-visible { background: var(--pulse-page-accent-soft); }
+.conv-longpress-menu button:disabled { opacity: .5; }
 .conv-call-back-btn:focus-visible { outline:2px solid #6d5dfc; outline-offset:2px; }
 .conv-preview {
   grid-column:1;
@@ -4872,25 +4902,18 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   box-sizing: border-box;
   padding: 6px 8px;
   border-radius: 32px;
-  /* Transparante zwevende vorm: de lila rand geeft de Pulse-identiteit,
-     zonder een groot gekleurd vlak onder de inhoud te leggen. */
+  /* Een zachte neutrale rand houdt de zwevende glasvorm zichtbaar. */
   /* De achtergrond is bewust doorschijnend. Met een echte alfa-laag kan
      Android WebView de inhoud erachter vervagen; transparent alleen gaf
      een vlakke, beige kaart in plaats van Pulse-glas. */
   background: rgba(251, 250, 255, .56);
-  border: 1px solid rgba(126, 91, 235, .66);
+  border: 1px solid rgba(255, 255, 255, .55);
   box-shadow: none;
   backdrop-filter: blur(18px) saturate(1.08);
   -webkit-backdrop-filter: blur(18px) saturate(1.08);
   pointer-events: auto;
 }
 
-.sidebar:has(.new-chat-page-panel) .sidebar-footer-tabbar {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.82),
-    0 -10px 28px rgba(31, 22, 68, 0.18),
-    0 18px 44px rgba(31, 22, 68, 0.2);
-}
 .sidebar-footer--cluster {
   position: relative;
   z-index: 2;
@@ -4916,10 +4939,7 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .sidebar-footer-tabbar--cluster {
   position: relative;
   z-index: 3;
-  border: 1.5px solid rgba(126, 91, 235, .72);
   border-radius: 32px;
-  box-shadow: none;
-  background: transparent;
   margin-top: 0;
   padding: 0 8px 0;
   pointer-events: auto;
@@ -5963,14 +5983,17 @@ html.pulse-platform-android .chat-message-selection-bar {
 }
 .msg-ctx-menu {
   position:fixed; z-index:1200;
-  background:var(--surface2); border:1px solid var(--border);
+  box-sizing:border-box;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  background:var(--pulse-page-surface); border:1px solid var(--pulse-page-divider);
   border-radius:16px; padding:8px;
   min-width:min(220px, calc(100vw - 20px));
   max-width:calc(100vw - 20px);
   display:flex;
   flex-direction:column;
   gap:4px;
-  box-shadow:0 18px 38px rgba(0,0,0,.28);
+  box-shadow:var(--pulse-page-shadow);
   animation:ctx-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes ctx-pop {
@@ -5983,27 +6006,31 @@ html.pulse-platform-android .chat-message-selection-bar {
 }
 .msg-ctx-emoji {
   background:none; border:none; font-size:22px; cursor:pointer;
-  border-radius:50%; width:38px; height:38px;
+  border-radius:50%; width:30px; height:38px;
   display:flex; align-items:center; justify-content:center;
   animation:reaction-emoji-pop 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .msg-ctx-emoji:hover { background:var(--surface3); }
 .msg-ctx-divider {
-  height:1px; background:rgba(255,255,255,.08); margin:4px 0;
+  height:1px; background:var(--pulse-page-divider); margin:4px 0;
 }
 .msg-ctx-item {
   display:flex; align-items:center; gap:10px;
   width:100%; background:transparent; border:none;
   border-radius:12px;
-  padding:10px 12px; color:var(--text); font-size:13px;
+  padding:10px 12px; color:var(--pulse-page-text); font-size:13px;
   font-weight:600;
   cursor:pointer; text-align:left; transition:background .15s ease, color .15s ease;
 }
 .msg-ctx-item:hover,
 .msg-ctx-item.active { background:rgba(108,99,255,.12); color:var(--accent); }
-.msg-ctx-item.danger { color:#f87171; }
-.msg-ctx-item.danger:hover { background:rgba(248,113,113,.1); color:#f87171; }
+.msg-ctx-item.danger { color:#c92750; }
+.msg-ctx-item.danger:hover { background:rgba(201,39,80,.1); color:#c92750; }
 .msg-ctx-icon { flex-shrink:0; width:14px; display:flex; align-items:center; justify-content:center; opacity:.8; }
+@media (prefers-color-scheme: dark) {
+  .msg-ctx-item.danger,
+  .msg-ctx-item.danger:hover { color:#ff849a; }
+}
 
 .msg-group.has-reactions { margin-bottom:14px; }
 .msg-reactions {
@@ -10855,7 +10882,7 @@ html.pulse-high-contrast .msg-text {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(132px + env(safe-area-inset-bottom));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
   scrollbar-width: none;
 }
 .group-info-content::-webkit-scrollbar { display: none; }
@@ -10864,8 +10891,8 @@ html.pulse-high-contrast .msg-text {
     /* Houd bij korte groepsinfo de onderste actiegroep net boven de
        zwevende footer. Zo blijft er een kleine, bewuste tussenruimte,
        zonder een groot leeg eindvlak of overlap met de footer. */
-    padding-bottom: calc(112px + max(8px, env(safe-area-inset-bottom)));
-    scroll-padding-bottom: calc(112px + max(8px, env(safe-area-inset-bottom)));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 430px) {
@@ -10987,9 +11014,8 @@ html.pulse-high-contrast .msg-text {
   flex-direction: column;
   gap: 16px;
   margin: 20px 18px 18px;
-  /* Vult alleen ongebruikte hoogte. Bij lange ledenlijsten blijft deze
-     sectie gewoon onderdeel van de normale scrollstroom. */
-  margin-top: auto;
+  /* Houd de deelnemerskaart en de groepsinstellingen zichtbaar gescheiden. */
+  margin-top: 20px;
 }
 .group-info-quick-card-list {
   overflow: hidden;
@@ -21443,13 +21469,9 @@ html.pulse-high-contrast .msg-text {
   .sidebar--light-home .calls-history-state strong { color:#f2edf8; }
 
   .sidebar-footer-tabbar {
-    border-color:rgba(184,157,255,.70);
+    border-color:rgba(255,255,255,.22);
     background:rgba(31, 25, 55, .58);
     box-shadow:none;
-  }
-  .sidebar-footer-tabbar--cluster {
-    border-color:rgba(184,157,255,.70);
-    background:rgba(31, 25, 55, .58);
   }
   .sidebar-footer-tab { color:#e9e2f2; }
   .sidebar-footer-tab:hover { background:rgba(169,138,255,.12); }
@@ -21630,19 +21652,6 @@ html.pulse-high-contrast .msg-text {
   box-shadow: none;
 }
 
-.sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-  background: rgba(251, 250, 255, .56);
-  border-color: rgba(126, 91, 235, .72);
-  backdrop-filter: blur(18px) saturate(1.08);
-  -webkit-backdrop-filter: blur(18px) saturate(1.08);
-  box-shadow: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .sidebar--settings-open > .sidebar-footer .sidebar-footer-tabbar {
-    background: rgba(31, 25, 55, .58);
-  }
-}
 
 /* Een telefoon kan in ligstand breder dan 768 CSS-pixels worden, maar houdt
    een lage WebView. Baseer de statusbalkreserve daarom op de hoogte, niet
@@ -21717,6 +21726,12 @@ html.pulse-high-contrast .msg-text {
   width: 24px;
   height: 24px;
   stroke-width: 2.2;
+}
+
+/* Het gevulde uitlogicoon heeft geen SVG-rand nodig; die tekent anders
+   een vierkant rond de transparante achtergrond van het icoon. */
+.settings-profile-page .settings-header-logout svg {
+  stroke: none;
 }
 
 .chat-header-back-btn:hover,
@@ -21814,7 +21829,7 @@ html.pulse-high-contrast .msg-text {
 .forward-message-header-search-close svg {
   width: 22px;
   height: 22px;
-  stroke-width: 2.25;
+  stroke: none;
 }
 
 /* Houd de zoekactie visueel identiek aan de ronde Nieuwe-chatknop. De
@@ -21833,15 +21848,19 @@ html.pulse-high-contrast .msg-text {
 
 .forward-message-header-search {
   position: absolute;
-  inset: 0;
+  inset: 18px 18px 14px;
   z-index: 5;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 18px 14px;
+  padding: 0;
   color: var(--pulse-page-text-muted);
   background: var(--pulse-page-bg);
   animation: pulse-new-chat-search-in .18s ease-out both;
+}
+
+.forward-message-page-topbar:has(.forward-message-header-search) {
+  min-height: 82px;
 }
 
 .forward-message-header-search input {
@@ -21861,6 +21880,10 @@ html.pulse-high-contrast .msg-text {
 .forward-message-header-search input::placeholder {
   color: var(--pulse-page-text-muted);
   opacity: 1;
+}
+.forward-message-header-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .forward-message-page-body {
@@ -21887,6 +21910,12 @@ html.pulse-high-contrast .msg-text {
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.forward-message-empty {
+  padding: 24px 12px;
+  color: var(--pulse-page-text-muted);
+  text-align: center;
 }
 
 .forward-message-row {
@@ -21933,6 +21962,14 @@ html.pulse-high-contrast .msg-text {
   html.pulse-platform-android .forward-message-page-topbar {
     min-height: calc(78px + var(--pulse-android-status-inset));
     padding-top: calc(var(--pulse-android-status-inset) + 4px);
+  }
+
+  html.pulse-platform-android .forward-message-page-topbar:has(.forward-message-header-search) {
+    min-height: calc(68px + var(--pulse-android-status-inset));
+  }
+
+  html.pulse-platform-android .forward-message-header-search {
+    top: calc(var(--pulse-android-status-inset) + 4px);
   }
 
   .forward-message-page-topbar h2 {
@@ -23992,7 +24029,7 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 .chat-header {
   padding-top: 5px;
   padding-bottom: 5px;
-  background: rgba(255, 253, 251, .68);
+  background: rgba(250, 248, 255, .36);
   backdrop-filter: blur(38px) saturate(1.28);
   -webkit-backdrop-filter: blur(38px) saturate(1.28);
 }
@@ -24000,8 +24037,9 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 .chat-header-back-btn,
 .chat-header-contact,
 .chat-header-actions {
-  background: rgba(255, 255, 255, .66);
-  border-color: rgba(135, 105, 212, .16);
+  background: rgba(255, 255, 255, .76);
+  border-color: rgba(135, 105, 212, .22);
+  box-shadow: 0 3px 12px rgba(48, 34, 91, .10);
 }
 html.pulse-platform-android .chat-header {
   /* De Android WebView start op dit toestel al onder de statusbalk.
@@ -24906,7 +24944,8 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
 .more-actions-page .contact-profile-row-arrow {
   color: var(--pulse-page-text-muted);
 }
-.settings-profile-page .contact-profile-name-edit-trigger {
+.settings-profile-page .contact-profile-name-edit-trigger,
+.group-info-panel .contact-profile-name-edit-trigger {
   border-color: var(--pulse-page-divider);
   background: var(--pulse-page-surface-muted);
   color: var(--pulse-page-accent);
@@ -25585,12 +25624,6 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
 .parent-dashboard-panel .profile-page-scroll-content {
   padding-bottom: var(--pulse-page-footer-clearance);
   scroll-padding-bottom: var(--pulse-page-footer-clearance);
-}
-
-/* De footer is bewust vlak: ook bij Nieuwe chat mag geen oude slagschaduw
-   terugkomen. */
-.sidebar:has(.new-chat-page-panel) .sidebar-footer-tabbar {
-  box-shadow: none;
 }
 
 /* De terug- en sluitknoppen in het hele Ouderportaal gebruiken dezelfde

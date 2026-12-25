@@ -938,7 +938,20 @@ class PulseCallService : Service() {
                 NotificationCompat.CallStyle.forIncomingCall(
                     person,
                     callActionIntent(ACTION_DISCONNECT, sessionId, 1),
-                    callActionIntent(ACTION_ANSWER, sessionId, 2),
+                    PendingIntent.getActivity(
+                        this,
+                        sessionId.hashCode() xor 2,
+                        PulseCallActivity.intent(
+                            context = this,
+                            callId = sessionId,
+                            peerUid = snapshot?.peerUid.orEmpty(),
+                            displayName = displayName,
+                            photoUrl = snapshot?.photoUrl ?: foregroundPhotoUrl,
+                            direction = PulseCallDirection.INCOMING,
+                            mediaType = snapshot?.mediaType ?: foregroundMediaType,
+                        ).setAction(PulseCallActivity.ACTION_ANSWER_FROM_NOTIFICATION),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    ),
                 )
                     // These are hints: Android and the device theme still own
                     // the CallStyle layout, labels, and final contrast.

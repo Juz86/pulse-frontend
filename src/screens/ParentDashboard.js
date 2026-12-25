@@ -1,5 +1,5 @@
 // src/screens/ParentDashboard.js
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getInitials, getPulseActionErrorMessage, timeAgo, toMs } from '../utils';
@@ -134,6 +134,9 @@ export default function ParentDashboard({
   const [activities,     setActivities]     = useState([]);
   const [unreadActivityCount, setUnreadActivityCount] = useState(0);
   const [unreadActivitiesByChildUid, setUnreadActivitiesByChildUid] = useState({});
+  const onActivitiesViewedRef = useRef(onActivitiesViewed);
+  onActivitiesViewedRef.current = onActivitiesViewed;
+  const activitiesOpenRef = useRef(false);
 
   // Kindaccount aanmaken
   const [childName,      setChildName]      = useState('');
@@ -357,14 +360,20 @@ export default function ParentDashboard({
 
   const activitySeenStorageKey = `pulse_parent_activities_seen_${user.uid}`;
 
-  const loadActivities = useCallback(async () => {
+  const loadActivities = useCallback(async (markOverviewViewed = false) => {
     try {
       const res = await authFetch(`${BACKEND}/api/parent/activities`);
+      if (!res.ok) throw new Error('Activiteiten ophalen mislukt');
       const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Ongeldig activiteitenoverzicht');
       const nextActivities = (Array.isArray(data) ? data : [])
         .slice()
         .sort((a, b) => toMs(b?.createdAt) - toMs(a?.createdAt));
-      const lastSeenAt = Number(localStorage.getItem(activitySeenStorageKey) || 0);
+      let lastSeenAt = Number(localStorage.getItem(activitySeenStorageKey) || 0);
+      if (!lastSeenAt) {
+        lastSeenAt = Date.now();
+        localStorage.setItem(activitySeenStorageKey, String(lastSeenAt));
+      }
       setActivities(nextActivities);
       setUnreadActivityCount(lastSeenAt > 0
         ? nextActivities.filter((activity) => toMs(activity.createdAt) > lastSeenAt).length
@@ -385,7 +394,20 @@ export default function ParentDashboard({
         });
       }
       setUnreadActivitiesByChildUid(byChildUid);
-    } catch (e) { console.warn('[Pulse] Fout:', e.message); }
+      if (markOverviewViewed) {
+        // Bewaar het oude leesmoment per kind voordat het algemene leesmoment
+        // opschuift, zodat hun afzonderlijke tellers behouden blijven.
+        nextActivities.forEach(({ childUid }) => {
+          if (!childUid) return;
+          const childKey = `${activitySeenStorageKey}_${childUid}`;
+          if (!localStorage.getItem(childKey)) localStorage.setItem(childKey, String(lastSeenAt));
+        });
+        localStorage.setItem(activitySeenStorageKey, String(Date.now()));
+        setUnreadActivityCount(0);
+        onActivitiesViewedRef.current?.();
+      }
+      return true;
+    } catch (e) { console.warn('[Pulse] Fout:', e.message); return false; }
   }, [activitySeenStorageKey, authFetch]);
 
   const loadAnalytics = useCallback(async (childUid) => {
@@ -734,13 +756,8 @@ export default function ParentDashboard({
 
     const seenAt = Date.now();
     localStorage.setItem(`${activitySeenStorageKey}_${childUid}`, String(seenAt));
-    setUnreadActivitiesByChildUid((current) => {
-      const next = { ...current, [childUid]: 0 };
-      const hasOtherUnread = Object.entries(next).some(([uid, count]) => uid !== childUid && count > 0);
-      if (!hasOtherUnread && parentActivityBadge > 0) onActivitiesViewed?.();
-      return next;
-    });
-  }, [activeTab, activitySeenStorageKey, parentActivityBadge, onActivitiesViewed]);
+    setUnreadActivitiesByChildUid((current) => ({ ...current, [childUid]: 0 }));
+  }, [activeTab, activitySeenStorageKey]);
 
   const toggleChildPicker = useCallback((event, target) => {
     event.stopPropagation();
@@ -814,6 +831,11 @@ export default function ParentDashboard({
   const portalView = embeddedPortalView !== null
     ? embeddedPortalView
     : portalViewState;
+  useEffect(() => {
+    const isOpen = portalView !== 'menu' && activeTab === 'activities';
+    if (isOpen && !activitiesOpenRef.current) loadActivities(true);
+    activitiesOpenRef.current = isOpen;
+  }, [portalView, activeTab, loadActivities]);
   const setPortalView = useCallback((nextView) => {
     if (onEmbeddedPortalViewChange) {
       onEmbeddedPortalViewChange(nextView);

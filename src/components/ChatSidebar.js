@@ -341,6 +341,8 @@ export default function ChatSidebar({
   parentBlockedUids,
   // conv actions
   onOpenConversation,
+  onMarkConversationRead,
+  conversationReadAvailable = false,
   onClearConversation,
   onHardDeleteConversation,
   onToggleConversationMute,
@@ -3640,6 +3642,11 @@ export default function ChatSidebar({
                 getConvPhoto={getConvPhoto}
                 onOpen={handleOpenConversation}
                 onSwipeMoreActions={openConversationProfile}
+                onMarkRead={onMarkConversationRead}
+                readAvailable={conversationReadAvailable}
+                onTogglePin={onTogglePin}
+                onClearConversation={onClearConversation}
+                onHardDeleteConversation={onHardDeleteConversation}
                 setLabelMenuConvId={setLabelMenuConvId}
               />
             </>

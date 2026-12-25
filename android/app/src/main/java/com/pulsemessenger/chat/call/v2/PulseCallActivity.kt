@@ -190,6 +190,8 @@ class PulseCallActivity : ComponentActivity() {
             ?.let { runCatching { PulseCallMediaType.valueOf(it) }.getOrNull() }
             ?: PulseCallMediaType.AUDIO
 
+        if (savedInstanceState == null) handleNotificationAnswer(intent)
+
         setContent {
             MaterialTheme {
                 val snapshot by PulseCallCoordinator.instance.state.collectAsState()
@@ -327,6 +329,23 @@ class PulseCallActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationAnswer(intent)
+    }
+
+    private fun handleNotificationAnswer(intent: Intent) {
+        if (intent.action != ACTION_ANSWER_FROM_NOTIFICATION) return
+        // Consume once: recreating the activity must not answer twice.
+        intent.action = null
+        val callId = intent.getStringExtra(EXTRA_CALL_ID)?.takeIf(String::isNotBlank) ?: return
+        val mediaType = intent.getStringExtra(EXTRA_MEDIA_TYPE)
+            ?.let { runCatching { PulseCallMediaType.valueOf(it) }.getOrNull() }
+            ?: PulseCallMediaType.AUDIO
+        acceptCall(callId, mediaType)
     }
 
     private fun sendCallAction(action: String, callId: String) {
@@ -478,6 +497,7 @@ class PulseCallActivity : ComponentActivity() {
     }
 
     companion object {
+        const val ACTION_ANSWER_FROM_NOTIFICATION = "com.pulsemessenger.chat.call.v2.ANSWER_FROM_NOTIFICATION"
         private const val EXTRA_CALL_ID = "call_ui_call_id"
         private const val EXTRA_PEER_UID = "call_ui_peer_uid"
         private const val EXTRA_DISPLAY_NAME = "call_ui_display_name"

@@ -60,7 +60,8 @@
 html.pulse-platform-android {
   --pulse-android-status-inset: 28px;
   --pulse-android-navigation-gap: 16px;
-  --pulse-footer-bottom-inset: calc(max(16px, env(safe-area-inset-bottom)) + var(--pulse-android-navigation-gap));
+  /* Houd de pil dicht bij de systeemnavigatie zonder de veilige inset te verliezen. */
+  --pulse-footer-bottom-inset: calc(env(safe-area-inset-bottom, 0px) + 8px);
   --pulse-native-call-bar-height: 60px;
 }
 
@@ -3156,10 +3157,8 @@ font-family: var(--font-primary);
   border-color:#fbfaff;
 }
 .sidebar--light-home > .sidebar-footer {
-  /* De footerzone is bewust ondoorzichtig: gesprekken en oproepen mogen
-     visueel niet doorlopen onder de vaste navigatiebalk. Dit is geen schaduw
-     of extra scrollruimte, maar dezelfde kleur als het pagina-oppervlak. */
-  background:#fbfaff;
+  /* Alleen de zwevende pil heeft een glaslaag; de zone eromheen blijft open. */
+  background:transparent;
 }
 .sidebar-bottom-cluster-backdrop {
   position: absolute;
@@ -4232,7 +4231,9 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   box-shadow: var(--pulse-page-shadow);
 }
 .conv-longpress-menu button {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -4247,6 +4248,29 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 .conv-longpress-menu button:hover,
 .conv-longpress-menu button:focus-visible { background: var(--pulse-page-accent-soft); }
 .conv-longpress-menu button:disabled { opacity: .5; }
+.conv-longpress-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  color: var(--pulse-page-accent);
+  background: var(--pulse-page-accent-soft);
+}
+.conv-longpress-menu button.conv-longpress-danger { color: #c2365b; }
+.conv-longpress-menu .conv-longpress-danger .conv-longpress-icon {
+  color: #c2365b;
+  background: #fff0f4;
+}
+@media (prefers-color-scheme: dark) {
+  .conv-longpress-menu button.conv-longpress-danger { color: #ff9ab2; }
+  .conv-longpress-menu .conv-longpress-danger .conv-longpress-icon {
+    color: #ff9ab2;
+    background: #3a2334;
+  }
+}
 .conv-call-back-btn:focus-visible { outline:2px solid #6d5dfc; outline-offset:2px; }
 .conv-preview {
   grid-column:1;
@@ -20668,7 +20692,7 @@ html.pulse-high-contrast .msg-text {
   .sidebar-footer--contact-profile-floating {
     left:max(18px, env(safe-area-inset-left));
     right:max(18px, env(safe-area-inset-right));
-    bottom:max(16px, calc(env(safe-area-inset-bottom) + 8px));
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);
     width:auto;
     padding:0;
   }
@@ -21404,7 +21428,7 @@ html.pulse-high-contrast .msg-text {
   }
   .sidebar--light-home > .conv-list .online-dot { border-color:#191620; }
   .sidebar--light-home > .sidebar-footer {
-    background:#191620;
+    background:transparent;
   }
 
   .sidebar--light-home .calls-history-heading { background:#191620; }
@@ -23815,8 +23839,7 @@ html.pulse-platform-android .pulse-system-profile-content {
 
 /* Chats en Oproepen volgen dezelfde footeropbouw als Nieuwe groep: de
    inhoud blijft het eigen scrollvlak, maar krijgt géén kunstmatige lege
-   ruimte onder de laatste rij. De vaste, ondoorzichtige footer vormt de
-   zichtbare ondergrens en bedekt alleen volgende rijen tijdens scrollen. */
+   ruimte onder de laatste rij. De zwevende footer ligt boven de lijst. */
 html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats,
 html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   padding-bottom: 0;
@@ -23835,7 +23858,7 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 
 /* De onderkant van Chats en Oproepen is overal dezelfde als Nieuwe chat:
    geen lege reserve onder de laatste rij; volgende rijen mogen tijdens
-   scrollen achter de ondoorzichtige footer verdwijnen. Telefoon-ligstand
+   scrollen achter de glazen footer verdwijnen. Telefoon-ligstand
    had dit al. Deze eindregel borgt het nu ook voor telefoon-staanstand en
    tablets in beide oriëntaties, zonder telefoon- en tabletlay-out te mengen. */
 @media (min-width: 768px), (pointer: coarse) and (orientation: portrait) and (max-width: 767px) {
@@ -24042,14 +24065,20 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   box-shadow: 0 3px 12px rgba(48, 34, 91, .10);
 }
 html.pulse-platform-android .chat-header {
-  /* De Android WebView start op dit toestel al onder de statusbalk.
-     Tel de statusbalk hier dus niet nogmaals mee op. */
-  padding-top: 4px;
+  /* De glaslaag loopt door achter de statusbalk, de knoppen blijven eronder. */
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--pulse-android-status-inset)) + 4px);
 }
 html.pulse-platform-android.pulse-native-call-minimized .chat-header {
-  padding-top: calc(
-    var(--pulse-native-call-bar-height) + 4px
-  );
+  height: auto;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--pulse-android-status-inset)) + var(--pulse-native-call-bar-height) + 4px);
+}
+/* Brede telefoons in ligstand mogen niet de vaste tablethoogte erven. */
+@media (max-width: 767px), (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .chat-header {
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+  }
 }
 
 /* Houd kaarten altijd onder een vaste header bereikbaar, ook na scrollen. */
@@ -24484,7 +24513,7 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
    wordt de laatste groepsoptie niet door de balk weggedrukt en ontstaat er
    geen aparte donkere onderzone. */
 .sidebar-footer--context-panel-floating.sidebar-footer--group-info-floating {
-  bottom: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   background: transparent;
 }
 
@@ -24494,7 +24523,7 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
     right: max(18px, env(safe-area-inset-right));
     width: auto;
     padding: 0;
-    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   }
 }
 

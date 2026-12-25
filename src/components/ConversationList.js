@@ -2,6 +2,7 @@
 import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import ConversationItem from './ConversationItem';
+import { CheckDouble, Pin, Delete, Trash2 } from './Icons';
 import { toMs } from '../utils';
 
 const ConversationList = React.memo(function ConversationList({
@@ -186,11 +187,10 @@ const ConversationList = React.memo(function ConversationList({
         return createPortal(
           <div className="conv-longpress-backdrop" onClick={() => setActionConvId(null)}>
             <div className="conv-longpress-menu" role="dialog" aria-modal="true" aria-label={`Acties voor ${getConvName(conv)}`} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === 'Escape') setActionConvId(null); }}>
-              <button type="button" disabled={!readAvailable} onClick={() => run(() => onMarkRead?.(conv))}>Gelezen</button>
-              <button type="button" autoFocus disabled={!pinKey} onClick={() => run(() => onTogglePin?.(pinKey))}>{pinned ? 'Maak los' : 'Maak vast'}</button>
-              <button type="button" onClick={() => run(() => onClearConversation?.(conv))}>Wis chat</button>
-              <button type="button" onClick={() => run(() => onHardDeleteConversation?.(conv))}>Verwijder chat</button>
-              <button type="button" onClick={() => setActionConvId(null)}>Sluiten</button>
+              <button type="button" disabled={!readAvailable} onClick={() => run(() => onMarkRead?.(conv))}><span className="conv-longpress-icon"><CheckDouble size={20} aria-hidden="true" /></span>Gelezen</button>
+              <button type="button" autoFocus disabled={!pinKey} onClick={() => run(() => onTogglePin?.(pinKey))}><span className="conv-longpress-icon"><Pin size={20} aria-hidden="true" /></span>{pinned ? 'Maak los' : 'Maak vast'}</button>
+              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onClearConversation?.(conv))}><span className="conv-longpress-icon"><Delete size={20} aria-hidden="true" /></span>Chat wissen</button>
+              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onHardDeleteConversation?.(conv))}><span className="conv-longpress-icon"><Trash2 size={20} aria-hidden="true" /></span>Chat verwijderen</button>
             </div>
           </div>, document.body
         );

@@ -1,7 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, Child, MagicEdit, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, MagicEdit, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
@@ -227,6 +227,7 @@ export default function ChatSidebar({
   onShareContact,
   conversations,
   activeConv,
+  mainSurfaceOpen = false,
   showChatSearch = false,
   loadingConvs,
   convLabels,
@@ -384,6 +385,7 @@ export default function ChatSidebar({
   const sidebarRef = useRef(null);
   const sidebarHeaderRef = useRef(null);
   const sidebarFooterRef = useRef(null);
+  const [footerHost, setFooterHost] = useState(null);
   const sidebarFooterTabbarRef = useRef(null);
   const sidebarSearchWindowRef = useRef(null);
   const [contactMenu, setContactMenu] = useState(null);
@@ -2482,23 +2484,34 @@ export default function ChatSidebar({
   }, [contactMenu]);
 
   useEffect(() => {
+    setFooterHost(sidebarRef.current?.parentElement || null);
+  }, []);
+
+  useEffect(() => {
     const root = document.documentElement;
     const updateSidebarSheetBounds = () => {
-      if (!sidebarRef.current || !sidebarHeaderRef.current || !sidebarFooterRef.current || !sidebarFooterTabbarRef.current) return;
+      if (!sidebarRef.current || !sidebarFooterRef.current || !sidebarFooterTabbarRef.current) return;
       const sidebarRect = sidebarRef.current.getBoundingClientRect();
-      const headerRect = sidebarHeaderRef.current.getBoundingClientRect();
+      footerHost?.style.setProperty('--pulse-shared-footer-width', `${Math.round(sidebarRect.width)}px`);
+      if (!sidebarFooterRef.current.getClientRects().length) return;
+      const headerRect = sidebarHeaderRef.current?.getBoundingClientRect();
       const footerRect = sidebarFooterRef.current.getBoundingClientRect();
       const footerTabbarRect = sidebarFooterTabbarRef.current.getBoundingClientRect();
-      const sheetTop = Math.round(headerRect.bottom - 2);
-      const localSheetTop = Math.round(headerRect.bottom - sidebarRect.top - 2);
 
       root.style.setProperty('--sidebar-sheet-left', `${Math.round(sidebarRect.left)}px`);
       root.style.setProperty('--sidebar-sheet-right', `${Math.round(sidebarRect.right)}px`);
-      root.style.setProperty('--sidebar-sheet-top', `${sheetTop}px`);
+      if (headerRect) {
+        root.style.setProperty('--sidebar-sheet-top', `${Math.round(headerRect.bottom - 2)}px`);
+        sidebarRef.current.style.setProperty('--sidebar-local-sheet-top', `${Math.round(headerRect.bottom - sidebarRect.top - 2)}px`);
+      }
       root.style.setProperty('--sidebar-sheet-bottom', `${Math.round(footerRect.bottom)}px`);
       root.style.setProperty('--sidebar-sheet-anchor-bottom', `${Math.round(footerTabbarRect.top)}px`);
+      root.style.setProperty('--pulse-footer-viewport-clearance', `${Math.max(0, Math.round(window.innerHeight - footerTabbarRect.top))}px`);
+      const groupScroll = document.querySelector('.group-info-panel:not(.group-member-add-page-panel) .group-info-content');
+      if (groupScroll) {
+        root.style.setProperty('--pulse-group-footer-clearance', `${Math.max(0, Math.round(groupScroll.getBoundingClientRect().bottom - footerTabbarRect.top))}px`);
+      }
 
-      sidebarRef.current.style.setProperty('--sidebar-local-sheet-top', `${localSheetTop}px`);
       sidebarRef.current.style.setProperty('--sidebar-local-sheet-bottom', `${Math.round(sidebarRect.bottom - footerTabbarRect.top)}px`);
     };
 
@@ -2510,7 +2523,7 @@ export default function ChatSidebar({
 
     if (resizeObserver) {
       resizeObserver.observe(sidebarRef.current);
-      resizeObserver.observe(sidebarHeaderRef.current);
+      if (sidebarHeaderRef.current) resizeObserver.observe(sidebarHeaderRef.current);
       resizeObserver.observe(sidebarFooterRef.current);
       resizeObserver.observe(sidebarFooterTabbarRef.current);
     }
@@ -2523,7 +2536,7 @@ export default function ChatSidebar({
       window.removeEventListener('resize', updateSidebarSheetBounds);
       window.removeEventListener('orientationchange', updateSidebarSheetBounds);
     };
-  }, []);
+  }, [footerHost, mainSurfaceOpen, activeTab, footerClusterMode, contactProfileVisible, groupInfoVisible, settingsProfilePageVisible, accountProfilePageVisible, historyProfilePageVisible, stylingProfilePageVisible, blockedProfilePageVisible, notificationsProfilePageVisible, accessibilityProfilePageVisible, parentPortalPageVisible, contactActionsPageVisible, conversationActionsPageVisible, moreActionsSheetVisible, newChatSheetVisible, shareContactPageVisible, addContactSheetVisible, newGroupSheetVisible, requestsSheetVisible]);
 
   function handleOpenConversation(conv) {
     setConvMenu(null);
@@ -3016,15 +3029,12 @@ export default function ChatSidebar({
   const chatsFooterActive = activeTab === 'chats' && !profileFooterActive && !parentFooterActive && !moreFooterActive;
   const callsFooterActive = activeTab === 'calls' && !profileFooterActive && !parentFooterActive && !moreFooterActive;
   const chatUnreadCount = Object.values(unreadCounts || {}).reduce((total, count) => total + (Number(count) || 0), 0);
-  const footerEmbeddedInCluster = !!footerClusterMode
-    && footerClusterMode !== 'more'
-    && footerClusterMode !== 'settings';
   const contextPanelVisible = contactProfileVisible || groupInfoVisible;
   const closeContextPanel = contactProfileVisible ? onCloseContactProfile : (groupInfoVisible ? onCloseGroupInfo : undefined);
 
   const footerTabbar = (
     <div
-      className={`sidebar-footer-tabbar${footerEmbeddedInCluster ? ' sidebar-footer-tabbar--cluster' : ''}`}
+      className="sidebar-footer-tabbar"
       ref={sidebarFooterTabbarRef}
       role="navigation"
       aria-label="Sidebar navigatie"
@@ -3161,7 +3171,7 @@ export default function ChatSidebar({
         >
           <span className="sidebar-footer-tab-wrap">
             <span className="sidebar-footer-tab-icon" aria-hidden="true">
-              <Child size={26} aria-hidden="true" />
+              <ParentAndChild size={26} aria-hidden="true" />
             </span>
             {parentActivityBadge > 0 && <span className="sidebar-footer-tab-count" aria-hidden="true">{parentActivityBadge > 9 ? '9+' : parentActivityBadge}</span>}
           </span>
@@ -3466,7 +3476,7 @@ export default function ChatSidebar({
     || newGroupSheetVisible
     || requestsSheetVisible;
   const isLightFooterCluster = isMoreFooterCluster;
-  const useDetachedFooterCluster = isLightFooterCluster || !footerEmbeddedInCluster;
+  const useDetachedFooterCluster = true;
   const footerClusterSheetClassName = isLightFooterCluster
     ? `sidebar-bottom-cluster-panel sidebar-bottom-cluster-panel--more${isMoreFooterCluster && moreActionsMenuClosing ? ' is-closing' : ''}`
     : `pulse-sheet pulse-sheet--sidebar-actions sidebar-bottom-cluster-sheet${footerClusterMode ? ` sidebar-bottom-cluster-sheet--${footerClusterMode}` : ''}${useDetachedFooterCluster ? ' sidebar-bottom-cluster-sheet--detached-footer' : ''}${footerClusterMode === 'settings' && profileSheetClosing ? ' is-closing' : ''}${footerClusterMode === 'add-contact' && addContactSheetClosing ? ' is-closing' : ''}${footerClusterMode === 'new-chat' && newChatSheetClosing ? ' is-closing' : ''}${footerClusterMode === 'new-group' && newGroupSheetClosing ? ' is-closing' : ''}${footerClusterMode === 'requests' && requestsSheetClosing ? ' is-closing' : ''}${footerClusterMode === 'parent-portal' && parentPortalSheetClosing ? ' is-closing' : ''}`;
@@ -3489,7 +3499,7 @@ export default function ChatSidebar({
       {!isSidebarPageMode && (
         <>
           {/* Header */}
-          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}`} ref={sidebarHeaderRef}>
+          <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${sidebarSearchOpen && activeTab === 'contacts' ? ' sidebar-header--contacts-search' : ''}`} ref={sidebarHeaderRef}>
             <div className="sidebar-top">
               <PulseLogo size={50} textSize={26} color="var(--pulse-home-logo-color, #241b45)" />
               <div className="sidebar-header-actions">
@@ -4656,26 +4666,18 @@ export default function ChatSidebar({
               )}
             </div>
 
-            {footerEmbeddedInCluster && (
-              <div className="sidebar-footer sidebar-footer--cluster" ref={sidebarFooterRef}>
-                {footerTabbar}
-              </div>
-            )}
           </div>
         </div>
       ) : null}
-      {footerEmbeddedInCluster ? null : contextPanelVisible && typeof document !== 'undefined'
-        ? createPortal(
-          <div className={`sidebar-footer sidebar-footer--context-panel-floating${contactProfileVisible ? ' sidebar-footer--contact-profile-floating' : ''}${groupInfoVisible ? ' sidebar-footer--group-info-floating' : ''}`} ref={sidebarFooterRef}>
-            {footerTabbar}
-          </div>,
-          document.body,
-        )
-        : (
-          <div className={`sidebar-footer${isLightFooterCluster ? ' sidebar-footer--more-open' : ''}`} ref={sidebarFooterRef}>
-            {footerTabbar}
-          </div>
-        )}
+      {footerHost && createPortal(
+        <div
+          className={`sidebar-footer pulse-shared-footer${mainSurfaceOpen && !contextPanelVisible && !isSidebarPageMode ? ' pulse-shared-footer--chat-open' : ''}`}
+          ref={sidebarFooterRef}
+        >
+          {footerTabbar}
+        </div>,
+        footerHost,
+      )}
     </aside>
   );
 }

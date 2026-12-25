@@ -1084,6 +1084,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
 
       <ChatSidebar
         user={user}
+        mainSurfaceOpen={mainSurfaceOpen}
         onlineUsers={onlineUsers} inactiveUsers={inactiveUsers}
         dnd={dnd} onToggleDnd={toggleDnd}
         announcementNotifications={announcementNotifications} onToggleAnnouncementNotifications={toggleAnnouncementNotifications}

@@ -1982,8 +1982,10 @@ export default function ChatModals({
                   className="forward-message-page-send"
                   disabled={selectedConversations.length === 0}
                   onClick={sendForwardedMessage}
+                  aria-label={selectedConversations.length > 0 ? `Doorsturen naar ${selectedConversations.length} ${selectedConversations.length === 1 ? 'gesprek' : 'gesprekken'}` : 'Doorsturen'}
                 >
                   Doorsturen
+                  {selectedConversations.length > 0 && <span className="forward-message-page-send-count" aria-hidden="true">{selectedConversations.length}</span>}
                 </button>
                 <button
                   type="button"

@@ -2980,6 +2980,7 @@ font-family: var(--font-primary);
 }
 .app-screen {
   --pulse-sidebar-width:var(--sidebar-width);
+  position:relative;
   display:flex; width:100%; height:100vh; height:100dvh; height:var(--vvh, 100dvh); animation:overlay-in 0.2s ease;
   overflow:hidden;
 }
@@ -4936,6 +4937,32 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   backdrop-filter: blur(18px) saturate(1.08);
   -webkit-backdrop-filter: blur(18px) saturate(1.08);
   pointer-events: auto;
+}
+
+/* Eén footerhost voor hoofdschermen en pagina's zoals Profiel/Groepsinfo.
+   De host volgt de gemeten sidebarbreedte zonder de chatkolom te bedekken. */
+.pulse-shared-footer {
+  --sidebar-footer-inline: 18px;
+  position: absolute;
+  left: 0;
+  right: auto;
+  bottom: 0;
+  width: var(--pulse-shared-footer-width, var(--pulse-sidebar-width, 100%));
+  box-sizing: border-box;
+  background: transparent;
+}
+@media (max-width: 960px) {
+  .pulse-shared-footer { --sidebar-footer-inline: 12px; }
+}
+html.pulse-keyboard-open .pulse-shared-footer { display: none; }
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1280px) and (orientation: portrait), (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  .pulse-shared-footer--chat-open { display: none; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  .pulse-shared-footer .sidebar-footer-tabbar {
+    max-width: 360px;
+    margin-inline: auto;
+  }
 }
 
 .sidebar-footer--cluster {
@@ -10854,8 +10881,8 @@ html.pulse-high-contrast .msg-text {
     border-left:0;
     border-right:0;
     box-shadow:none;
-    padding-bottom:calc(116px + env(safe-area-inset-bottom));
-    scroll-padding-bottom:calc(116px + env(safe-area-inset-bottom));
+    padding-bottom:0;
+    scroll-padding-bottom:0;
   }
   .profile-side-panel {
     inset:0;
@@ -10892,6 +10919,10 @@ html.pulse-high-contrast .msg-text {
   overflow: hidden;
   box-shadow: 28px 0 70px rgba(0, 0, 0, .28);
   animation: group-info-slide-in .2s ease-out both;
+}
+.pulse-sheet--group-info.group-info-panel {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
 }
 .group-info-panel .pulse-sheet-handle { display: none; }
 .group-info-topbar {
@@ -11037,7 +11068,7 @@ html.pulse-high-contrast .msg-text {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin: 20px 18px 18px;
+  margin: 20px 18px 0;
   /* Houd de deelnemerskaart en de groepsinstellingen zichtbaar gescheiden. */
   margin-top: 20px;
 }
@@ -21814,6 +21845,11 @@ html.pulse-high-contrast .msg-text {
 }
 
 .forward-message-page-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
   height: 50px;
   min-height: 50px;
   padding: 0 16px;
@@ -21824,6 +21860,20 @@ html.pulse-high-contrast .msg-text {
   box-shadow: none;
   font-size: 14px;
   font-weight: 800;
+}
+.forward-message-page-send-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  color: #5d35c7;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1;
 }
 
 .forward-message-page-send:disabled {
@@ -23880,6 +23930,15 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
   scroll-padding-bottom: 0 !important;
 }
 
+/* Hoofdlijsten delen de gemeten footerafstand; rijen kunnen erachter lopen,
+   maar de laatste rij kan volledig boven de pil worden gescrold. */
+html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats,
+html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list,
+html.pulse-platform-android .sidebar.sidebar--light-home > .contacts-conv-list {
+  padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
+  scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
+}
+
 /* Profiel op een telefoon in ligstand is een volledig scherm, terwijl de
    Android-navigatie rechts staat. Een fixed profielpaneel erft de padding
    van app-root niet; zonder deze begrenzing lopen kaarten en de footer dus
@@ -24117,7 +24176,7 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
 
 .chat-main .chat-input-area {
   border-top-color: transparent;
-  background: rgba(244, 238, 255, .46);
+  background: rgba(250, 249, 246, .70);
   box-shadow: none;
   backdrop-filter: blur(30px) saturate(1.22);
   -webkit-backdrop-filter: blur(30px) saturate(1.22);
@@ -25972,6 +26031,22 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* Pagina's met een eigen lijst gebruiken dezelfde gemeten footerafstand als
+   de hoofdlijsten. De hoogte verandert mee met oriëntatie en schermgrootte. */
+html.pulse-platform-android .sidebar--settings-open .new-chat-page-directory .new-chat-page-contact-list,
+html.pulse-platform-android .sidebar--settings-open .new-group-page-panel .new-group-page-list-scroll,
+html.pulse-platform-android .sidebar--settings-open .friend-requests-page-panel .friend-requests-list,
+html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .share-contact-page-list-scroll {
+  padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px);
+  scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px);
+}
+
+/* Groepsinfo heeft één footerreserve op het eigen scrollvlak. */
+html.pulse-platform-android .group-info-panel .group-info-content {
+  padding-bottom: calc(var(--pulse-group-footer-clearance, 96px) + 8px);
+  scroll-padding-bottom: calc(var(--pulse-group-footer-clearance, 96px) + 8px);
+}
 .share-contact-page-panel .share-contact-page-list {
   gap: 0;
   margin: 0;
@@ -26204,6 +26279,15 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
 .sidebar-header--search-open .sidebar-search-window {
   right: 18px;
   left: 18px;
+}
+
+/* In de contactzoeker loopt de lijst direct onder de kop door. */
+@media (max-width: 767px), (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  .sidebar--light-home > .sidebar-header--contacts-search {
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  .sidebar-header--contacts-search::after { display: none; }
 }
 
 @media (max-width: 767px) {

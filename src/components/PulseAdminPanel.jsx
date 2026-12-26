@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { PulseBackArrow, Calendar, Campaign, Check, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
+import { PulseBackArrow, Calendar, Campaign, Check, ChevronDown, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'tip', label: 'Tip' },
@@ -14,6 +14,46 @@ const ANNOUNCEMENT_AUDIENCES = [
   { value: 'parent', label: 'Alleen ouderaccounts' },
   { value: 'child', label: 'Alleen kindaccounts' },
 ];
+
+function AudiencePicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const selected = ANNOUNCEMENT_AUDIENCES.find((option) => option.value === value) || ANNOUNCEMENT_AUDIENCES[0];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    rootRef.current?.querySelector('[aria-checked="true"]')?.focus();
+    const dismiss = (event) => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      const options = Array.from(rootRef.current?.querySelectorAll('[role="menuitemradio"]') || []);
+      const current = options.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+      options[next]?.focus();
+    }
+  };
+
+  return (
+    <div className="pulse-admin-audience-picker" ref={rootRef} onKeyDown={handleKeyDown}>
+      <button id="pulse-announcement-audience" ref={triggerRef} type="button" className="pulse-admin-audience-trigger" aria-labelledby="pulse-announcement-audience-label pulse-announcement-audience-value" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span id="pulse-announcement-audience-value">{selected.label}</span><ChevronDown size={20} aria-hidden="true" />
+      </button>
+      {open && <div className="pulse-admin-audience-menu" role="menu" aria-label="Doelgroep">
+        {ANNOUNCEMENT_AUDIENCES.map((option) => <button key={option.value} type="button" role="menuitemradio" aria-checked={option.value === selected.value} onClick={() => { onChange(option.value); setOpen(false); triggerRef.current?.focus(); }}><span>{option.label}</span>{option.value === selected.value && <Check size={18} aria-hidden="true" />}</button>)}
+      </div>}
+    </div>
+  );
+}
 
 const ANNOUNCEMENT_TYPE_ICONS = {
   tip: Lightbulb,
@@ -508,10 +548,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <input id="pulse-announcement-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
         <label htmlFor="pulse-announcement-body">Bericht</label>
         <textarea id="pulse-announcement-body" value={draft.body} onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))} />
-        <label htmlFor="pulse-announcement-audience">Doelgroep</label>
-        <select id="pulse-announcement-audience" value={draft.audience || 'all'} onChange={(event) => setDraft((current) => ({ ...current, audience: event.target.value }))}>
-          {ANNOUNCEMENT_AUDIENCES.map((audience) => <option key={audience.value} value={audience.value}>{audience.label}</option>)}
-        </select>
+        <label id="pulse-announcement-audience-label" htmlFor="pulse-announcement-audience">Doelgroep</label>
+        <AudiencePicker value={draft.audience || 'all'} onChange={(audience) => setDraft((current) => ({ ...current, audience }))} />
         <p className="pulse-admin-assistant-note">Alleen accounts in deze doelgroep zien de officiële aankondiging en ontvangen, volgens hun meldingsvoorkeur, een pushmelding.</p>
         <div className="pulse-admin-image-actions">
           <button type="button" className="btn-secondary" disabled={generatingImage} onClick={generateImage}><Sparkles size={16} aria-hidden="true" />{generatingImage ? 'ChatGPT tekent…' : 'Afbeelding maken met ChatGPT'}</button>

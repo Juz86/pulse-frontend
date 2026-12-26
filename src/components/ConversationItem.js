@@ -162,7 +162,7 @@ function ConversationItemBase({
         <img className="pulse-system-avatar pulse-system-brand-logo" src="/logo192.png" alt="" aria-hidden="true" />
         <span className="conv-info">
           <span className="conv-name-row">
-            <span className="conv-name">Pulse <span className="pulse-system-verified"><Check size={11} /></span></span>
+            <span className="conv-name">Pulse <span className="pulse-system-verified pulse-system-verified--blue" aria-label="Geverifieerd"><Check size={11} /></span></span>
             {(conv.updatedAt || conv.lastMessageAt) && (
               <span className="conv-meta"><span className="conv-meta-time">{formatConversationListTime(conv.updatedAt || conv.lastMessageAt)}</span></span>
             )}

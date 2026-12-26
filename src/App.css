@@ -23983,6 +23983,80 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .contacts-conv-list {
   }
 }
 
+/* De invoer blijft in de normale viewportflow voor het schermtoetsenbord,
+   maar overlapt de berichtenlijst zodat de afzonderlijke knoppen glas tonen. */
+.chat-main .chat-input-area {
+  z-index: 20;
+  margin-top: calc(-1 * var(--chat-floating-composer-height, 80px));
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.chat-main .input-row,
+.chat-main .input-row:focus-within {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.chat-main .composer-emoji-btn,
+.chat-main .chat-composer-field,
+.chat-main .send-btn,
+.chat-main .send-btn:disabled {
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, .35);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.55), 0 3px 12px rgba(0,0,0,.12);
+  backdrop-filter: blur(32px) saturate(1.25);
+  -webkit-backdrop-filter: blur(32px) saturate(1.25);
+}
+.chat-main .chat-composer-field {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 999px;
+}
+.chat-main .chat-composer-field:focus-within {
+  outline: 2px solid rgba(109,74,255,.55);
+  outline-offset: 2px;
+}
+.chat-main .chat-composer-field .chat-textarea {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #211b2e;
+}
+.chat-main .composer-emoji-btn,
+.chat-main .send-btn { color: #251f49; }
+.chat-main .send-btn:disabled { color: #777188; }
+.chat-main:has(.chat-input-area) .messages-area {
+  padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+  scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+}
+@media (prefers-color-scheme: dark) {
+  .chat-main .composer-emoji-btn,
+  .chat-main .send-btn,
+  .chat-main .chat-composer-field .chat-textarea { color: #fff; }
+  .chat-main .send-btn:disabled { color: #c4bbd6; }
+  .chat-main .chat-composer-field .chat-textarea::placeholder { color: #ded7ea; }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .chat-main .composer-emoji-btn,
+  .chat-main .chat-composer-field,
+  .chat-main .send-btn,
+  .chat-main .send-btn:disabled { background: rgba(251,250,255,.96); }
+  @media (prefers-color-scheme: dark) {
+    .chat-main .composer-emoji-btn,
+    .chat-main .chat-composer-field,
+    .chat-main .send-btn,
+    .chat-main .send-btn:disabled { background: rgba(35,29,60,.96); }
+  }
+}
+
 /* Een telefoon in ligstand is breed, maar geen tablet. Laat de tabletkop
    (min-width:768px) hier nooit extra hoogte of statusbalkruimte toevoegen. */
 @media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {
@@ -24213,6 +24287,59 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
     background: rgba(91, 69, 145, .96);
     border-color: rgba(147, 119, 214, .80);
     color: #fbf8ff;
+  }
+}
+
+/* Berichten scrollen achter de afzonderlijke headerpillen; alleen de pillen
+   vervagen de inhoud erachter, zodat hun bediening scherp blijft. */
+.chat-main:has(.chat-header) { position:relative; }
+.chat-main .chat-header {
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  width:100%;
+  box-sizing:border-box;
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  border:0;
+  box-shadow:none;
+  pointer-events:none;
+}
+.chat-main .chat-header-back-btn,
+.chat-main .chat-header-contact,
+.chat-main .chat-header-actions {
+  pointer-events:auto;
+  background:transparent;
+  backdrop-filter:blur(32px) saturate(1.25);
+  -webkit-backdrop-filter:blur(32px) saturate(1.25);
+  border:1px solid rgba(128, 128, 128, .35);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.55), 0 3px 12px rgba(0,0,0,.12);
+}
+.chat-main .messages-area {
+  padding-top:calc(var(--chat-floating-header-height, 85px) + 22px);
+  scroll-padding-top:calc(var(--chat-floating-header-height, 85px) + 12px);
+}
+.chat-main .chat-service-fallback-banner {
+  margin-top:var(--chat-floating-header-height, 85px) !important;
+}
+.chat-main .chat-header + .pinned-msg-bar {
+  margin-top:var(--chat-floating-header-height, 85px);
+}
+.chat-main:has(.chat-service-fallback-banner) .messages-area,
+.chat-main:has(.pinned-msg-bar) .messages-area {
+  padding-top:22px;
+  scroll-padding-top:24px;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .chat-main .chat-header-back-btn,
+  .chat-main .chat-header-contact,
+  .chat-main .chat-header-actions { background:rgba(251,250,255,.96); }
+  @media (prefers-color-scheme: dark) {
+    .chat-main .chat-header-back-btn,
+    .chat-main .chat-header-contact,
+    .chat-main .chat-header-actions { background:rgba(35,29,60,.96); }
   }
 }
 @media (prefers-color-scheme: dark) {

@@ -1,5 +1,5 @@
 // src/components/ChatInput.js
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { getSocket } from '../services/socket';
 import { Send, PauseCircle, Smile } from '../components/Icons';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
@@ -29,6 +29,22 @@ const ChatInput = React.memo(function ChatInput({
   onFocus,
 }) {
   const composingRef = useRef(false);
+  const composerRef = useRef(null);
+  useLayoutEffect(() => {
+    const composer = composerRef.current;
+    const container = composer?.closest('.chat-main');
+    if (!composer || !container) return undefined;
+    const updateHeight = () => container.style.setProperty('--chat-floating-composer-height', `${composer.getBoundingClientRect().height}px`);
+    updateHeight();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeight) : null;
+    observer?.observe(composer);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeight);
+      container.style.removeProperty('--chat-floating-composer-height');
+    };
+  }, []);
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const canSend = text.trim().length > 0;
   const typingDisplayName = user.displayName || user.email?.split('@')[0] || 'Iemand';
@@ -148,7 +164,7 @@ const ChatInput = React.memo(function ChatInput({
   ].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="chat-input-area">
+    <div className="chat-input-area" ref={composerRef}>
       {editingMsg && (
         <div className="reply-preview" id="chat-compose-editing" role="status" aria-live="polite">
           <div className="reply-preview-inner">
@@ -213,7 +229,7 @@ const ChatInput = React.memo(function ChatInput({
               ))}
             </div>
           )}
-          <span className="composer-input-divider" aria-hidden="true" />
+          <div className="chat-composer-field">
           <textarea
             ref={textareaRef}
             className="chat-textarea"
@@ -230,6 +246,7 @@ const ChatInput = React.memo(function ChatInput({
             onCompositionStart={() => { composingRef.current = true; }}
             onCompositionEnd={() => { composingRef.current = false; }}
           />
+          </div>
           <button type="button" className="send-btn" aria-label={editSubmitting ? 'Bewerking opslaan' : 'Bericht versturen'} onClick={onSend} disabled={!canSend || editSubmitting}><Send size={18} aria-hidden="true" /></button>
         </div>
       )}

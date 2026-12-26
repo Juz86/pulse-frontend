@@ -1,5 +1,5 @@
 // src/components/ChatHeader.js
-import React, { useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { PulseBackArrow, Phone, Video } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import {
@@ -36,6 +36,22 @@ const ChatHeader = React.memo(function ChatHeader({
   onClearChat,
   onDeleteChat,
 }) {
+  const headerRef = useRef(null);
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const container = header?.closest('.chat-main');
+    if (!header || !container) return undefined;
+    const updateHeight = () => container.style.setProperty('--chat-floating-header-height', `${header.getBoundingClientRect().height}px`);
+    updateHeight();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeight) : null;
+    observer?.observe(header);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeight);
+      container.style.removeProperty('--chat-floating-header-height');
+    };
+  }, []);
   const otherUid  = getOtherUid(activeConv);
   const isOnline  = otherUid && onlineUsers.has(otherUid);
   const isActive  = isOnline && !inactiveUsers.has(otherUid);
@@ -76,7 +92,7 @@ const ChatHeader = React.memo(function ChatHeader({
 
   return (
     <>
-      <div className="chat-header">
+      <div className="chat-header" ref={headerRef}>
         <PulseIconButton
           Icon={PulseBackArrow}
           className="chat-header-back-btn"

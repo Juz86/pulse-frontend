@@ -83,7 +83,9 @@ const ConversationList = React.memo(function ConversationList({
         const matchSearch = !normalizedSearch ||
           getConvName(conv).toLowerCase().includes(normalizedSearch) ||
           (conv.lastMessage || '').toLowerCase().includes(normalizedSearch);
-        const matchFilter = conv.isPulseSystem
+        const matchFilter = chatFilter === 'ongelezen'
+          ? Number(unreadCounts[conv.id] || 0) > 0 || manuallyUnreadConversationIdSet.has(conv.id)
+          : conv.isPulseSystem
           ? chatFilter === 'all'
           : chatFilter === 'all'
           || (chatFilter === 'groepen' && conv.isGroup && (!selectedGroupId || conv.id === selectedGroupId))
@@ -104,7 +106,7 @@ const ConversationList = React.memo(function ConversationList({
         name:     getConvName(conv),
         photoURL: getConvPhoto(conv),
       }));
-  }, [conversations, normalizedSearch, chatFilter, selectedGroupId, convLabels, draftPreviews, pinnedUidSet, getConvName, getOtherUid, getConvPhoto]);
+  }, [conversations, normalizedSearch, chatFilter, selectedGroupId, convLabels, draftPreviews, pinnedUidSet, unreadCounts, manuallyUnreadConversationIdSet, getConvName, getOtherUid, getConvPhoto]);
 
   return (
     <div

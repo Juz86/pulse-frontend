@@ -3496,7 +3496,7 @@ export default function ChatSidebar({
             : dismissMoreActionsSheet;
 
   return (
-    <aside className={`sidebar${!isSidebarPageMode ? ' sidebar--light-home' : ''}${moreActionsMenuOpen ? ' sidebar--more-actions-open' : ''}${isSidebarPageMode ? ' sidebar--settings-open' : ''}`} ref={sidebarRef} onClick={() => { setConvMenu(null); setContactMenu(null); }}>
+    <aside className={`sidebar${!isSidebarPageMode ? ' sidebar--light-home' : ''}${chatsFooterActive && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode ? ' sidebar--chats-glass' : ''}${moreActionsMenuOpen ? ' sidebar--more-actions-open' : ''}${isSidebarPageMode ? ' sidebar--settings-open' : ''}`} ref={sidebarRef} onClick={() => { setConvMenu(null); setContactMenu(null); }}>
       {!isSidebarPageMode && (
         <>
           {/* Header */}
@@ -3572,7 +3572,7 @@ export default function ChatSidebar({
           {/* Filters */}
           {activeTab === 'chats' && (
             <div className="chat-filters" role="group" aria-label="Chatfilters">
-              {['all', 'familie', 'vrienden'].map(f => (
+              {['all', 'ongelezen', 'familie', 'vrienden'].map(f => (
                 <button key={f} className={`chat-filter-chip${chatFilter === f ? ' active' : ''}`}
                   type="button"
                   aria-pressed={chatFilter === f}

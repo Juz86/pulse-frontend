@@ -1,6 +1,7 @@
 // src/components/ChatSidebar.js
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { observeAvailableElements } from './sidebarFooterObserver';
 import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, MagicEdit, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseLogo from '../components/PulseLogo';
@@ -2521,12 +2522,12 @@ export default function ChatSidebar({
       ? new ResizeObserver(() => updateSidebarSheetBounds())
       : null;
 
-    if (resizeObserver) {
-      resizeObserver.observe(sidebarRef.current);
-      if (sidebarHeaderRef.current) resizeObserver.observe(sidebarHeaderRef.current);
-      resizeObserver.observe(sidebarFooterRef.current);
-      resizeObserver.observe(sidebarFooterTabbarRef.current);
-    }
+    observeAvailableElements(resizeObserver, [
+      sidebarRef.current,
+      sidebarHeaderRef.current,
+      sidebarFooterRef.current,
+      sidebarFooterTabbarRef.current,
+    ]);
 
     window.addEventListener('resize', updateSidebarSheetBounds);
     window.addEventListener('orientationchange', updateSidebarSheetBounds);

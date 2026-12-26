@@ -442,7 +442,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const announcementRow = (item) => {
     const typeInfo = ANNOUNCEMENT_TYPES.find((typeItem) => typeItem.value === item.type) || ANNOUNCEMENT_TYPES[3];
     const TypeIcon = ANNOUNCEMENT_TYPE_ICONS[item.type] || Campaign;
-    return <li key={item.id} className="pulse-admin-announcement-row" role="button" tabIndex={0} onClick={(event) => {
+    return <li key={item.id} className={`pulse-admin-announcement-row${openAnnouncementMenu === item.id && item.status === 'published' ? ' is-expanded' : ''}`} role="button" tabIndex={0} onClick={(event) => {
     if (event.target.closest('button')) return;
     openAnnouncement(item);
   }} onKeyDown={(event) => {

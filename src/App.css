@@ -4222,55 +4222,47 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
 }
 .conv-longpress-menu {
   box-sizing: border-box;
-  width: min(320px, 100%);
+  width: min(220px, 100%);
   max-height: min(80dvh, 480px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   overflow-y: auto;
   padding: 8px;
   border: 1px solid var(--pulse-page-divider);
-  border-radius: 22px;
+  border-radius: 16px;
   background: var(--pulse-page-surface);
   box-shadow: var(--pulse-page-shadow);
 }
 .conv-longpress-menu button {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   width: 100%;
   min-height: 48px;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border: 0;
   border-radius: 12px;
   color: var(--pulse-page-text);
   background: transparent;
   text-align: left;
   font: inherit;
+  font-size: 13px;
   font-weight: 600;
 }
 .conv-longpress-menu button:hover,
 .conv-longpress-menu button:focus-visible { background: var(--pulse-page-accent-soft); }
 .conv-longpress-menu button:disabled { opacity: .5; }
 .conv-longpress-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  color: var(--pulse-page-accent);
-  background: var(--pulse-page-accent-soft);
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  color: inherit;
+  opacity: .8;
 }
-.conv-longpress-menu button.conv-longpress-danger { color: #c2365b; }
-.conv-longpress-menu .conv-longpress-danger .conv-longpress-icon {
-  color: #c2365b;
-  background: #fff0f4;
-}
+.conv-longpress-menu button.conv-longpress-danger { color: #c92750; }
 @media (prefers-color-scheme: dark) {
-  .conv-longpress-menu button.conv-longpress-danger { color: #ff9ab2; }
-  .conv-longpress-menu .conv-longpress-danger .conv-longpress-icon {
-    color: #ff9ab2;
-    background: #3a2334;
-  }
+  .conv-longpress-menu button.conv-longpress-danger { color: #ff849a; }
 }
 .conv-call-back-btn:focus-visible { outline:2px solid #6d5dfc; outline-offset:2px; }
 .conv-preview {
@@ -23622,6 +23614,8 @@ html.pulse-platform-android .pulse-admin-content {
   border-radius:14px;
 }
 .pulse-admin-announcement-row:hover { background:rgba(109,74,255,.045); }
+.pulse-admin-announcement-row.is-expanded,
+.pulse-admin-announcement-row.is-expanded:hover { background:transparent; }
 .pulse-admin-announcement-row:focus-visible { outline:2px solid #8064ee; outline-offset:2px; }
 .pulse-admin-recent li:first-child { border-top:0; padding-top:0; }
 .pulse-admin-recent li > div { min-width:0; flex:1; }
@@ -23698,15 +23692,12 @@ html.pulse-platform-android .pulse-admin-content {
   width:100%;
   height:100%;
   min-height:0;
+  display:flex;
+  flex-direction:column;
   box-sizing:border-box;
-  overflow-x:hidden;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
-  color:#fff;
-  background:
-    radial-gradient(circle at top center, rgba(139,92,246,.24), transparent 28%),
-    linear-gradient(180deg, #262358 0%, #221f4e 100%);
+  overflow:hidden;
+  color:var(--pulse-page-text);
+  background:var(--pulse-page-bg);
 }
 .pulse-system-profile-header {
   min-height:85px;
@@ -23757,16 +23748,25 @@ html.pulse-platform-android .pulse-admin-content {
 .pulse-system-profile-header-copy { cursor:default; }
 .pulse-system-profile-content {
   width:min(680px, 100%);
+  flex:1 1 auto;
+  min-height:0;
   box-sizing:border-box;
   margin:0 auto;
   padding:clamp(42px, 6vw, 80px) clamp(28px, 7vw, 72px) 52px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
   display:flex;
   flex-direction:column;
   align-items:center;
 }
-.pulse-system-profile-card { width:100%; box-sizing:border-box; margin-top:0; padding:26px 38px 18px; border:1px solid rgba(255,255,255,.08); border-radius:34px; background:rgba(17,15,40,.56); box-shadow:0 18px 38px rgba(10,8,28,.18); color:#fff; font-size:clamp(18px, 2.35vw, 28px); line-height:1.5; }
+.pulse-system-profile-card { width:100%; box-sizing:border-box; margin-top:0; padding:26px 38px 18px; border:1px solid var(--pulse-page-divider); border-radius:34px; background:var(--pulse-page-surface); box-shadow:none; color:var(--pulse-page-text); font-size:clamp(18px, 2.35vw, 28px); line-height:1.5; }
 .pulse-system-profile-card p { margin:0 0 34px; }
-.pulse-system-profile-card a { display:block; padding-top:19px; border-top:1px solid rgba(255,255,255,.12); color:#a95bff; text-decoration:none; overflow-wrap:anywhere; }
+.pulse-system-profile-card a { display:block; padding-top:19px; border-top:1px solid var(--pulse-page-divider); color:#5d35c7; text-decoration:none; overflow-wrap:anywhere; }
+@media (prefers-color-scheme: dark) {
+  .pulse-system-profile-card a { color:#bb9dff; }
+}
 @media (max-width: 700px) {
   .pulse-system-hero { min-height:76px; padding:10px 14px; gap:12px; }
   .pulse-admin-hero { min-height:112px; padding:18px; gap:12px; }
@@ -23791,10 +23791,8 @@ html.pulse-platform-android .pulse-admin-content {
 /* De officiële Account-pagina heeft geen vaste footer. Reserveer daarom in
    de eigen scrollruimte dezelfde Android-onderrand als Pulse Beheer, zodat
    de laatste kaart of link nooit achter de systeemnavigatie eindigt. */
-html.pulse-platform-android .pulse-system-profile {
-  scroll-padding-bottom:calc(max(56px, env(safe-area-inset-bottom, 0px)) + var(--pulse-android-navigation-gap));
-}
 html.pulse-platform-android .pulse-system-profile-content {
+  scroll-padding-bottom:calc(max(56px, env(safe-area-inset-bottom, 0px)) + var(--pulse-android-navigation-gap));
   padding-bottom:calc(max(56px, env(safe-area-inset-bottom, 0px)) + var(--pulse-android-navigation-gap));
 }
 
@@ -24356,6 +24354,28 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
 .group-member-add-page-panel .group-info-add-row + .group-info-add-row::before,
 .group-member-add-page-panel .group-info-member-row + .group-info-member-row::before {
   display: none;
+}
+
+/* Groepslid toevoegen krijgt dezelfde inset en vlakke lijst als
+   Nieuwe groep. Een latere Groepsinfo-regel mag de lijst niet wit vullen. */
+html.pulse-platform-android .group-info-panel.group-member-add-page-panel {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+html.pulse-platform-android .group-info-panel.group-member-add-page-panel .group-info-add-list {
+  margin-left: -6px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* MdSearch is een gevuld pictogram; een stroke tekent zijn onzichtbare
+   SVG-vlak als vierkant. De ronde knop is de enige zichtbare rand. */
+html.pulse-platform-android .group-member-add-page-panel .new-group-header-search-trigger svg,
+html.pulse-platform-android .group-member-add-page-panel .new-group-header-search > svg {
+  stroke: none;
+  stroke-width: 0;
 }
 
 /* Iedere groepsinfo-actie is een ondoorzichtige rij op hetzelfde kaartvlak.

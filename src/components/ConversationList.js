@@ -33,6 +33,7 @@ const ConversationList = React.memo(function ConversationList({
   onOpen,
   onSwipeMoreActions,
   onMarkRead,
+  onMarkUnread,
   onTogglePin,
   onClearConversation,
   onHardDeleteConversation,
@@ -183,14 +184,16 @@ const ConversationList = React.memo(function ConversationList({
         if (!conv || conv.isPulseSystem) return null;
         const pinKey = conv.isGroup ? `group:${conv.id}` : getOtherUid(conv);
         const pinned = pinKey && pinnedUidSet.has(pinKey);
+        const isUnread = Number(unreadCounts[conv.id] || 0) > 0 || manuallyUnreadConversationIdSet.has(conv.id);
         const run = (action) => { setActionConvId(null); action?.(); };
         return createPortal(
           <div className="conv-longpress-backdrop" onClick={() => setActionConvId(null)}>
             <div className="conv-longpress-menu" role="dialog" aria-modal="true" aria-label={`Acties voor ${getConvName(conv)}`} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === 'Escape') setActionConvId(null); }}>
-              <button type="button" disabled={!readAvailable} onClick={() => run(() => onMarkRead?.(conv))}><span className="conv-longpress-icon"><CheckDouble size={20} aria-hidden="true" /></span>Gelezen</button>
-              <button type="button" autoFocus disabled={!pinKey} onClick={() => run(() => onTogglePin?.(pinKey))}><span className="conv-longpress-icon"><Pin size={20} aria-hidden="true" /></span>{pinned ? 'Maak los' : 'Maak vast'}</button>
-              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onClearConversation?.(conv))}><span className="conv-longpress-icon"><Delete size={20} aria-hidden="true" /></span>Chat wissen</button>
-              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onHardDeleteConversation?.(conv))}><span className="conv-longpress-icon"><Trash2 size={20} aria-hidden="true" /></span>Chat verwijderen</button>
+              <button type="button" disabled={isUnread && !readAvailable} onClick={() => run(() => isUnread ? onMarkRead?.(conv) : onMarkUnread?.(conv))}><CheckDouble className="conv-longpress-icon" size={14} aria-hidden="true" />{isUnread ? 'Gelezen' : 'Ongelezen'}</button>
+              <button type="button" autoFocus disabled={!pinKey} onClick={() => run(() => onTogglePin?.(pinKey))}><Pin className="conv-longpress-icon" size={14} aria-hidden="true" />{pinned ? 'Maak los' : 'Maak vast'}</button>
+              <div className="msg-ctx-divider" role="separator" />
+              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onClearConversation?.(conv))}><Delete className="conv-longpress-icon" size={14} aria-hidden="true" />Chat wissen</button>
+              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onHardDeleteConversation?.(conv))}><Trash2 className="conv-longpress-icon" size={14} aria-hidden="true" />Chat verwijderen</button>
             </div>
           </div>, document.body
         );

@@ -3654,6 +3654,7 @@ export default function ChatSidebar({
                 onOpen={handleOpenConversation}
                 onSwipeMoreActions={openConversationProfile}
                 onMarkRead={onMarkConversationRead}
+                onMarkUnread={onMarkConversationUnread}
                 readAvailable={conversationReadAvailable}
                 onTogglePin={onTogglePin}
                 onClearConversation={onClearConversation}

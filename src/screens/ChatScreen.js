@@ -535,7 +535,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   }, [messages]);
 
   const markConversationUnread = useCallback((conv) => {
-    if (!markConversationUnreadEnabled || !conv?.id) return;
+    if (!conv?.id) return;
     setManuallyUnreadConversationIds((previous) => {
       const nextIds = previous.includes(conv.id) ? previous : [...previous, conv.id];
       localStorage.setItem(`pulse_manually_unread_conversations_${user.uid}`, JSON.stringify(nextIds));
@@ -543,16 +543,16 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     });
     setActiveTab('chats');
     setActiveConv(null);
-  }, [markConversationUnreadEnabled, user.uid, setActiveConv]);
+  }, [user.uid, setActiveConv]);
 
   const visibleUnreadCounts = useMemo(() => {
-    if (!markConversationUnreadEnabled || manuallyUnreadConversationIds.length === 0) return unreadCounts;
+    if (manuallyUnreadConversationIds.length === 0) return unreadCounts;
     const nextCounts = { ...unreadCounts };
     manuallyUnreadConversationIds.forEach((conversationId) => {
       nextCounts[conversationId] = Math.max(1, Number(nextCounts[conversationId] || 0));
     });
     return nextCounts;
-  }, [manuallyUnreadConversationIds, markConversationUnreadEnabled, unreadCounts]);
+  }, [manuallyUnreadConversationIds, unreadCounts]);
 
   const clearManuallyUnreadConversation = useCallback((conversationId) => {
     if (!conversationId) return;
@@ -1102,7 +1102,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         convLabels={convLabels} pinnedContacts={pinnedContacts}
         unreadCounts={visibleUnreadCounts} typingByConv={typingByConv} draftPreviews={draftPreviews} photoPreview={photoPreview}
         incomingUnreadCounts={unreadCounts}
-        manuallyUnreadConversationIds={markConversationUnreadEnabled ? manuallyUnreadConversationIds : []}
+        manuallyUnreadConversationIds={manuallyUnreadConversationIds}
         isParent={isParent} parentActivityBadge={parentActivityBadge}
         onOpenDashboard={onOpenDashboard}
         showParentDashboard={showParentDashboard}

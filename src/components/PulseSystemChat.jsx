@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
-import { PulseBackArrow, Campaign, Check, ErrorIcon, InfoIcon, Lightbulb, Pin, Search, Share, Shield, Sparkles, ThumbUp } from './Icons';
+import { PulseBackArrow, Campaign, Check, ErrorIcon, InfoIcon, Lightbulb, Message, Pin, Search, Share, Shield, Sparkles, ThumbUp } from './Icons';
 
-const typeLabel = { tip: 'Tip', storing: 'Storing', veiligheid: 'Veiligheid', update: 'Update' };
-const typeIcon = { tip: Lightbulb, storing: ErrorIcon, veiligheid: Shield, update: Sparkles };
+const typeLabel = { tip: 'Tip', storing: 'Storing', veiligheid: 'Veiligheidstip', update: 'Update van Pulse', feature: 'Nieuwe feature', nieuws: 'Nieuws' };
+const typeIcon = { tip: Lightbulb, storing: ErrorIcon, veiligheid: Shield, update: Sparkles, feature: Campaign, nieuws: Message };
 
 function toMilliseconds(value) {
   if (typeof value?.toMillis === 'function') return value.toMillis();

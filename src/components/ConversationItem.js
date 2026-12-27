@@ -1,6 +1,6 @@
 // src/components/ConversationItem.js
 import React from 'react';
-import { Check, Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Video } from '../components/Icons';
+import { Campaign, Check, ErrorIcon, Lightbulb, Message, Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Sparkles, Video } from '../components/Icons';
 import { buildConversationPreviewPresentation } from '../lib/e2ee/conversationSummaries';
 import UserAvatar from '../components/UserAvatar';
 import { formatConversationListTime } from '../utils';
@@ -152,6 +152,7 @@ function ConversationItemBase({
   };
 
   if (isPulseSystem) {
+    const AnnouncementIcon = ({ feature: Campaign, veiligheid: Shield, update: Sparkles, nieuws: Message, tip: Lightbulb, storing: ErrorIcon })[conv.announcementType] || Shield;
     return (
       <button
         type="button"
@@ -168,7 +169,7 @@ function ConversationItemBase({
             )}
           </span>
           <span className="conv-preview conv-preview--pulse-system">
-            <Shield size={15} aria-hidden="true" />
+            <AnnouncementIcon size={15} aria-hidden="true" />
             <span className="conv-preview-text">{conv.lastMessage || 'Officiële aankondigingen'}</span>
           </span>
         </span>

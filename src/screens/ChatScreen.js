@@ -638,6 +638,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       id: 'pulse-system', isGroup: true, isPulseSystem: true, groupName: 'Pulse',
       members: [user.uid], memberNames: { [user.uid]: 'Pulse' },
       lastMessage: latest?.title || 'Officiële aankondigingen',
+      announcementType: latest?.type,
       lastMessageAt: latest?.publishedAt || latest?.createdAt || '1970-01-01T00:00:00.000Z',
       updatedAt: latest?.publishedAt || latest?.createdAt || '1970-01-01T00:00:00.000Z',
     };

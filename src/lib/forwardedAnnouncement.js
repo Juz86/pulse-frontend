@@ -1,5 +1,5 @@
 const PREFIX = 'pulse_forwarded_announcement:v1:';
-const VALID_TYPES = new Set(['tip', 'storing', 'veiligheid', 'update', 'aankondiging']);
+const VALID_TYPES = new Set(['tip', 'storing', 'veiligheid', 'update', 'feature', 'nieuws', 'aankondiging']);
 
 function safeText(value, maxLength) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';

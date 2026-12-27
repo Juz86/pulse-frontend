@@ -5,9 +5,17 @@ import PulseConfirmSheet from './PulseConfirmSheet';
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'tip', label: 'Tip' },
-  { value: 'veiligheid', label: 'Veiligheidsbericht' },
+  { value: 'veiligheid', label: 'Veiligheidstip' },
   { value: 'storing', label: 'Storing' },
-  { value: 'update', label: 'Aankondiging' },
+  { value: 'update', label: 'Update van Pulse' },
+  { value: 'feature', label: 'Nieuwe feature' },
+  { value: 'nieuws', label: 'Nieuws' },
+];
+const ANNOUNCEMENT_CHOICES = [
+  { value: 'feature', label: 'Nieuwe feature' },
+  { value: 'veiligheid', label: 'Veiligheidstip' },
+  { value: 'update', label: 'Update van Pulse' },
+  { value: 'nieuws', label: 'Nieuws' },
 ];
 
 const ANNOUNCEMENT_AUDIENCES = [
@@ -60,8 +68,54 @@ const ANNOUNCEMENT_TYPE_ICONS = {
   tip: Lightbulb,
   veiligheid: Shield,
   storing: ErrorIcon,
-  update: Campaign,
+  update: Sparkles,
+  feature: Campaign,
+  nieuws: Message,
 };
+
+function AnnouncementTypePicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const Icon = ANNOUNCEMENT_TYPE_ICONS[value] || Campaign;
+  const legacy = ANNOUNCEMENT_TYPES.find((option) => option.value === value);
+  const options = legacy && !ANNOUNCEMENT_CHOICES.some((option) => option.value === value)
+    ? [legacy, ...ANNOUNCEMENT_CHOICES] : ANNOUNCEMENT_CHOICES;
+  useEffect(() => {
+    if (!open) return undefined;
+    rootRef.current?.querySelector('[aria-checked="true"]')?.focus();
+    const dismiss = (event) => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault(); setOpen(false); triggerRef.current?.focus();
+    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      const buttons = Array.from(rootRef.current?.querySelectorAll('[role="menuitemradio"]') || []);
+      if (!buttons.length) return;
+      const current = buttons.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next]?.focus();
+    }
+  };
+  return <div className="pulse-admin-audience-picker pulse-admin-type-picker" ref={rootRef} onKeyDown={handleKeyDown}>
+    <button id="pulse-announcement-type" ref={triggerRef} type="button" className="pulse-admin-audience-trigger" aria-labelledby="pulse-announcement-type-label pulse-announcement-type-value" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+      <span className="pulse-admin-type-picker-choice"><span className={`pulse-system-type pulse-system-type--${value} pulse-admin-type-picker-icon`}><Icon size={20} aria-hidden="true" /></span><span id="pulse-announcement-type-value">{legacy?.label || 'Aankondiging'}</span></span><ChevronDown size={20} aria-hidden="true" />
+    </button>
+    {open && <div className="pulse-admin-audience-menu" role="menu" aria-label="Type aankondiging">{options.map((option) => {
+      const OptionIcon = ANNOUNCEMENT_TYPE_ICONS[option.value] || Campaign;
+      return <button key={option.value} type="button" role="menuitemradio" aria-checked={option.value === value} onClick={() => { onChange(option.value); setOpen(false); triggerRef.current?.focus(); }}><span className="pulse-admin-type-picker-choice"><span className={`pulse-system-type pulse-system-type--${option.value} pulse-admin-type-picker-icon`}><OptionIcon size={20} aria-hidden="true" /></span>{option.label}</span>{option.value === value && <Check size={18} aria-hidden="true" />}</button>;
+    })}</div>}
+  </div>;
+}
+
+function AnnouncementTypeBadge({ value }) {
+  const Icon = ANNOUNCEMENT_TYPE_ICONS[value] || Campaign;
+  const label = ANNOUNCEMENT_TYPES.find((option) => option.value === value)?.label || 'Aankondiging';
+  return <span className={`pulse-system-type pulse-system-type--${value}`}><Icon size={14} aria-hidden="true" />{label}</span>;
+}
 
 function inferredAnnouncementType(instruction) {
   const value = String(instruction || '').toLocaleLowerCase('nl-NL');
@@ -540,6 +594,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <input id="pulse-announcement-title" value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
         <label htmlFor="pulse-announcement-body">Bericht</label>
         <textarea id="pulse-announcement-body" value={draft.body} onChange={(event) => setDraft((current) => ({ ...current, body: event.target.value }))} />
+        <label id="pulse-announcement-type-label" htmlFor="pulse-announcement-type">Type aankondiging</label>
+        <AnnouncementTypePicker value={draft.type || type} onChange={(nextType) => { setType(nextType); setDraft((current) => ({ ...current, type: nextType })); }} />
         <label id="pulse-announcement-audience-label" htmlFor="pulse-announcement-audience">Doelgroep</label>
         <AudiencePicker value={draft.audience || 'all'} onChange={(audience) => setDraft((current) => ({ ...current, audience }))} />
         <p className="pulse-admin-assistant-note">Alleen accounts in deze doelgroep zien de officiële aankondiging en ontvangen, volgens hun meldingsvoorkeur, een pushmelding.</p>
@@ -586,7 +642,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <div className="pulse-admin-dialog-heading"><div><h2 id="pulse-admin-publish-dialog-title">{showPublishConfirmation ? (publishIntent === 'schedule' ? 'Planning bevestigen' : draft.editingAnnouncementId ? 'Wijziging bevestigen' : 'Publicatie bevestigen') : 'Voorvertoning'}</h2><p>Zo ziet deze aankondiging eruit voor gebruikers.</p></div><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>×</button></div>
         <div className="pulse-admin-output-preview">
           <div className="pulse-admin-output-label">Officiële Pulse-chat</div>
-          <article className="pulse-system-message pulse-admin-chat-preview"><div className="pulse-system-message-meta"><span className={`pulse-system-type pulse-system-type--${draft.type || type}`}>{ANNOUNCEMENT_TYPES.find((item) => item.value === (draft.type || type))?.label || 'Aankondiging'}</span><span>Nu</span></div>{draft.imageUrl && <img className="pulse-system-message-image" src={draft.imageUrl} alt="Voorbeeld van aankondigingsafbeelding" />}<strong>{draft.title}</strong><p>{draft.body}</p></article>
+          <article className="pulse-system-message pulse-admin-chat-preview"><div className="pulse-system-message-meta"><AnnouncementTypeBadge value={draft.type || type} /><span>Nu</span></div>{draft.imageUrl && <img className="pulse-system-message-image" src={draft.imageUrl} alt="Voorbeeld van aankondigingsafbeelding" />}<strong>{draft.title}</strong><p>{draft.body}</p></article>
           <div className="pulse-admin-output-label">Pushmelding</div>
           <article className="pulse-admin-notification-preview"><img src="/logo192.png" alt="" /><div><strong>Pulse</strong><span>{draft.title}</span><small>Alleen voor gebruikers die aankondigingsmeldingen hebben toegestaan.</small></div></article>
         </div>

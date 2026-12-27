@@ -1,5 +1,5 @@
 import React from 'react';
-import { Campaign, Check, CheckDouble, ChevronDown, Clock, ErrorIcon, Lightbulb, Shield, Sparkles } from '../components/Icons';
+import { Campaign, Check, CheckDouble, ChevronDown, Clock, ErrorIcon, Lightbulb, Message, Shield, Sparkles } from '../components/Icons';
 import MessageBubbleActions from './MessageBubbleActions';
 import { formatTime } from '../utils';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
@@ -7,9 +7,11 @@ import { parseForwardedAnnouncement } from '../lib/forwardedAnnouncement';
 
 const FORWARDED_ANNOUNCEMENT_TYPES = {
   tip: { label: 'Tip', Icon: Lightbulb },
-  veiligheid: { label: 'Veiligheid', Icon: Shield },
+  veiligheid: { label: 'Veiligheidstip', Icon: Shield },
   storing: { label: 'Storing', Icon: ErrorIcon },
-  update: { label: 'Update', Icon: Sparkles },
+  update: { label: 'Update van Pulse', Icon: Sparkles },
+  feature: { label: 'Nieuwe feature', Icon: Campaign },
+  nieuws: { label: 'Nieuws', Icon: Message },
   aankondiging: { label: 'Aankondiging', Icon: Campaign },
 };
 

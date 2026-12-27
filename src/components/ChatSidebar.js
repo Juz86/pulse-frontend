@@ -4698,7 +4698,7 @@ export default function ChatSidebar({
       ) : null}
       {footerHost && createPortal(
         <div
-          className={`sidebar-footer pulse-shared-footer${mainSurfaceOpen && !contextPanelVisible && !isSidebarPageMode ? ' pulse-shared-footer--chat-open' : ''}`}
+          className={`sidebar-footer pulse-shared-footer${((chatsFooterActive || callsFooterActive) && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode) || (newGroupSheetVisible && !contextPanelVisible && !shareContactPageVisible) ? ' pulse-shared-footer--list-zone' : ''}${mainSurfaceOpen && !contextPanelVisible && !isSidebarPageMode ? ' pulse-shared-footer--chat-open' : ''}`}
           ref={sidebarFooterRef}
         >
           {footerTabbar}

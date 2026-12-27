@@ -24082,7 +24082,23 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .contacts-conv-list {
   backdrop-filter: blur(18px) saturate(1.45);
   -webkit-backdrop-filter: blur(18px) saturate(1.45);
 }
+/* Vervaag de volledige footerzone, niet alleen het vlak binnen de pil.
+   De afzonderlijke navigatieknoppen worden erboven scherp getekend. */
+.pulse-shared-footer--list-zone::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  bottom: var(--pulse-shared-navigation-overlap, env(safe-area-inset-bottom, 0px));
+  left: 0;
+  background: rgba(251,250,255,.14);
+  backdrop-filter: blur(32px) saturate(1.2);
+  -webkit-backdrop-filter: blur(32px) saturate(1.2);
+  pointer-events: none;
+}
 @media (prefers-color-scheme: dark) {
+  .pulse-shared-footer--list-zone::after { background: rgba(23,19,45,.18); }
   .pulse-shared-footer .sidebar-footer-tabbar {
     background: rgba(25, 20, 42, .24);
     border-color: rgba(255, 255, 255, .24);
@@ -24110,8 +24126,10 @@ html.pulse-platform-android .pulse-shared-footer::before {
   pointer-events: none;
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .pulse-shared-footer--list-zone::after { background: rgba(251,250,255,.98); }
   .pulse-shared-footer .sidebar-footer-tabbar { background: rgba(251,250,255,.96); }
   @media (prefers-color-scheme: dark) {
+    .pulse-shared-footer--list-zone::after { background: rgba(35,29,60,.98); }
     .pulse-shared-footer .sidebar-footer-tabbar { background: rgba(35,29,60,.96); }
   }
 }
@@ -24349,8 +24367,8 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
   }
 }
 
-/* Berichten scrollen achter de afzonderlijke headerpillen; alleen de pillen
-   vervagen de inhoud erachter, zodat hun bediening scherp blijft. */
+/* Berichten scrollen onder de hele headerzone door. De achtergrondlaag
+   vervaagt de inhoud; knoppen en naam blijven daarboven scherp. */
 .chat-main:has(.chat-header) { position:relative; }
 .chat-main .chat-header {
   position:absolute;
@@ -24359,9 +24377,9 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
   right:0;
   width:100%;
   box-sizing:border-box;
-  background:transparent;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
+  background:rgba(251,250,255,.14);
+  backdrop-filter:blur(32px) saturate(1.2);
+  -webkit-backdrop-filter:blur(32px) saturate(1.2);
   border:0;
   box-shadow:none;
   pointer-events:none;
@@ -24379,6 +24397,7 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
   box-shadow:inset 0 1px 2px rgba(255,255,255,.55), 0 3px 12px rgba(0,0,0,.12);
 }
 @media (prefers-color-scheme: dark) {
+  .chat-main .chat-header { background:rgba(23,19,45,.18); }
   .chat-main .chat-header-back-btn,
   .chat-main .chat-header-contact,
   .chat-main .chat-header-actions { border-color:rgba(255,255,255,.24); }
@@ -24399,10 +24418,12 @@ html.pulse-platform-android.pulse-native-call-minimized .chat-header {
   scroll-padding-top:24px;
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .chat-main .chat-header { background:rgba(251,250,255,.98); }
   .chat-main .chat-header-back-btn,
   .chat-main .chat-header-contact,
   .chat-main .chat-header-actions { background:rgba(251,250,255,.96); }
   @media (prefers-color-scheme: dark) {
+    .chat-main .chat-header { background:rgba(35,29,60,.98); }
     .chat-main .chat-header-back-btn,
     .chat-main .chat-header-contact,
     .chat-main .chat-header-actions { background:rgba(35,29,60,.96); }
@@ -26666,11 +26687,11 @@ html.pulse-platform-android .group-info-panel .group-info-content {
 .chat-main .chat-input-area {
   z-index: 20;
   margin-top: calc(-1 * var(--chat-floating-composer-height, 80px));
-  background: transparent;
+  background: rgba(251,250,255,.14);
   border: 0;
   box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  backdrop-filter: blur(32px) saturate(1.2);
+  -webkit-backdrop-filter: blur(32px) saturate(1.2);
 }
 .chat-main .input-row,
 .chat-main .input-row:focus-within {
@@ -26716,6 +26737,7 @@ html.pulse-platform-android .group-info-panel .group-info-content {
   scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
 }
 @media (prefers-color-scheme: dark) {
+  .chat-main .chat-input-area { background: rgba(23,19,45,.18); }
   .chat-main .composer-emoji-btn,
   .chat-main .send-btn,
   .chat-main .chat-composer-field .chat-textarea { color: #fff; }
@@ -26723,11 +26745,13 @@ html.pulse-platform-android .group-info-panel .group-info-content {
   .chat-main .chat-composer-field .chat-textarea::placeholder { color: #ded7ea; }
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .chat-main .chat-input-area { background: rgba(251,250,255,.98); }
   .chat-main .composer-emoji-btn,
   .chat-main .chat-composer-field,
   .chat-main .send-btn,
   .chat-main .send-btn:disabled { background: rgba(251,250,255,.96); }
   @media (prefers-color-scheme: dark) {
+    .chat-main .chat-input-area { background: rgba(35,29,60,.98); }
     .chat-main .composer-emoji-btn,
     .chat-main .chat-composer-field,
     .chat-main .send-btn,

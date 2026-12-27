@@ -23694,7 +23694,7 @@ html.pulse-platform-android .pulse-admin-content {
 .pulse-admin-recent ul { margin:0; padding:0; list-style:none; }
 .pulse-admin-recent li { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:10px 0; border-top:1px solid rgba(89,67,158,.12); }
 .pulse-admin-recent li.pulse-admin-announcement-row { padding-right:14px; padding-left:14px; }
-.pulse-admin-announcement-row { cursor:pointer; border-radius:12px; }
+.pulse-admin-announcement-row { cursor:pointer; }
 .pulse-admin-announcement-row .pulse-admin-announcement-type-icon {
   width:42px;
   height:42px;
@@ -23703,7 +23703,6 @@ html.pulse-platform-android .pulse-admin-content {
   padding:0;
   border-radius:14px;
 }
-.pulse-admin-announcement-row:hover { background:rgba(109,74,255,.045); }
 .pulse-admin-announcement-row.is-expanded,
 .pulse-admin-announcement-row.is-expanded:hover { background:transparent; }
 .pulse-admin-announcement-row:focus-visible { outline:2px solid #8064ee; outline-offset:2px; }
@@ -26757,6 +26756,20 @@ html.pulse-platform-android .group-info-panel .group-info-content {
     .chat-main .send-btn,
     .chat-main .send-btn:disabled { background: rgba(35,29,60,.96); }
   }
+}
+
+/* De verzendknop blijft herkenbaar Pulse-paars, ook zonder ingevoerde tekst. */
+.chat-main .send-btn {
+  background: linear-gradient(135deg, #a964ff, #7040e8);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(105, 61, 220, .28);
+}
+.chat-main .send-btn:disabled {
+  opacity: 1;
+  background: linear-gradient(135deg, #d5c3fb, #ad8eea);
+  color: #fff;
+  box-shadow: none;
 }
 
 /* Beperk alleen de zones waar Android werkelijk over de WebView heen tekent.

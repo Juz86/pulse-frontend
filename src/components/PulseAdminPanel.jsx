@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BACKEND_URL } from '../services/socket';
 import { PulseBackArrow, Calendar, Campaign, Check, ChevronDown, ChevronRight, ErrorIcon, History, Home, Lightbulb, MagicEdit, Message, Pin, Search, Send, Shield, Sparkles, Trash2, XIcon } from './Icons';
+import PulseConfirmSheet from './PulseConfirmSheet';
 
 const ANNOUNCEMENT_TYPES = [
   { value: 'tip', label: 'Tip' },
@@ -108,6 +109,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [generatingImage, setGeneratingImage] = useState(false);
   const [imageGenerationError, setImageGenerationError] = useState(null);
   const [correctionCandidate, setCorrectionCandidate] = useState(null);
+  const [retractCandidate, setRetractCandidate] = useState(null);
 
   const requestHeaders = useCallback(async () => ({
     Authorization: `Bearer ${await user.getIdToken()}`,
@@ -263,14 +265,11 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
 
   const retractAnnouncement = async (item) => {
     if (publishing || !item?.id) return;
-    const reason = window.prompt('Waarom trek je dit bericht in? (optioneel; zichtbaar in de auditlog)');
-    if (reason === null) return;
-    if (!window.confirm('Dit bericht verdwijnt uit de officiële Pulse-chat. De auditlog blijft bewaard. Doorgaan?')) return;
     setPublishing(true);
     setPublishResult(null);
     try {
       const response = await fetch(`${BACKEND_URL}/api/admin/announcements/${encodeURIComponent(item.id)}/retract`, {
-        method: 'POST', headers: await requestHeaders(), body: JSON.stringify({ reason }),
+        method: 'POST', headers: await requestHeaders(), body: JSON.stringify({ reason: '' }),
       });
       const value = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(value.error || 'announcement_retract_failed');
@@ -281,6 +280,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       setPublishResult({ ok: false, message: error?.message || 'Aankondiging intrekken mislukt.' });
     } finally {
       setPublishing(false);
+      setRetractCandidate(null);
     }
   };
 
@@ -493,7 +493,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     <span className={`pulse-system-type pulse-system-type--${item.type} pulse-admin-announcement-type-icon`} role="img" aria-label={typeInfo.label} title={typeInfo.label}><TypeIcon size={21} aria-hidden="true" /></span>
     <div><strong>{item.pinned && '📌 '}{item.title}</strong><small>{item.status === 'draft' ? 'Concept' : item.status === 'scheduled' ? `Gepland: ${dateText(item.scheduledAt)}` : item.status === 'retracted' ? 'Ingetrokken' : `Verzonden: ${dateText(item.publishedAt)}`}</small></div>
     {!(item.status === 'published' && openAnnouncementMenu === item.id) && <button type="button" className="pulse-admin-item-menu" aria-label={item.status === 'draft' ? `Concept ${item.title} openen` : `Acties voor ${item.title}`} aria-expanded={item.status === 'draft' ? undefined : false} onClick={() => openAnnouncement(item)}><ChevronRight size={23} /></button>}
-    {openAnnouncementMenu === item.id && item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" aria-label={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} title={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} onClick={() => { setOpenAnnouncementMenu(null); setAnnouncementPinned(item, !item.pinned); }}><Pin size={17} aria-hidden="true" /></button><button type="button" aria-label="Corrigeren" title="Corrigeren" onClick={() => { setOpenAnnouncementMenu(null); createCorrection(item); setSection('announcements'); }}><MagicEdit size={17} aria-hidden="true" /></button><button type="button" aria-label="Intrekken" title="Intrekken" onClick={() => { setOpenAnnouncementMenu(null); retractAnnouncement(item); }}><Trash2 size={18} aria-hidden="true" /></button></div>}
+    {openAnnouncementMenu === item.id && item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" aria-label={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} title={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} onClick={() => { setOpenAnnouncementMenu(null); setAnnouncementPinned(item, !item.pinned); }}><Pin size={17} aria-hidden="true" /></button><button type="button" aria-label="Corrigeren" title="Corrigeren" onClick={() => { setOpenAnnouncementMenu(null); createCorrection(item); setSection('announcements'); }}><MagicEdit size={17} aria-hidden="true" /></button><button type="button" aria-label="Intrekken" title="Intrekken" onClick={() => { setOpenAnnouncementMenu(null); setRetractCandidate(item); }}><Trash2 size={18} aria-hidden="true" /></button></div>}
   </li>;
   };
   const returnToAdminHome = () => {
@@ -571,6 +571,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <section className="pulse-admin-card pulse-admin-recent" aria-label="Alle aankondigingen">{searchedAnnouncements.length ? <ul>{searchedAnnouncements.map(announcementRow)}</ul> : <p className="pulse-admin-empty">Geen aankondigingen gevonden.</p>}</section>
       </section>}
     </div>
+    {retractCandidate && <PulseConfirmSheet
+      title="Aankondiging intrekken"
+      description="Weet je zeker dat je deze aankondiging wilt intrekken?"
+      onClose={() => setRetractCandidate(null)}
+      actions={[{ label: 'Aankondiging intrekken', pendingLabel: 'Intrekken…', icon: Trash2, tone: 'danger', onSelect: () => retractAnnouncement(retractCandidate) }]}
+    />}
     {correctionCandidate && <div className="pulse-admin-dialog-backdrop" role="presentation">
       <section className="pulse-admin-publish-dialog pulse-admin-correction-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-correction-dialog-title">
         <div className="pulse-admin-dialog-heading"><h2 id="pulse-admin-correction-dialog-title">Aankondiging wijzigen?</h2><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => setCorrectionCandidate(null)}>×</button></div>

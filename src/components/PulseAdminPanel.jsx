@@ -110,6 +110,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [imageGenerationError, setImageGenerationError] = useState(null);
   const [retractCandidate, setRetractCandidate] = useState(null);
   const [pinCandidate, setPinCandidate] = useState(null);
+  const [confirmDeleteDraft, setConfirmDeleteDraft] = useState(false);
 
   const requestHeaders = useCallback(async () => ({
     Authorization: `Bearer ${await user.getIdToken()}`,
@@ -221,11 +222,11 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
 
   const deleteDraft = async () => {
     if (!draft || publishing) return;
-    if (!window.confirm('Weet je zeker dat je dit concept wilt verwijderen? Dit kan niet ongedaan worden gemaakt.')) return;
     if (!draft.id) {
       setDraft(null);
       setScheduleAt('');
       setImageGenerationError(null);
+      setConfirmDeleteDraft(false);
       return;
     }
     setPublishing(true);
@@ -244,6 +245,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       setPublishResult({ ok: false, message: error?.message || 'Concept verwijderen mislukt.' });
     } finally {
       setPublishing(false);
+      setConfirmDeleteDraft(false);
     }
   };
 
@@ -549,7 +551,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <p className="pulse-admin-assistant-note">ChatGPT maakt één passende illustratie op lage kwaliteit. Controleer hem voordat je publiceert.</p>
         {imageGenerationError && <p className="pulse-admin-image-error" role="alert">{imageGenerationError}</p>}
         {!draft.editingAnnouncementId && <><label htmlFor="pulse-announcement-schedule">Inplannen</label><input id="pulse-announcement-schedule" type="datetime-local" min={localDateTimeValue(new Date(Date.now() + 60 * 1000))} value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} /></>}
-        <div className="pulse-admin-preview-actions"><button type="button" className="btn-secondary pulse-admin-delete-draft" disabled={publishing} onClick={deleteDraft}>{draft.editingAnnouncementId ? 'Annuleren' : 'Verwijderen'}</button>{!draft.editingAnnouncementId && <button type="button" className="btn-secondary" disabled={publishing || !scheduleAt || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('schedule'); setShowPublishPreview(true); }}>Inplannen</button>}<button type="button" className="btn-secondary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishPreview(true); }}>Voorvertoning</button><button type="button" className="btn-primary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishConfirmation(true); }}>Publiceren</button></div>
+        <div className="pulse-admin-preview-actions"><button type="button" className="btn-secondary pulse-admin-delete-draft" disabled={publishing} onClick={() => setConfirmDeleteDraft(true)}>{draft.editingAnnouncementId ? 'Annuleren' : 'Verwijderen'}</button>{!draft.editingAnnouncementId && <button type="button" className="btn-secondary" disabled={publishing || !scheduleAt || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('schedule'); setShowPublishPreview(true); }}>Inplannen</button>}<button type="button" className="btn-secondary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishPreview(true); }}>Voorvertoning</button><button type="button" className="btn-primary" disabled={publishing || !draft.title.trim() || !draft.body.trim()} onClick={() => { setPublishIntent('publish'); setShowPublishConfirmation(true); }}>Publiceren</button></div>
         {draft.editingAnnouncementId && <p className="pulse-admin-correction-note">Je wijzigt een bestaand officieel bericht. Bij publicatie blijft de oorspronkelijke datum staan en zien gebruikers “Gewijzigd op”.</p>}
         {publishResult?.ok && <div className="pulse-admin-preview-status" role="status">{publishResult.saved ? 'Concept veilig opgeslagen.' : publishResult.scheduled ? 'Aankondiging ingepland.' : publishResult.cancelled ? 'Planning geannuleerd; het concept is bewaard.' : publishResult.corrected ? `Aankondiging gewijzigd. Push verstuurd naar ${publishResult.sentCount} van ${publishResult.recipientCount} gebruikers met aankondigingsmeldingen.` : publishResult.retracted ? 'Aankondiging ingetrokken.' : `Gepubliceerd. Push verstuurd naar ${publishResult.sentCount} van ${publishResult.recipientCount} gebruikers met aankondigingsmeldingen.`}</div>}
         {publishResult && !publishResult.ok && <div className="pulse-admin-preview-status pulse-admin-preview-status--error" role="alert">Publiceren mislukt: {publishResult.message}</div>}
@@ -561,6 +563,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
         <section className="pulse-admin-card pulse-admin-recent" aria-label="Alle aankondigingen">{searchedAnnouncements.length ? <ul>{searchedAnnouncements.map(announcementRow)}</ul> : <p className="pulse-admin-empty">Geen aankondigingen gevonden.</p>}</section>
       </section>}
     </div>
+    {confirmDeleteDraft && <PulseConfirmSheet
+      title="Concept verwijderen"
+      description="Weet je zeker dat je dit concept wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
+      onClose={() => setConfirmDeleteDraft(false)}
+      actions={[{ label: 'Concept verwijderen', pendingLabel: 'Verwijderen…', icon: Trash2, tone: 'danger', onSelect: deleteDraft }]}
+    />}
     {retractCandidate && <PulseConfirmSheet
       title="Aankondiging intrekken"
       description="Weet je zeker dat je deze aankondiging wilt intrekken?"

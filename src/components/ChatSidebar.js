@@ -11,7 +11,7 @@ import UserAvatar from '../components/UserAvatar';
 import ConversationList from './ConversationList';
 import ParentDashboard from '../screens/ParentDashboard';
 import { formatConversationListTime, getInitials, HISTORY_RETENTION_OPTIONS, normalizeHistoryRules } from '../utils';
-import { resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
+import { getNativeSystemBarOverlap, resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
 import chatDefaultPattern from '../assets/chatachtergrond.jpeg';
 
 function SidebarHistorySelect({ ariaLabel, value, options, onChange, disabled = false, style }) {
@@ -2487,6 +2487,31 @@ export default function ChatSidebar({
   useEffect(() => {
     setFooterHost(sidebarRef.current?.parentElement || null);
   }, []);
+
+  useEffect(() => {
+    if (!footerHost) return undefined;
+    let active = true;
+    let requestId = 0;
+    const updateNavigationOverlap = async () => {
+      const currentRequest = ++requestId;
+      const overlap = await getNativeSystemBarOverlap();
+      if (!active || currentRequest !== requestId || !overlap) return;
+      footerHost.style.setProperty('--pulse-shared-navigation-overlap', `${overlap.bottom}px`);
+    };
+    updateNavigationOverlap();
+    const retry = window.setTimeout(updateNavigationOverlap, 500);
+    window.addEventListener('resize', updateNavigationOverlap);
+    window.addEventListener('orientationchange', updateNavigationOverlap);
+    window.visualViewport?.addEventListener('resize', updateNavigationOverlap);
+    return () => {
+      active = false;
+      window.clearTimeout(retry);
+      window.removeEventListener('resize', updateNavigationOverlap);
+      window.removeEventListener('orientationchange', updateNavigationOverlap);
+      window.visualViewport?.removeEventListener('resize', updateNavigationOverlap);
+      footerHost.style.removeProperty('--pulse-shared-navigation-overlap');
+    };
+  }, [footerHost]);
 
   useEffect(() => {
     const root = document.documentElement;

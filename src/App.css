@@ -24092,21 +24092,22 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .contacts-conv-list {
   padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
   scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
 }
-/* Sommige Android WebViews melden geen onderste safe-area, terwijl de
-   systeemknoppen over de pagina worden getekend. Houd op telefoons in
-   staanstand alleen die strook vrij; de lijst blijft achter de footer lopen. */
-@media (pointer: coarse) and (orientation: portrait) and (max-width: 767px) {
-  html.pulse-platform-android:not(.pulse-keyboard-open) .sidebar--chats-glass::before {
-    content: '';
-    position: absolute;
-    z-index: 5;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: max(48px, env(safe-area-inset-bottom, 0px));
-    background: var(--pulse-page-bg);
-    pointer-events: none;
-  }
+/* De gedeelde footer beschermt alleen het gedeelte waar Android werkelijk
+   over de WebView heen tekent. De gemeten hoogte is nul als de systeemstrook
+   buiten de app valt of in ligstand aan de zijkant staat. */
+html.pulse-platform-android .pulse-shared-footer {
+  padding-bottom: calc(var(--pulse-shared-navigation-overlap, env(safe-area-inset-bottom, 0px)) + 8px);
+}
+html.pulse-platform-android .pulse-shared-footer::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--pulse-shared-navigation-overlap, env(safe-area-inset-bottom, 0px));
+  background: var(--pulse-page-bg, #fbfaff);
+  pointer-events: none;
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .pulse-shared-footer .sidebar-footer-tabbar { background: rgba(251,250,255,.96); }
@@ -26097,6 +26098,14 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   color: var(--pulse-page-accent);
 }
 
+/* MdSearch is gevuld; een SVG-stroke tekent ook het onzichtbare vierkant. */
+.share-contact-page-panel .new-group-header-search-trigger svg,
+.share-contact-page-panel .new-group-header-search > svg {
+  stroke: none;
+  stroke-width: 0;
+  fill: currentColor;
+}
+
 /* Contact delen gebruikt dezelfde headeracties als Nieuwe groep. De
    deelknop erft daarom zonder afwijkende kleur, hoogte of schaduw de exacte
    groepsstijl; alleen de tekst en selectielogica verschillen. */
@@ -26127,7 +26136,6 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
 .share-contact-page-panel .new-group-header-search-trigger svg {
   width: 22px;
   height: 22px;
-  stroke-width: 2.25;
 }
 .share-contact-page-list-heading {
   flex: 0 0 auto;

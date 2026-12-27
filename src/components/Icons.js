@@ -88,7 +88,6 @@ export const PulseBackArrow = ({ size = 24, style, ...props }) => (
     style={style}
   >
     <path d="M15 5 8 12l7 7" />
-    <path d="M8 12h10" />
   </svg>
 );
 /* Houd de sluitknop even licht en precies als de eigen terugknop.  Material's

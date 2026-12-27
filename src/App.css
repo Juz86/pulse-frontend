@@ -12863,12 +12863,18 @@ html.pulse-high-contrast .msg-text {
   max-height:calc(var(--vvh, 100dvh) - 2 * var(--modal-padding)); overflow:auto;
 }
 .parent-auth-back {
-  display:inline-flex; align-items:center; gap:6px;
-  background:none; border:none; cursor:pointer;
-  color:#6b7280; font-size:13px; font-weight:500; padding:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:50px; height:50px; padding:0; border-radius:50%;
+  background:#f7f5f9; border:1px solid rgba(67,52,96,.18); cursor:pointer;
+  color:#251f49;
   margin-bottom:24px; transition:color .2s;
 }
-.parent-auth-back:hover { color:#374151; }
+.parent-auth-back:hover { background:#f1eef7; }
+.parent-auth-back:focus-visible { outline:2px solid #7952e8; outline-offset:2px; }
+@media (prefers-color-scheme: dark) {
+  .parent-auth-back { background:#2a2446; border-color:rgba(235,227,255,.16); color:#f5f1ff; }
+  .parent-auth-back:hover { background:#352c57; }
+}
 .parent-auth-logo {
   display:flex; align-items:center; gap:14px; margin-bottom:24px;
 }
@@ -24025,9 +24031,9 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list {
 
 /* Hoofdlijsten delen de gemeten footerafstand; rijen kunnen erachter lopen,
    maar de laatste rij kan volledig boven de pil worden gescrold. */
-html.pulse-platform-android .sidebar.sidebar--light-home > .conv-list--chats,
-html.pulse-platform-android .sidebar.sidebar--light-home > .calls-history-list,
-html.pulse-platform-android .sidebar.sidebar--light-home > .contacts-conv-list {
+.sidebar.sidebar--light-home > .conv-list--chats,
+.sidebar.sidebar--light-home > .calls-history-list,
+.sidebar.sidebar--light-home > .contacts-conv-list {
   padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
   scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
 }
@@ -24089,21 +24095,22 @@ html.pulse-platform-android .sidebar.sidebar--light-home > .contacts-conv-list {
 }
 /* Vervaag de volledige footerzone, niet alleen het vlak binnen de pil.
    De afzonderlijke navigatieknoppen worden erboven scherp getekend. */
-.pulse-shared-footer--list-zone::after {
+.pulse-shared-footer::after {
   content: '';
   position: absolute;
   z-index: 0;
-  top: 0;
+  top: -24px;
   right: 0;
-  bottom: var(--pulse-shared-navigation-overlap, env(safe-area-inset-bottom, 0px));
+  bottom: 0;
   left: 0;
-  background: rgba(251,250,255,.14);
-  backdrop-filter: blur(32px) saturate(1.2);
-  -webkit-backdrop-filter: blur(32px) saturate(1.2);
+  background: transparent;
+  backdrop-filter: blur(24px) saturate(1.15);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  mask-image: linear-gradient(to bottom, transparent, #000 48%, #000);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48%, #000);
   pointer-events: none;
 }
 @media (prefers-color-scheme: dark) {
-  .pulse-shared-footer--list-zone::after { background: rgba(23,19,45,.18); }
   .pulse-shared-footer .sidebar-footer-tabbar {
     background: rgba(25, 20, 42, .24);
     border-color: rgba(255, 255, 255, .24);
@@ -24127,14 +24134,12 @@ html.pulse-platform-android .pulse-shared-footer::before {
   bottom: 0;
   left: 0;
   height: var(--pulse-shared-navigation-overlap, env(safe-area-inset-bottom, 0px));
-  background: var(--pulse-page-bg, #fbfaff);
+  background: transparent;
   pointer-events: none;
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .pulse-shared-footer--list-zone::after { background: rgba(251,250,255,.98); }
   .pulse-shared-footer .sidebar-footer-tabbar { background: rgba(251,250,255,.96); }
   @media (prefers-color-scheme: dark) {
-    .pulse-shared-footer--list-zone::after { background: rgba(35,29,60,.98); }
     .pulse-shared-footer .sidebar-footer-tabbar { background: rgba(35,29,60,.96); }
   }
 }
@@ -24153,23 +24158,38 @@ html.pulse-platform-android .pulse-shared-footer::before {
   position: absolute;
   background: transparent;
 }
-/* Geen rechthoekig kleurvlak: alleen een geleidelijk sterker wordende
-   achtergrondvervaging, terwijl de bediening erboven scherp blijft. */
-.pulse-shared-footer--chats-overview::after {
-  top: -24px;
-  bottom: 0;
-  background: transparent;
-  backdrop-filter: blur(24px) saturate(1.15);
-  -webkit-backdrop-filter: blur(24px) saturate(1.15);
-  mask-image: linear-gradient(to bottom, transparent, #000 48%, #000);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48%, #000);
-}
-html.pulse-platform-android .pulse-shared-footer--chats-overview::before {
-  background: transparent;
-}
 html.pulse-keyboard-open .sidebar.sidebar--chats-glass > .conv-list--chats {
   padding-bottom: 8px !important;
   scroll-padding-bottom: 8px !important;
+}
+
+/* In ligstand reserveert Android op sommige toestellen de navigatierail al
+   buiten de WebView. Gebruik voor Chatoverzicht en chat alleen werkelijke overlap;
+   bij oudere native builds blijft de bestaande veilige terugval gelden. */
+@media (pointer: coarse) and (orientation: landscape) {
+  html.pulse-platform-android .app-root:has(.sidebar--chats-glass),
+  html.pulse-platform-android .app-root:has(.app-screen.chat-open > .chat-main > .chat-header) {
+    --pulse-android-navigation-right: var(--pulse-native-navigation-right-overlap, 40px);
+    --safe-right: max(10px, var(--pulse-android-navigation-right), env(safe-area-inset-right));
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (min-height: 521px) {
+  html.pulse-platform-android .app-root:has(.sidebar--chats-glass),
+  html.pulse-platform-android .app-root:has(.app-screen.chat-open > .chat-main > .chat-header) {
+    --pulse-android-navigation-right: var(--pulse-native-navigation-right-overlap, 0px);
+  }
+}
+
+/* Een brede telefoon in ligstand valt ook onder tablet-breedteregels.
+   Reserveer hier alleen de statusbalk die de WebView echt overlapt. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .sidebar.sidebar--chats-glass > .sidebar-header:not(.sidebar-header--search-open):not(.sidebar-header--group-search) {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    padding-top: calc(var(--pulse-native-status-top-overlap, 28px) + 8px);
+    padding-bottom: 8px;
+  }
 }
 
 /* Een telefoon in ligstand is breed, maar geen tablet. Laat de tabletkop
@@ -26322,7 +26342,7 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
 }
 
 /* Groepsinfo heeft één footerreserve op het eigen scrollvlak. */
-html.pulse-platform-android .group-info-panel .group-info-content {
+.group-info-panel .group-info-content {
   padding-bottom: calc(var(--pulse-group-footer-clearance, 96px) + 8px);
   scroll-padding-bottom: calc(var(--pulse-group-footer-clearance, 96px) + 8px);
 }
@@ -26678,9 +26698,8 @@ html.pulse-platform-android .group-info-panel .group-info-content {
   }
 }
 
-/* Keep this final phone-landscape override after legacy panel rules. Fixed
-   profile pages are positioned against the viewport, so they need their own
-   Android rail boundary and a footer-free scroll viewport. */
+/* Profiel blijft in telefoon-ligstand veilig naast de Android-navigatierail.
+   Het scrollvlak loopt wel achter de gedeelde footer door. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   html.pulse-platform-android .contact-profile-panel.contact-profile-page-panel.profile-page-shell--scroll {
     left: 0;
@@ -26692,9 +26711,9 @@ html.pulse-platform-android .group-info-panel .group-info-content {
   }
 
   html.pulse-platform-android .contact-profile-page-panel .profile-page-scroll-content {
-    margin-bottom: var(--sidebar-local-sheet-bottom, 96px);
-    padding-bottom: 16px;
-    scroll-padding-bottom: 16px;
+    margin-bottom: 0;
+    padding-bottom: calc(var(--pulse-footer-viewport-clearance, 96px) + 8px);
+    scroll-padding-bottom: calc(var(--pulse-footer-viewport-clearance, 96px) + 8px);
   }
 
   html.pulse-platform-android .sidebar-footer--contact-profile-floating {
@@ -26836,3 +26855,107 @@ html.pulse-platform-android .chat-main .chat-input-area {
 }
 html.pulse-platform-android.pulse-keyboard-open .chat-main:has(.chat-header)::after { display:none; }
 html.pulse-platform-android.pulse-keyboard-open .chat-main .chat-input-area { padding-bottom:8px; }
+
+/* Pagina's met de gedeelde footer scrollen tot achter de balk. De gemeten
+   afstand is alleen scrollruimte, geen extra hoogte voor de footer zelf. */
+.sidebar--settings-open .profile-page-scroll-content,
+.sidebar--settings-open .new-chat-page-contact-list,
+.sidebar--settings-open .new-group-page-list-scroll,
+.sidebar--settings-open .friend-requests-list,
+.sidebar--settings-open .share-contact-page-list-scroll,
+.sidebar--settings-open .parent-dashboard-panel .pd-content--sheet {
+  margin-bottom: 0;
+  padding-bottom: var(--pulse-page-footer-clearance, 112px);
+  scroll-padding-bottom: var(--pulse-page-footer-clearance, 112px);
+}
+.contact-profile-panel.contact-profile-page-panel.profile-page-shell--scroll {
+  padding-bottom: 0;
+}
+.contact-profile-page-panel .profile-page-scroll-content {
+  margin-bottom: 0;
+  padding-bottom: calc(var(--pulse-footer-viewport-clearance, 96px) + 8px);
+  scroll-padding-bottom: calc(var(--pulse-footer-viewport-clearance, 96px) + 8px);
+}
+/* Als het toetsenbord de footer verbergt, blijft het actieve veld bereikbaar
+   zonder de ruimte voor de verborgen navigatie te reserveren. */
+html.pulse-keyboard-open .sidebar--settings-open .profile-page-scroll-content,
+html.pulse-keyboard-open .sidebar--settings-open .new-chat-page-contact-list,
+html.pulse-keyboard-open .sidebar--settings-open .new-group-page-list-scroll,
+html.pulse-keyboard-open .sidebar--settings-open .friend-requests-list,
+html.pulse-keyboard-open .sidebar--settings-open .share-contact-page-list-scroll,
+html.pulse-keyboard-open .sidebar--settings-open .parent-dashboard-panel .pd-content--sheet {
+  padding-bottom: 16px;
+  scroll-padding-bottom: 16px;
+}
+
+/* In telefoonligstand kan de WebView al onder de statusbalk beginnen.
+   Gebruik de native gemeten overlap in plaats van de vaste tabletreserve. */
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  html.pulse-platform-android .chat-main .chat-header {
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    padding-top: calc(var(--pulse-chat-status-overlap, var(--pulse-native-status-top-overlap, 28px)) + 4px);
+  }
+  html.pulse-platform-android.pulse-native-call-minimized .chat-main .chat-header {
+    padding-top: calc(var(--pulse-chat-status-overlap, var(--pulse-native-status-top-overlap, 28px)) + var(--pulse-native-call-bar-height) + 4px);
+  }
+}
+
+/* Chat: de berichtlaag vult de beschikbare hoogte; de header en invoer
+   liggen erboven en bewegen mee met de door Android aangepaste viewport. */
+.chat-main:has(.chat-header) .chat-input-area {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.chat-main .chat-header {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.chat-main .chat-header::after { display: none; }
+.chat-main .chat-header::before,
+.chat-main .chat-input-area::before {
+  content: '';
+  display: block;
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  left: 0;
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+  backdrop-filter: blur(28px) saturate(1.15);
+  -webkit-backdrop-filter: blur(28px) saturate(1.15);
+}
+.chat-main .chat-header::before {
+  top: 0;
+  bottom: -24px;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+.chat-main .chat-input-area::before {
+  top: -24px;
+  bottom: 0;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%, #000 100%);
+}
+.chat-main .chat-header > *,
+.chat-main .chat-input-area > .input-row,
+.chat-main .chat-input-area > .reply-preview,
+.chat-main .chat-input-area > .chat-paused-notice {
+  position: relative;
+  z-index: 1;
+}

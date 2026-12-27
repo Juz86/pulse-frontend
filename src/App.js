@@ -28,6 +28,7 @@ import { importLegacyE2EEStateIfNeeded } from './lib/e2ee/originStorageMigration
 import { clearPulseUserStorage, scheduleIdleTask } from './utils';
 import { isNativePulseEnvironment } from './lib/platform/runtime';
 import { setupPulsePushNotifications } from './services/pushNotifications';
+import { getNativeSystemBarOverlap } from './services/nativeNavigation';
 import {
   addUpdateStatusListener,
   completeFlexibleUpdate,
@@ -340,8 +341,32 @@ function MainApp() {
     if (!isAndroid) return undefined;
 
     // Android WebView reports a zero CSS safe-area inset on several devices.
-    document.documentElement.classList.add('pulse-platform-android');
-    return () => document.documentElement.classList.remove('pulse-platform-android');
+    const root = document.documentElement;
+    root.classList.add('pulse-platform-android');
+    let active = true;
+    let requestId = 0;
+    const updateNavigationOverlap = async () => {
+      const currentRequest = ++requestId;
+      const overlap = await getNativeSystemBarOverlap();
+      if (!active || currentRequest !== requestId || !overlap) return;
+      if (Number.isFinite(overlap.top)) root.style.setProperty('--pulse-native-status-top-overlap', `${overlap.top}px`);
+      if (Number.isFinite(overlap.right)) root.style.setProperty('--pulse-native-navigation-right-overlap', `${overlap.right}px`);
+    };
+    updateNavigationOverlap();
+    const retry = window.setTimeout(updateNavigationOverlap, 500);
+    window.addEventListener('resize', updateNavigationOverlap);
+    window.addEventListener('orientationchange', updateNavigationOverlap);
+    window.visualViewport?.addEventListener('resize', updateNavigationOverlap);
+    return () => {
+      active = false;
+      window.clearTimeout(retry);
+      window.removeEventListener('resize', updateNavigationOverlap);
+      window.removeEventListener('orientationchange', updateNavigationOverlap);
+      window.visualViewport?.removeEventListener('resize', updateNavigationOverlap);
+      root.style.removeProperty('--pulse-native-status-top-overlap');
+      root.style.removeProperty('--pulse-native-navigation-right-overlap');
+      root.classList.remove('pulse-platform-android');
+    };
   }, []);
 
   useEffect(() => {

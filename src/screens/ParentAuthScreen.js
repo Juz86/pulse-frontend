@@ -1,6 +1,7 @@
 // src/screens/ParentAuthScreen.js
 import React, { useEffect, useState, useRef } from 'react';
 import PulseLogo from '../components/PulseLogo';
+import { PulseBackArrow } from '../components/Icons';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth } from '../firebase';
 import { BACKEND_URL as BACKEND } from '../services/socket';
@@ -258,11 +259,8 @@ export default function ParentAuthScreen({ onBack, defaultTab = 'login', isModal
   if (step === 'verify') {
     const verifyInner = (
       <>
-          <button type="button" className="parent-auth-back" onClick={() => { setStep('form'); setVerifyCode(['','','','','','']); setVerifyError(''); }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-            </svg>
-            Terug
+          <button type="button" className="parent-auth-back" aria-label="Terug naar inloggen" onClick={() => { setStep('form'); setVerifyCode(['','','','','','']); setVerifyError(''); }}>
+            <PulseBackArrow size={24} aria-hidden="true" />
           </button>
 
           <div className="parent-auth-logo" aria-hidden="true">
@@ -353,11 +351,8 @@ export default function ParentAuthScreen({ onBack, defaultTab = 'login', isModal
   const formInner = (
     <>
         {!isModal && (
-          <button type="button" className="parent-auth-back" onClick={onBack}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-            </svg>
-            Terug
+          <button type="button" className="parent-auth-back" aria-label="Terug" onClick={onBack}>
+            <PulseBackArrow size={24} aria-hidden="true" />
           </button>
         )}
 

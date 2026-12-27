@@ -54,7 +54,7 @@ public class PulseNavigationPlugin extends Plugin {
             View webView = getBridge().getWebView();
             View decor = getActivity().getWindow().getDecorView();
             WindowInsets insets = decor.getRootWindowInsets();
-            if (webView == null || insets == null || decor.getHeight() == 0) {
+            if (webView == null || insets == null || decor.getHeight() == 0 || decor.getWidth() == 0) {
                 call.reject("System bar insets are not available yet");
                 return;
             }
@@ -66,6 +66,7 @@ public class PulseNavigationPlugin extends Plugin {
             JSObject result = new JSObject();
             result.put("top", Math.max(0, status.top - location[1]) / density);
             result.put("bottom", Math.max(0, location[1] + webView.getHeight() - (decor.getHeight() - navigation.bottom)) / density);
+            result.put("right", Math.max(0, location[0] + webView.getWidth() - (decor.getWidth() - navigation.right)) / density);
             call.resolve(result);
         });
     }

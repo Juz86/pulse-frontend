@@ -36,8 +36,9 @@ export async function getNativeSystemBarOverlap() {
     const result = await PulseNavigation.getSystemBarOverlap();
     const top = Number(result?.top);
     const bottom = Number(result?.bottom);
+    const right = result?.right == null ? NaN : Number(result.right);
     return Number.isFinite(top) && Number.isFinite(bottom)
-      ? { top: Math.max(0, top), bottom: Math.max(0, bottom) }
+      ? { top: Math.max(0, top), bottom: Math.max(0, bottom), ...(Number.isFinite(right) ? { right: Math.max(0, right) } : {}) }
       : null;
   } catch {
     return null;

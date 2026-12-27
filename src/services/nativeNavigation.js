@@ -30,6 +30,20 @@ export async function addNativeChatBackListener(callback) {
   }
 }
 
+export async function getNativeSystemBarOverlap() {
+  if (!isAndroidNative()) return null;
+  try {
+    const result = await PulseNavigation.getSystemBarOverlap();
+    const top = Number(result?.top);
+    const bottom = Number(result?.bottom);
+    return Number.isFinite(top) && Number.isFinite(bottom)
+      ? { top: Math.max(0, top), bottom: Math.max(0, bottom) }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function setNativeSystemBars({
   statusBarColor,
   navigationBarColor,

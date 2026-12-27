@@ -7,9 +7,11 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.os.Build;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
 
 @CapacitorPlugin(name = "PulseNavigation")
 public class PulseNavigationPlugin extends Plugin {
@@ -44,6 +46,28 @@ public class PulseNavigationPlugin extends Plugin {
         if (plugin == null || !plugin.interceptBackButton) return false;
         plugin.notifyListeners("backButton", new JSObject());
         return true;
+    }
+
+    @PluginMethod
+    public void getSystemBarOverlap(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            View webView = getBridge().getWebView();
+            View decor = getActivity().getWindow().getDecorView();
+            WindowInsets insets = decor.getRootWindowInsets();
+            if (webView == null || insets == null || decor.getHeight() == 0) {
+                call.reject("System bar insets are not available yet");
+                return;
+            }
+            Insets status = insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
+            Insets navigation = insets.getInsets(WindowInsets.Type.navigationBars());
+            int[] location = new int[2];
+            webView.getLocationInWindow(location);
+            float density = getActivity().getResources().getDisplayMetrics().density;
+            JSObject result = new JSObject();
+            result.put("top", Math.max(0, status.top - location[1]) / density);
+            result.put("bottom", Math.max(0, location[1] + webView.getHeight() - (decor.getHeight() - navigation.bottom)) / density);
+            call.resolve(result);
+        });
     }
 
     @PluginMethod

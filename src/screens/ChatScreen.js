@@ -36,7 +36,7 @@ import {
   startNativeAudioCall,
   startNativeVideoCall,
 } from '../services/nativeCall';
-import { addNativeChatBackListener, setNativeChatBackEnabled } from '../services/nativeNavigation';
+import { addNativeChatBackListener, getNativeSystemBarOverlap, setNativeChatBackEnabled } from '../services/nativeNavigation';
 import { browserCallErrorMessage } from '../services/browserCall';
 import { loadPulseCallHistory } from '../services/callHistory';
 import { BACKEND_URL } from '../services/socket';
@@ -431,6 +431,35 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     messageEditingEnabled,
     e2eeV2QaRuntime,
   });
+
+  useEffect(() => {
+    if (!activeConv?.id) return undefined;
+    const container = chatMainRef.current;
+    if (!container) return undefined;
+    let active = true;
+    let requestId = 0;
+    const updateOverlap = async () => {
+      const currentRequest = ++requestId;
+      const overlap = await getNativeSystemBarOverlap();
+      if (!active || currentRequest !== requestId || !overlap) return;
+      container.style.setProperty('--pulse-chat-status-overlap', `${overlap.top}px`);
+      container.style.setProperty('--pulse-chat-navigation-overlap', `${overlap.bottom}px`);
+    };
+    updateOverlap();
+    const retry = window.setTimeout(updateOverlap, 500);
+    window.addEventListener('resize', updateOverlap);
+    window.addEventListener('orientationchange', updateOverlap);
+    window.visualViewport?.addEventListener('resize', updateOverlap);
+    return () => {
+      active = false;
+      window.clearTimeout(retry);
+      window.removeEventListener('resize', updateOverlap);
+      window.removeEventListener('orientationchange', updateOverlap);
+      window.visualViewport?.removeEventListener('resize', updateOverlap);
+      container.style.removeProperty('--pulse-chat-status-overlap');
+      container.style.removeProperty('--pulse-chat-navigation-overlap');
+    };
+  }, [activeConv?.id]);
 
   useEffect(() => {
     if (!openSystemChat) return;

@@ -108,8 +108,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
   const [loadingAdminData, setLoadingAdminData] = useState(false);
   const [generatingImage, setGeneratingImage] = useState(false);
   const [imageGenerationError, setImageGenerationError] = useState(null);
-  const [correctionCandidate, setCorrectionCandidate] = useState(null);
   const [retractCandidate, setRetractCandidate] = useState(null);
+  const [pinCandidate, setPinCandidate] = useState(null);
 
   const requestHeaders = useCallback(async () => ({
     Authorization: `Bearer ${await user.getIdToken()}`,
@@ -247,15 +247,8 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     }
   };
 
-  const createCorrection = async (item) => {
+  const createCorrection = (item) => {
     if (publishing || !item?.id) return;
-    setCorrectionCandidate(item);
-  };
-
-  const confirmCorrection = () => {
-    const item = correctionCandidate;
-    if (!item?.id) return;
-    setCorrectionCandidate(null);
     setPublishResult(null);
     const sourceContent = splitIllustrationInstruction(item.body);
     setDraft({ editingAnnouncementId: item.id, type: item.type, title: item.title, body: sourceContent.body, audience: item.audience || 'all', imagePrompt: sourceContent.imagePrompt, imageUrl: item.imageUrl || '', imagePath: item.imagePath || '' });
@@ -286,10 +279,6 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
 
   const setAnnouncementPinned = async (item, pinned) => {
     if (publishing || !item?.id) return;
-    const question = pinned
-      ? 'Deze aankondiging wordt bovenaan de officiële Pulse-chat vastgezet. Een eerdere vastgepinde aankondiging wordt losgemaakt. Doorgaan?'
-      : 'Deze aankondiging wordt niet langer bovenaan de officiële Pulse-chat getoond. Doorgaan?';
-    if (!window.confirm(question)) return;
     setPublishing(true);
     setPublishResult(null);
     try {
@@ -305,6 +294,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       setPublishResult({ ok: false, message: error?.message || 'Vastpinnen mislukt.' });
     } finally {
       setPublishing(false);
+      setPinCandidate(null);
     }
   };
 
@@ -493,7 +483,7 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
     <span className={`pulse-system-type pulse-system-type--${item.type} pulse-admin-announcement-type-icon`} role="img" aria-label={typeInfo.label} title={typeInfo.label}><TypeIcon size={21} aria-hidden="true" /></span>
     <div><strong>{item.pinned && '📌 '}{item.title}</strong><small>{item.status === 'draft' ? 'Concept' : item.status === 'scheduled' ? `Gepland: ${dateText(item.scheduledAt)}` : item.status === 'retracted' ? 'Ingetrokken' : `Verzonden: ${dateText(item.publishedAt)}`}</small></div>
     {!(item.status === 'published' && openAnnouncementMenu === item.id) && <button type="button" className="pulse-admin-item-menu" aria-label={item.status === 'draft' ? `Concept ${item.title} openen` : `Acties voor ${item.title}`} aria-expanded={item.status === 'draft' ? undefined : false} onClick={() => openAnnouncement(item)}><ChevronRight size={23} /></button>}
-    {openAnnouncementMenu === item.id && item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" aria-label={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} title={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} onClick={() => { setOpenAnnouncementMenu(null); setAnnouncementPinned(item, !item.pinned); }}><Pin size={17} aria-hidden="true" /></button><button type="button" aria-label="Corrigeren" title="Corrigeren" onClick={() => { setOpenAnnouncementMenu(null); createCorrection(item); setSection('announcements'); }}><MagicEdit size={17} aria-hidden="true" /></button><button type="button" aria-label="Intrekken" title="Intrekken" onClick={() => { setOpenAnnouncementMenu(null); setRetractCandidate(item); }}><Trash2 size={18} aria-hidden="true" /></button></div>}
+    {openAnnouncementMenu === item.id && item.status === 'published' && <div className="pulse-admin-item-actions"><button type="button" aria-label={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} title={item.pinned ? 'Vastpinnen verwijderen' : 'Vastpinnen'} onClick={() => { setOpenAnnouncementMenu(null); setPinCandidate({ item, pinned: !item.pinned }); }}><Pin size={17} aria-hidden="true" /></button><button type="button" aria-label="Corrigeren" title="Corrigeren" onClick={() => { setOpenAnnouncementMenu(null); createCorrection(item); setSection('announcements'); }}><MagicEdit size={17} aria-hidden="true" /></button><button type="button" aria-label="Intrekken" title="Intrekken" onClick={() => { setOpenAnnouncementMenu(null); setRetractCandidate(item); }}><Trash2 size={18} aria-hidden="true" /></button></div>}
   </li>;
   };
   const returnToAdminHome = () => {
@@ -577,12 +567,12 @@ export default function PulseAdminPanel({ user, onClose, onPublished }) {
       onClose={() => setRetractCandidate(null)}
       actions={[{ label: 'Aankondiging intrekken', pendingLabel: 'Intrekken…', icon: Trash2, tone: 'danger', onSelect: () => retractAnnouncement(retractCandidate) }]}
     />}
-    {correctionCandidate && <div className="pulse-admin-dialog-backdrop" role="presentation">
-      <section className="pulse-admin-publish-dialog pulse-admin-correction-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-correction-dialog-title">
-        <div className="pulse-admin-dialog-heading"><h2 id="pulse-admin-correction-dialog-title">Aankondiging wijzigen?</h2><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => setCorrectionCandidate(null)}>×</button></div>
-        <div className="pulse-admin-dialog-actions"><button type="button" className="btn-secondary" onClick={() => setCorrectionCandidate(null)}>Cancel</button><button type="button" className="btn-primary" onClick={confirmCorrection}><MagicEdit size={17} aria-hidden="true" />Wijzigen</button></div>
-      </section>
-    </div>}
+    {pinCandidate && <PulseConfirmSheet
+      title={pinCandidate.pinned ? 'Aankondiging vastzetten' : 'Aankondiging losmaken'}
+      description={pinCandidate.pinned ? 'Deze aankondiging komt bovenaan de Pulse-chat. Een eerder vastgezette aankondiging wordt losgemaakt.' : 'Deze aankondiging staat niet langer bovenaan de Pulse-chat.'}
+      onClose={() => setPinCandidate(null)}
+      actions={[{ label: pinCandidate.pinned ? 'Vastzetten' : 'Losmaken', pendingLabel: 'Bezig…', icon: Pin, tone: 'primary', onSelect: () => setAnnouncementPinned(pinCandidate.item, pinCandidate.pinned) }]}
+    />}
     {(showPublishPreview || showPublishConfirmation) && draft && <div className="pulse-admin-dialog-backdrop" role="presentation">
       <section className="pulse-admin-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="pulse-admin-publish-dialog-title">
         <div className="pulse-admin-dialog-heading"><div><h2 id="pulse-admin-publish-dialog-title">{showPublishConfirmation ? (publishIntent === 'schedule' ? 'Planning bevestigen' : draft.editingAnnouncementId ? 'Wijziging bevestigen' : 'Publicatie bevestigen') : 'Voorvertoning'}</h2><p>Zo ziet deze aankondiging eruit voor gebruikers.</p></div><button type="button" className="pulse-admin-dialog-close" aria-label="Sluiten" onClick={() => { setShowPublishPreview(false); setShowPublishConfirmation(false); }}>×</button></div>

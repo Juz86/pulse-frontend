@@ -35,10 +35,16 @@ public class PulseNavigationPlugin extends Plugin {
 
     @PluginMethod
     public void setBackNavigationEnabled(PluginCall call) {
-        interceptBackButton = call.getBoolean("enabled", false);
-        JSObject result = new JSObject();
-        result.put("enabled", interceptBackButton);
-        call.resolve(result);
+        boolean enabled = call.getBoolean("enabled", false);
+        getActivity().runOnUiThread(() -> {
+            interceptBackButton = enabled;
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).setPulseBackNavigationEnabled(enabled);
+            }
+            JSObject result = new JSObject();
+            result.put("enabled", enabled);
+            call.resolve(result);
+        });
     }
 
     public static boolean dispatchBackButton() {

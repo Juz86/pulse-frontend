@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Build;
 import android.view.Window;
+import androidx.activity.OnBackPressedCallback;
 
 import com.pulsemessenger.chat.call.v2.PulseCallFollowUpStore;
 import com.pulsemessenger.chat.call.v2.PulseCallUiResumeRouter;
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     public static final String EXTRA_CALL_CONTACT_NAME = "call_contact_name";
 
     private PulseTabletCallPanelHost tabletCallPanelHost;
+    private OnBackPressedCallback pulseBackCallback;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -31,6 +33,15 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PulseWebUpdatePlugin.class);
         registerPlugin(PulseNavigationPlugin.class);
         super.onCreate(savedInstanceState);
+        pulseBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (PulseNavigationPlugin.dispatchBackButton()) return;
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, pulseBackCallback);
         removeAndroidNavigationDivider();
         tabletCallPanelHost = new PulseTabletCallPanelHost(this);
         tabletCallPanelHost.attach();
@@ -48,11 +59,8 @@ public class MainActivity extends BridgeActivity {
         PulseCallUiResumeRouter.restoreActiveCall(this);
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        if (PulseNavigationPlugin.dispatchBackButton()) return;
-        super.onBackPressed();
+    public void setPulseBackNavigationEnabled(boolean enabled) {
+        if (pulseBackCallback != null) pulseBackCallback.setEnabled(enabled);
     }
 
     @Override

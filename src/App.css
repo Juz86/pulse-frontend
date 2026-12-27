@@ -24139,6 +24139,39 @@ html.pulse-platform-android .pulse-shared-footer::before {
   }
 }
 
+/* Het scrollvlak van Chats reikt tot de onderrand; de footer ligt er los
+   bovenop. De gemeten reserve maakt ook de laatste rij volledig bereikbaar. */
+.sidebar.sidebar--chats-glass > .conv-list--chats {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  margin-bottom: 0;
+  padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
+  scroll-padding-bottom: calc(var(--sidebar-local-sheet-bottom, 96px) + 8px) !important;
+}
+.pulse-shared-footer--chats-overview {
+  position: absolute;
+  background: transparent;
+}
+/* Geen rechthoekig kleurvlak: alleen een geleidelijk sterker wordende
+   achtergrondvervaging, terwijl de bediening erboven scherp blijft. */
+.pulse-shared-footer--chats-overview::after {
+  top: -24px;
+  bottom: 0;
+  background: transparent;
+  backdrop-filter: blur(24px) saturate(1.15);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  mask-image: linear-gradient(to bottom, transparent, #000 48%, #000);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48%, #000);
+}
+html.pulse-platform-android .pulse-shared-footer--chats-overview::before {
+  background: transparent;
+}
+html.pulse-keyboard-open .sidebar.sidebar--chats-glass > .conv-list--chats {
+  padding-bottom: 8px !important;
+  scroll-padding-bottom: 8px !important;
+}
+
 /* Een telefoon in ligstand is breed, maar geen tablet. Laat de tabletkop
    (min-width:768px) hier nooit extra hoogte of statusbalkruimte toevoegen. */
 @media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {

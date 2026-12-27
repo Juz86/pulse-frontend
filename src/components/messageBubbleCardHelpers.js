@@ -40,6 +40,7 @@ const MESSAGE_BUBBLE_CARD_BUILDERS = {
     type: 'text',
     presentation: buildStandardMessageBubblePresentation(message.msg, {
       isOwn: message.isOwn,
+      isStarred: message.isStarred,
       isFocused: message.isFocused,
       isGroup: message.isGroup,
       memberNames: message.memberNames,
@@ -65,6 +66,7 @@ function resolveMessageBubbleCardBuilder(messageType) {
 export function buildMessageBubbleContext({
   msg,
   isOwn,
+  isStarred = false,
   isFocused,
   isGroup,
   memberNames,
@@ -77,6 +79,7 @@ export function buildMessageBubbleContext({
   return {
     msg,
     isOwn,
+    isStarred,
     isFocused,
     isGroup,
     memberNames,

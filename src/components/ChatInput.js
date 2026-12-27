@@ -1,5 +1,5 @@
 // src/components/ChatInput.js
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getSocket } from '../services/socket';
 import { Send, PauseCircle, Smile } from '../components/Icons';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
@@ -30,6 +30,8 @@ const ChatInput = React.memo(function ChatInput({
 }) {
   const composingRef = useRef(false);
   const composerRef = useRef(null);
+  const emojiButtonRef = useRef(null);
+  const emojiPickerRef = useRef(null);
   useLayoutEffect(() => {
     const composer = composerRef.current;
     const container = composer?.closest('.chat-main');
@@ -46,6 +48,25 @@ const ChatInput = React.memo(function ChatInput({
     };
   }, []);
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
+  useEffect(() => {
+    if (!emojiPickerOpen) return undefined;
+    const dismissOutside = (event) => {
+      if (emojiButtonRef.current?.contains(event.target) || emojiPickerRef.current?.contains(event.target)) return;
+      setEmojiPickerOpen(false);
+    };
+    const dismissOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setEmojiPickerOpen(false);
+      emojiButtonRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('keydown', dismissOnEscape, true);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('keydown', dismissOnEscape, true);
+    };
+  }, [emojiPickerOpen]);
   const canSend = text.trim().length > 0;
   const typingDisplayName = user.displayName || user.email?.split('@')[0] || 'Iemand';
 
@@ -215,6 +236,7 @@ const ChatInput = React.memo(function ChatInput({
           <button
             type="button"
             className="composer-emoji-btn"
+            ref={emojiButtonRef}
             aria-label="Emoji kiezen"
             aria-haspopup="dialog"
             aria-expanded={emojiPickerOpen}
@@ -223,7 +245,7 @@ const ChatInput = React.memo(function ChatInput({
             <Smile size={25} aria-hidden="true" />
           </button>
           {emojiPickerOpen && (
-            <div className="composer-emoji-picker" role="dialog" aria-label="Emoji kiezen">
+            <div className="composer-emoji-picker" ref={emojiPickerRef} role="dialog" aria-label="Emoji kiezen">
               {['😀', '😂', '❤️', '👍', '🎉', '😢', '😡', '🙏'].map((emoji) => (
                 <button key={emoji} type="button" aria-label={`Voeg ${emoji} toe`} onClick={() => insertEmoji(emoji)}>{emoji}</button>
               ))}

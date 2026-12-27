@@ -8,6 +8,7 @@ import UserAvatar from '../components/UserAvatar';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
 import useSwipeBack from '../hooks/useSwipeBack';
+import { isPhoneDisplay } from '../hooks/usePhoneDisplay';
 import { resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
 
 function getFriendRequestId(request) {
@@ -285,7 +286,7 @@ export default function ChatModals({
   }
 
   function openGroupChatSearch() {
-    if (window.matchMedia('(max-width: 839px)').matches) {
+    if (window.matchMedia('(max-width: 839px)').matches || isPhoneDisplay(window.screen, window.matchMedia('(any-pointer: coarse)').matches || window.navigator.maxTouchPoints > 0)) {
       setShowGroupInfo(false);
     }
     onOpenConversationSearch?.(activeConv);

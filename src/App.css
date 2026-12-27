@@ -5888,6 +5888,7 @@ html.pulse-platform-android .chat-message-selection-bar {
 }
 .msg-group.out .msg-time { color:#74698b; }
 .msg-group.in  .msg-time { color:#8b8394; }
+.msg-starred-indicator { display:inline-flex; align-items:center; color:inherit; line-height:1; }
 .msg-ticks {
   font-size:11px; line-height:1;
   display:inline-flex; align-items:center; gap:2px;
@@ -26558,22 +26559,11 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
   }
 }
 
-/* Chatoverzicht-zoeken gebruikt dezelfde rustige 18px-contentinzet als de
-   Nieuwe chat-pagina. De normale brede headerrand wordt vervangen door een
-   ingesprongen scheidingslijn, zodat zoeken als één compacte pagina voelt. */
+/* Behoud de rustige 18px-contentinzet bij zoeken in het chatoverzicht. */
 .sidebar-header.sidebar-header--search-open {
   padding-right: 18px;
   padding-left: 18px;
   border-bottom-color: transparent;
-}
-.sidebar-header.sidebar-header--search-open::after {
-  content: '';
-  position: absolute;
-  right: 18px;
-  bottom: 0;
-  left: 18px;
-  height: 1px;
-  background: var(--pulse-page-divider);
 }
 .sidebar-header--search-open .sidebar-search-window {
   right: 18px;
@@ -26790,8 +26780,12 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
 .chat-main .send-btn { color: #251f49; }
 .chat-main .send-btn:disabled { color: #777188; }
 .chat-main:has(.chat-input-area) .messages-area {
-  padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+  padding-bottom: 16px;
   scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+}
+.messages-area-end { flex: 0 0 0; }
+.chat-main:has(.chat-input-area) .messages-area-end {
+  flex-basis: var(--chat-floating-composer-height, 80px);
 }
 @media (prefers-color-scheme: dark) {
   .chat-main .chat-input-area { background: rgba(23,19,45,.18); }
@@ -26958,4 +26952,102 @@ html.pulse-keyboard-open .sidebar--settings-open .parent-dashboard-panel .pd-con
 .chat-main .chat-input-area > .chat-paused-notice {
   position: relative;
   z-index: 1;
+}
+
+/* Telefoon: zoek binnen het gesprek zonder het berichtenscherm te verlaten. */
+.chat-main--inline-search .chat-header { visibility: hidden; pointer-events: none; }
+.conversation-inline-search__header {
+  position: absolute;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: calc(var(--pulse-chat-status-overlap, 0px) + 6px) max(12px, var(--safe-right)) 8px max(12px, var(--safe-left));
+}
+.conversation-inline-search__field {
+  min-width: 0;
+  min-height: 48px;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  border-radius: 999px;
+  color: #251f49;
+  background: rgba(251, 250, 255, .76);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+.conversation-inline-search__field > svg { flex: 0 0 auto; }
+.conversation-inline-search__field input {
+  min-width: 0;
+  width: 100%;
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+}
+.conversation-inline-search__field input::placeholder { color: #716987; opacity: 1; }
+.conversation-inline-search__clear,
+.conversation-inline-search__close,
+.conversation-inline-search__buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  cursor: pointer;
+  color: #251f49;
+}
+.conversation-inline-search__clear { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(120, 103, 155, .14); }
+.conversation-inline-search__close { width: 48px; height: 48px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 50%; background: rgba(251, 250, 255, .76); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.conversation-inline-search__navigation {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px max(12px, var(--safe-right)) calc(var(--pulse-chat-navigation-overlap, 0px) + 8px) max(12px, var(--safe-left));
+  background: transparent;
+}
+.conversation-inline-search__buttons { display: flex; overflow: hidden; flex: 0 0 auto; border: 1px solid rgba(128, 128, 128, .35); border-radius: 999px; background: rgba(251, 250, 255, .86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.conversation-inline-search__buttons button { width: 48px; height: 44px; border: 0; background: transparent; }
+.conversation-inline-search__buttons button + button { border-left: 1px solid rgba(128, 128, 128, .20); }
+.conversation-inline-search__buttons button:disabled { opacity: .38; cursor: default; }
+.conversation-inline-search__up { transform: rotate(180deg); }
+.conversation-inline-search__count { min-width: 0; color: #514968; font-size: 14px; font-weight: 600; }
+.conversation-inline-search__header button:focus-visible,
+.conversation-inline-search__navigation button:focus-visible { outline: 2px solid #7952e8; outline-offset: -3px; }
+.chat-main--inline-search .messages-area {
+  padding-top: calc(var(--chat-inline-search-header-height, 76px) + 16px);
+  scroll-padding-top: calc(var(--chat-inline-search-header-height, 76px) + 12px);
+  padding-bottom: 16px;
+  scroll-padding-bottom: calc(var(--chat-inline-search-nav-height, 64px) + 16px);
+}
+.chat-main--inline-search .messages-area-end { flex-basis: var(--chat-inline-search-nav-height, 64px); }
+.chat-main--inline-search .inline-search-result--active .msg-call-card,
+.chat-main--inline-search .inline-search-result--active .msg-contact-card { outline: 2px solid #f59e0b; outline-offset: 2px; }
+html.pulse-keyboard-open .conversation-inline-search__navigation { padding-bottom: 8px; }
+@media (prefers-color-scheme: dark) {
+  .conversation-inline-search__field,
+  .conversation-inline-search__close,
+  .conversation-inline-search__buttons { color: #f5f1ff; background: rgba(42, 36, 70, .88); border-color: rgba(235, 227, 255, .20); }
+  .conversation-inline-search__field input::placeholder { color: #c8bfdc; }
+  .conversation-inline-search__clear { color: #f5f1ff; background: rgba(255,255,255,.13); }
+  .conversation-inline-search__buttons button { color: #f5f1ff; }
+  .conversation-inline-search__count { color: #e4dcef; }
 }

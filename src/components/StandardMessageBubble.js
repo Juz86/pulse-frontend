@@ -20,6 +20,7 @@ export default function StandardMessageBubble({
   const {
     msg,
     isOwn,
+    isStarred,
     isFocused,
     isGroup,
     contacts,
@@ -51,6 +52,7 @@ export default function StandardMessageBubble({
       <TextMessageCard
         msg={msg}
         isOwn={isOwn}
+        isStarred={isStarred}
         isFocused={isFocused}
         renderedContent={renderedContent}
         status={status}

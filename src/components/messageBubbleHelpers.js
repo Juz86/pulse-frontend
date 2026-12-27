@@ -76,6 +76,7 @@ export function buildTextMessageCardPresentation(msg, {
 
 export function buildStandardMessageBubblePresentation(msg, {
   isOwn = false,
+  isStarred = false,
   isFocused = false,
   isGroup = false,
   memberNames = null,
@@ -93,6 +94,7 @@ export function buildStandardMessageBubblePresentation(msg, {
     }),
     msg,
     isOwn,
+    isStarred,
     isFocused,
     isGroup,
     contacts,

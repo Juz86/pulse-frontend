@@ -16,6 +16,7 @@ import useAttachmentMessageRuntime from './useAttachmentMessageRuntime';
 const MessageBubble = React.memo(function MessageBubble({
   msg,
   isOwn,
+  isStarred = false,
   isFocused,
   isGroup,
   memberNames,
@@ -38,6 +39,7 @@ const MessageBubble = React.memo(function MessageBubble({
   const message = buildMessageBubbleContext({
     msg,
     isOwn,
+    isStarred,
     isFocused,
     isGroup,
     memberNames,

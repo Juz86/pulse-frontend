@@ -2,6 +2,7 @@
 import React, { useMemo, useCallback } from 'react';
 import MessageBubble from './MessageBubble';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
+import { getConversationSearchMatches } from '../lib/conversationSearch';
 import { formatDateLabel } from '../utils';
 
 const NOOP = () => {};
@@ -9,6 +10,8 @@ const NOOP = () => {};
 const MessageListRow = React.memo(function MessageListRow({
   msg,
   isFocused,
+  isStarred,
+  inlineSearch,
   activeConv,
   currentUid,
   contacts,
@@ -63,7 +66,8 @@ const MessageListRow = React.memo(function MessageListRow({
 
   return (
     <div
-      className={`message-select-wrap${selectionMode ? ' selection-mode' : ''}${isSelected ? ' selected' : ''}`}
+      className={`message-select-wrap${selectionMode ? ' selection-mode' : ''}${isSelected ? ' selected' : ''}${inlineSearch && isFocused ? ' inline-search-result--active' : ''}`}
+      ref={inlineSearch && isFocused && ['call', 'attachment', 'contact', 'system'].includes(msg.type) ? (element) => element?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }) : undefined}
       onClick={selectionMode ? handleSelect : undefined}
       role={selectionMode ? 'button' : undefined}
       tabIndex={selectionMode ? 0 : undefined}
@@ -77,6 +81,7 @@ const MessageListRow = React.memo(function MessageListRow({
       )}
       <MessageBubble
         msg={msg}
+        isStarred={isStarred}
         isOwn={isOwn}
         isFocused={isFocused}
         isGroup={!!activeConv.isGroup}
@@ -105,6 +110,7 @@ const MessageList = React.memo(function MessageList({
   contacts = [],
   currentUserPhotoURL = null,
   messages,
+  starredMessageIds = [],
   activeConv,
   currentUid,
   chatSearch,
@@ -114,6 +120,7 @@ const MessageList = React.memo(function MessageList({
   loadingMore,
   loadingMsgs,
   showChatSearch,
+  inlineSearch = false,
   msgsAreaRef,
   msgEndRef,
   onLoadMore,
@@ -141,16 +148,19 @@ const MessageList = React.memo(function MessageList({
   }), [currentUserPhotoURL, user.displayName, user.email, user.photoURL]);
   const normalizedChatSearch = chatSearch.trim().toLowerCase();
   const selectedMessageIdSet = useMemo(() => new Set(selectedMessageIds), [selectedMessageIds]);
+  const starredMessageIdSet = useMemo(() => new Set(starredMessageIds), [starredMessageIds]);
   const searchMatches = useMemo(() => {
     if (!normalizedChatSearch) return [];
+    if (inlineSearch) return getConversationSearchMatches(messages, chatSearch);
     return messages.filter((message) => getMessageDisplayText(message).toLowerCase().includes(normalizedChatSearch));
-  }, [messages, normalizedChatSearch]);
+  }, [messages, normalizedChatSearch, inlineSearch, chatSearch]);
 
   const focusedMsgId = useMemo(() => {
     if (jumpToMsgId) return jumpToMsgId;
     if (searchMatches.length === 0) return null;
-    return searchMatches[chatSearchIdx % searchMatches.length]?.id ?? null;
-  }, [searchMatches, chatSearchIdx, jumpToMsgId]);
+    const index = inlineSearch ? Math.min(Math.max(chatSearchIdx, 0), searchMatches.length - 1) : chatSearchIdx % searchMatches.length;
+    return searchMatches[index]?.id ?? null;
+  }, [searchMatches, chatSearchIdx, jumpToMsgId, inlineSearch]);
 
   const items = useMemo(() => {
     if (!activeConv) return [];
@@ -173,6 +183,8 @@ const MessageList = React.memo(function MessageList({
           key={msg._key || msg.id || i}
           msg={msg}
           isFocused={isFocused}
+          isStarred={starredMessageIdSet.has(msg.id)}
+          inlineSearch={inlineSearch}
           activeConv={activeConv}
           currentUid={currentUid}
           contacts={contacts}
@@ -196,9 +208,9 @@ const MessageList = React.memo(function MessageList({
     });
 
     return result;
-  }, [messages, activeConv, currentUid, currentUser, user, contacts, chatSearch, focusedMsgId, selectedMessageIdSet,
+  }, [messages, activeConv, currentUid, currentUser, user, contacts, chatSearch, focusedMsgId, selectedMessageIdSet, starredMessageIdSet,
       onReact, onShowContextMenu, onOpenReactionPicker, reactionPickerMsgId, onCloseReactionPicker,
-      onRetry, onViewContact, onStartAudioCall, onStartVideoCall, selectionMode, onToggleMessageSelection]);
+      onRetry, onViewContact, onStartAudioCall, onStartVideoCall, selectionMode, onToggleMessageSelection, inlineSearch]);
 
   const bgStyle = useMemo(() => {
     if (chatBg?.type === 'photo') return {
@@ -262,7 +274,7 @@ const MessageList = React.memo(function MessageList({
         </div>
       )}
 
-      <div ref={msgEndRef} />
+      <div ref={msgEndRef} className="messages-area-end" aria-hidden="true" />
     </div>
     </div>
   );

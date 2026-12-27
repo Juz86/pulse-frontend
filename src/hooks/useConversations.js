@@ -1149,7 +1149,6 @@ export default function useConversations({
       pendingTempIds.current.add(optimisticMsg.id);
       setMessages(prev => [...prev, optimisticMsg]);
       if (!useV2) savePending(optimisticMsg.id, conv.id, msg);
-      setTimeout(() => { if (msgsAreaRef.current) msgsAreaRef.current.scrollTop = msgsAreaRef.current.scrollHeight; }, 50);
       setConversations(prev => applyConversationSummaryToList(prev, conv.id, optimisticMsg, msg.createdAt));
       const failTimer = setTimeout(() => {
         patchMessageAsFailed(optimisticMsg.id);
@@ -1305,9 +1304,6 @@ export default function useConversations({
     if (isActiveConversation) {
       pendingTempIds.current.add(optimisticMsg.id);
       setMessages(prev => [...prev, optimisticMsg]);
-      setTimeout(() => {
-        if (msgsAreaRef.current) msgsAreaRef.current.scrollTop = msgsAreaRef.current.scrollHeight;
-      }, 50);
     }
     const failTimer = isActiveConversation
       ? setTimeout(() => {

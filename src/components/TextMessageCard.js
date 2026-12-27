@@ -1,5 +1,5 @@
 import React from 'react';
-import { Campaign, Check, CheckDouble, ChevronDown, Clock, ErrorIcon, Lightbulb, Message, Shield, Sparkles } from '../components/Icons';
+import { Campaign, Check, CheckDouble, ChevronDown, Clock, ErrorIcon, Lightbulb, Message, Shield, Sparkles, StarFilled } from '../components/Icons';
 import MessageBubbleActions from './MessageBubbleActions';
 import { formatTime } from '../utils';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
@@ -18,6 +18,7 @@ const FORWARDED_ANNOUNCEMENT_TYPES = {
 export default function TextMessageCard({
   msg,
   isOwn,
+  isStarred = false,
   isFocused,
   renderedContent,
   status,
@@ -37,6 +38,7 @@ export default function TextMessageCard({
 
   const renderStatus = () => (
     <span className="msg-time">
+      {isStarred && <span className="msg-starred-indicator" role="img" aria-label="Gemarkeerd met ster"><StarFilled size={12} aria-hidden="true" /></span>}
       {formatTime(msg.createdAt)}
       {isOwn && status && (
         status.failed

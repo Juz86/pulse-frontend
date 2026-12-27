@@ -5,6 +5,10 @@ import { canEditMessage, ENCRYPTED_EDIT_UNAVAILABLE_MESSAGE } from '../lib/e2ee/
 import { useFeatureFlag } from '../context/FeatureFlagsContext';
 import { Delete, Message, Trash2 } from '../components/Icons';
 import ChatInput from '../components/ChatInput';
+import InlineConversationSearch from '../components/InlineConversationSearch';
+import usePhoneDisplay from '../hooks/usePhoneDisplay';
+import { getConversationSearchMatches } from '../lib/conversationSearch';
+import useScrollNewSentMessage from '../hooks/useScrollNewSentMessage';
 import ChatHeader from '../components/ChatHeader';
 import ConversationSearchPanel from '../components/ConversationSearchPanel';
 import AllStarredMessagesPanel from '../components/AllStarredMessagesPanel';
@@ -144,6 +148,14 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const conversationsRef = useRef([]);
   const audioCtxRef    = useRef(null);
   const chatSearchRef  = useRef(null);
+  const isPhoneDisplay = usePhoneDisplay();
+  const inlineSearch = Boolean(showChatSearch && !showStarredMsgs && isPhoneDisplay);
+  const closeConversationSearch = useCallback(() => {
+    chatSearchRef.current?.blur();
+    setShowChatSearch(false);
+    setChatSearch('');
+    setChatSearchIdx(0);
+  }, []);
   const composerFocusTimerRef = useRef(null);
   const mutedConversationIdsRef = useRef(mutedConversationIds);
 
@@ -297,6 +309,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   function openConversationSearch() {
     setChatSearch('');
     setChatSearchIdx(0);
+    setJumpToMsgId(null);
     setShowStarredMsgs(false);
     setConversationPanelMode('search');
     setShowChatSearch(true);
@@ -471,6 +484,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   // foreground view instead of letting Android close the entire activity.
   const nativeBackSurfaceRef = useRef({
     hasConversation: false,
+    inlineSearch: false,
     pulseAdmin: false,
     pulseSystemChat: false,
     pulseSystemProfile: false,
@@ -480,16 +494,21 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   useEffect(() => {
     nativeBackSurfaceRef.current = {
       hasConversation: Boolean(activeConv?.id),
+      inlineSearch,
       pulseAdmin: showPulseAdmin,
       pulseSystemChat: showPulseSystemChat,
       pulseSystemProfile: showPulseSystemProfile,
     };
-  }, [activeConv?.id, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
+  }, [activeConv?.id, inlineSearch, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
 
   useEffect(() => {
     let mounted = true;
     let listener = null;
     addNativeChatBackListener(() => {
+      if (nativeBackSurfaceRef.current.inlineSearch) {
+        closeConversationSearch();
+        return;
+      }
       const sidebarBack = { handled: false };
       window.dispatchEvent(new CustomEvent('pulse:sidebar-back', { detail: sidebarBack }));
       if (sidebarBack.handled) return;
@@ -518,7 +537,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       listener?.remove?.();
       setNativeChatBackEnabled(false);
     };
-  }, [setActiveConv]);
+  }, [closeConversationSearch, setActiveConv]);
 
   useEffect(() => {
     setNativeChatBackEnabled(Boolean(
@@ -857,6 +876,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     },
     [blockedContacts, messages, user.uid],
   );
+  const inlineSearchMatches = useMemo(() => getConversationSearchMatches(visibleMessages, chatSearch), [visibleMessages, chatSearch]);
+  useScrollNewSentMessage({ conversationId: activeConv?.id, messages: visibleMessages, currentUserId: user.uid, areaRef: msgsAreaRef });
   const handleMessageReaction = useCallback((msgId, emoji) => {
     toggleReaction(msgId, emoji);
   }, [toggleReaction]);
@@ -1334,7 +1355,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         const text = serializeForwardedAnnouncement(announcement);
         if (!text) return;
         setForwardMsg({ text, type: 'text', messageType: 'text', isPulseAnnouncementForward: true });
-      }} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className="chat-main" aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
+      }} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className={`chat-main${inlineSearch ? ' chat-main--inline-search' : ''}`} aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (
           <div className="empty-state" role="status" aria-live="polite" aria-labelledby="chat-empty-title" aria-describedby="chat-empty-description">
             <div className="empty-icon" aria-hidden="true"><Message size={48} /></div>
@@ -1389,11 +1410,12 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
               contacts={contacts}
               currentUserPhotoURL={photoPreview || user.photoURL}
               messages={visibleMessages}
+              starredMessageIds={starredMsgs}
               activeConv={activeConv} currentUid={user.uid}
               chatSearch={chatSearch} chatSearchIdx={chatSearchIdx}
               chatBg={chatBg}
               hasMore={hasMore} loadingMore={loadingMore} loadingMsgs={loadingMsgs}
-              showChatSearch={showChatSearch} msgsAreaRef={msgsAreaRef} msgEndRef={msgEndRef}
+              showChatSearch={showChatSearch && !inlineSearch} inlineSearch={inlineSearch} msgsAreaRef={msgsAreaRef} msgEndRef={msgEndRef}
               typing={typing}
               typingName={typingName}
               onLoadMore={loadMoreMessages}
@@ -1412,7 +1434,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
               selectedMessageIds={selectedMessageIds}
               onToggleMessageSelection={toggleMessageSelection}
             />
-            {(() => {
+            {inlineSearch && <InlineConversationSearch query={chatSearch} setQuery={setChatSearch} index={chatSearchIdx} setIndex={setChatSearchIdx} count={inlineSearchMatches.length} hasMore={hasMore} inputRef={chatSearchRef} onClose={closeConversationSearch} />}
+            {!inlineSearch && (() => {
               const blockedOtherUid = !activeConv.isGroup && getOtherUid(activeConv);
               const isBlockedConv   = blockedOtherUid && blockedContacts.some(c => c.uid === blockedOtherUid);
               const isParentBlocked = blockedOtherUid && parentBlockedUids.includes(blockedOtherUid);
@@ -1465,7 +1488,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         )}
       </main>}
 
-      {activeConv && (showChatSearch || showStarredMsgs) && (
+      {activeConv && !inlineSearch && (showChatSearch || showStarredMsgs) && (
         <ConversationSearchPanel
           activeConv={activeConv}
           messages={messages}

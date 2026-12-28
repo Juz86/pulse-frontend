@@ -269,7 +269,19 @@ const ChatInput = React.memo(function ChatInput({
             onCompositionEnd={() => { composingRef.current = false; }}
           />
           </div>
-          <button type="button" className="send-btn" aria-label={editSubmitting ? 'Bewerking opslaan' : 'Bericht versturen'} onClick={onSend} disabled={!canSend || editSubmitting}><Send size={18} aria-hidden="true" /></button>
+          <button
+            type="button"
+            className="send-btn"
+            aria-label={editSubmitting ? 'Bewerking opslaan' : 'Bericht versturen'}
+            onPointerDown={(event) => {
+              if (document.activeElement === textareaRef.current) event.preventDefault();
+            }}
+            onMouseDown={(event) => {
+              if (document.activeElement === textareaRef.current) event.preventDefault();
+            }}
+            onClick={onSend}
+            disabled={!canSend || editSubmitting}
+          ><Send size={18} aria-hidden="true" /></button>
         </div>
       )}
     </div>

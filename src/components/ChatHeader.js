@@ -34,6 +34,8 @@ const ChatHeader = React.memo(function ChatHeader({
   onStartAudioCall,
   onStartVideoCall,
   onSelectGroupCall,
+  groupCallPicker,
+  groupCallMenu,
   onClearChat,
   onDeleteChat,
 }) {
@@ -133,6 +135,8 @@ const ChatHeader = React.memo(function ChatHeader({
             variant="primary"
             className="chat-header-action-btn chat-header-menu-btn"
             label={activeConv.isGroup ? 'Videobel een groepslid' : `Videobel ${getConvName(activeConv)}`}
+            aria-haspopup={activeConv.isGroup ? 'dialog' : undefined}
+            aria-expanded={activeConv.isGroup ? groupCallPicker?.mediaType === 'video' : undefined}
             title="Videobellen"
             disabled={callLaunchPending || !videoCallingAvailable}
             onClick={activeConv.isGroup ? () => onSelectGroupCall?.('video') : onStartVideoCall}
@@ -142,10 +146,13 @@ const ChatHeader = React.memo(function ChatHeader({
             variant="primary"
             className="chat-header-action-btn chat-header-menu-btn"
             label={activeConv.isGroup ? 'Bel een groepslid' : `Bel ${getConvName(activeConv)}`}
+            aria-haspopup={activeConv.isGroup ? 'dialog' : undefined}
+            aria-expanded={activeConv.isGroup ? groupCallPicker?.mediaType === 'audio' : undefined}
             title="Bellen"
             disabled={callLaunchPending || !audioCallingAvailable}
             onClick={activeConv.isGroup ? () => onSelectGroupCall?.('audio') : onStartAudioCall}
           />
+          {groupCallMenu}
         </div>
       </div>
 

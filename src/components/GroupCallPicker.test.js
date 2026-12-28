@@ -32,4 +32,22 @@ describe('groepslid kiezen voor een individuele oproep', () => {
     node.remove();
     delete window.IS_REACT_ACT_ENVIRONMENT;
   });
+
+  test('sluit buiten de belpil of met Escape, maar niet bij een tik op de belpil', () => {
+    window.IS_REACT_ACT_ENVIRONMENT = true;
+    const node = document.createElement('div');
+    document.body.appendChild(node);
+    const root = createRoot(node);
+    const onClose = jest.fn();
+    act(() => root.render(<div className="call-pill"><button type="button">Bellen</button><GroupCallPicker mediaType="audio" members={[]} onSelect={() => {}} onClose={onClose} /></div>));
+    act(() => node.querySelector('.call-pill button').dispatchEvent(new Event('pointerdown', { bubbles: true })));
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    act(() => root.unmount());
+    node.remove();
+    delete window.IS_REACT_ACT_ENVIRONMENT;
+  });
 });

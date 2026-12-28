@@ -119,14 +119,15 @@ export default function useProfile({ user, activeConv, setActiveConv, setConvers
   }
 
   // ── Profiel opslaan ───────────────────────────────────────────────────────
-  async function saveProfile(e) {
+  async function saveProfile(e, { name = newName, includePhoto = true } = {}) {
     e?.preventDefault();
-    if (!newName.trim()) return;
+    const displayName = name.trim();
+    if (!displayName) return false;
     setProfileLoading(true); setProfileMsg('');
-    const hadPhoto = !!photoFile;
+    const hadPhoto = includePhoto && !!photoFile;
     try {
       let photoURL = localStorage.getItem(`pulse_photo_${user.uid}`) || user.photoURL || null;
-      if (photoFile) {
+      if (hadPhoto) {
         try { await deleteObject(storageRef(storage, `users/${user.uid}/profilePhoto`)); } catch (e) { console.warn('[Pulse] Fout:', e.message); }
         const ref    = storageRef(storage, `users/${user.uid}/profilePhoto`);
         const resized = await resizeImageToBase64(photoFile, 200);
@@ -135,20 +136,21 @@ export default function useProfile({ user, activeConv, setActiveConv, setConvers
         photoURL = await getDownloadURL(ref);
         localStorage.setItem(`pulse_photo_${user.uid}`, photoURL);
       }
-      await fbUpdateProfile(auth.currentUser, { displayName: newName.trim(), photoURL: photoURL || null });
-      if (photoFile) {
+      await fbUpdateProfile(auth.currentUser, { displayName, photoURL: photoURL || null });
+      if (hadPhoto) {
         await updateDoc(doc(db, 'users', user.uid), { photoURL: photoURL || null, avatarOptions: null });
       }
       authFetch(`${BACKEND_URL}/api/users`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: user.uid, displayName: newName.trim(), email: user.email, photoURL: photoURL || '' }),
+        body: JSON.stringify({ uid: user.uid, displayName, email: user.email, photoURL: photoURL || '' }),
       }).catch(e => { console.warn('[Pulse] Fout:', e.message); });
-      socket?.emit('user:updated', { uid: user.uid, displayName: newName.trim(), photoURL: photoURL || '' });
-      setPhotoFile(null);
-      setPhotoPreview(photoURL);
+      socket?.emit('user:updated', { uid: user.uid, displayName, photoURL: photoURL || '' });
+      if (hadPhoto) { setPhotoFile(null); setPhotoPreview(photoURL); }
+      setNewName(displayName);
       setProfileMsg(hadPhoto ? 'Profielfoto opgeslagen!' : 'Opgeslagen!');
-    } catch (err) { setProfileMsg('Fout bij opslaan: ' + (err.message || err.code)); }
+      return true;
+    } catch (err) { setProfileMsg('Fout bij opslaan: ' + (err.message || err.code)); return false; }
     finally { setProfileLoading(false); }
   }
 

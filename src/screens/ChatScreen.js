@@ -6,7 +6,7 @@ import { useFeatureFlag } from '../context/FeatureFlagsContext';
 import { Delete, Message, Trash2 } from '../components/Icons';
 import ChatInput from '../components/ChatInput';
 import InlineConversationSearch from '../components/InlineConversationSearch';
-import usePhoneDisplay from '../hooks/usePhoneDisplay';
+import usePhoneDisplay, { useTabletLandscape } from '../hooks/usePhoneDisplay';
 import { getConversationSearchMatches } from '../lib/conversationSearch';
 import useScrollNewSentMessage from '../hooks/useScrollNewSentMessage';
 import ChatHeader from '../components/ChatHeader';
@@ -151,6 +151,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const audioCtxRef    = useRef(null);
   const chatSearchRef  = useRef(null);
   const isPhoneDisplay = usePhoneDisplay();
+  const isTabletLandscape = useTabletLandscape();
   const inlineSearch = Boolean(showChatSearch && !showStarredMsgs && isPhoneDisplay);
   const closeConversationSearch = useCallback(() => {
     chatSearchRef.current?.blur();
@@ -1141,7 +1142,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   const mainSurfaceOpen = Boolean(activeConv || showPulseSystemChat || showPulseSystemProfile || showPulseAdmin);
 
   return (
-    <div className={`app-screen${mainSurfaceOpen ? ' chat-open' : ''}${browserCallVisible ? ' browser-call-layout-active' : ''}`}>
+    <div className={`app-screen${isTabletLandscape ? ' app-screen--tablet-landscape' : ''}${mainSurfaceOpen ? ' chat-open' : ''}${browserCallVisible ? ' browser-call-layout-active' : ''}`}>
 
       <ChatSidebar
         user={user}
@@ -1368,7 +1369,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       }} /> : showPulseAdmin ? <PulseAdminPanel user={user} onClose={() => setShowPulseAdmin(false)} onPublished={refreshSystemAnnouncements} /> : <main ref={chatMainRef} className={`chat-main${inlineSearch ? ' chat-main--inline-search' : ''}`} aria-label={activeConv ? `Chatvenster voor ${getConvName(activeConv)}` : 'Chatvenster'}>
         {!activeConv ? (
           <div className="empty-state" role="status" aria-live="polite" aria-labelledby="chat-empty-title" aria-describedby="chat-empty-description">
-            <div className="empty-icon" aria-hidden="true"><Message size={48} /></div>
+            <div className="empty-icon" aria-hidden="true"><img src="/logo192.png" alt="" width="48" height="48" /></div>
             <div className="empty-title" id="chat-empty-title">Kies een gesprek</div>
             <p id="chat-empty-description" className="chat-empty-description-inline">
               Of klik op het{' '}
@@ -1407,7 +1408,20 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
               videoCallingAvailable={videoCallingAvailable}
               onStartAudioCall={handleStartAudioCall}
               onStartVideoCall={handleStartVideoCall}
-              onSelectGroupCall={(mediaType) => setGroupCallPicker({ mediaType, conversationId: activeConv.id })}
+              groupCallPicker={groupCallPicker}
+              onSelectGroupCall={(mediaType) => setGroupCallPicker((current) => current?.conversationId === activeConv.id && current.mediaType === mediaType ? null : { mediaType, conversationId: activeConv.id })}
+              groupCallMenu={groupCallPicker && activeConv.isGroup && activeConv.id === groupCallPicker.conversationId ? (
+                <GroupCallPicker
+                  mediaType={groupCallPicker.mediaType}
+                  members={getGroupCallMembers(activeConv, user.uid, contacts, getContactDisplayName)}
+                  onClose={() => setGroupCallPicker(null)}
+                  onSelect={(contact) => {
+                    const { mediaType } = groupCallPicker;
+                    setGroupCallPicker(null);
+                    handleStartCall(contact, mediaType);
+                  }}
+                />
+              ) : null}
             />
             {pinnedMsgs[activeConv?.id] && (
               <div className="pinned-msg-bar" role="status" aria-live="polite">
@@ -1615,19 +1629,6 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         blockedContacts={blockedContacts} parentBlockedUids={parentBlockedUids} unblockContact={unblockContact}
       />
       </Suspense>
-
-      {groupCallPicker && activeConv?.isGroup && activeConv.id === groupCallPicker.conversationId && (
-        <GroupCallPicker
-          mediaType={groupCallPicker.mediaType}
-          members={getGroupCallMembers(activeConv, user.uid, contacts, getContactDisplayName)}
-          onClose={() => setGroupCallPicker(null)}
-          onSelect={(contact) => {
-            const { mediaType } = groupCallPicker;
-            setGroupCallPicker(null);
-            handleStartCall(contact, mediaType);
-          }}
-        />
-      )}
 
       {deleteConfirm && (
         <PulseConfirmSheet

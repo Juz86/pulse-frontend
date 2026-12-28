@@ -10,7 +10,6 @@ export default function PulseConfirmSheet({
   onClose,
   dismissible = true,
   tone = 'default',
-  className = '',
 }) {
   const [isClosing, setIsClosing] = useState(false);
   const [pendingActionIndex, setPendingActionIndex] = useState(null);
@@ -40,7 +39,7 @@ export default function PulseConfirmSheet({
 
   return (
     <div
-      className={`pulse-confirm-backdrop pulse-confirm-backdrop--${tone}${className ? ` ${className}` : ''}${isClosing ? ' is-closing' : ''}`}
+      className={`pulse-confirm-backdrop pulse-confirm-backdrop--${tone}${isClosing ? ' is-closing' : ''}`}
       onClick={(event) => {
         // This sheet can be rendered from a nested sidebar page. Keep its
         // close action local so a click never also closes that underlying page.

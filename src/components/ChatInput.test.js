@@ -65,4 +65,30 @@ describe('chat emoji picker', () => {
     expect(node.querySelector('.composer-emoji-picker')).toBeNull();
     expect(document.activeElement).toBe(toggle);
   });
+
+  test('sending by pointer keeps focus in the message field without blocking the click', () => {
+    const textareaRef = createRef();
+    const onSend = jest.fn();
+    act(() => root.render(<ChatInput
+      text="Hallo" setText={setText} editingMsg={null} setEditingMsg={jest.fn()}
+      replyTo={null} setReplyTo={jest.fn()} mentionSuggestions={[]} setMentionSuggestions={jest.fn()}
+      setMentionSelIdx={jest.fn()} setPendingMentions={jest.fn()} pausedFeatures={{ chat: false }}
+      activeConv={{ id: 'chat' }} user={{ uid: 'user', displayName: 'Gebruiker' }} contacts={[]}
+      textareaRef={textareaRef} activeConvRef={{ current: null }} typingTimerRef={{ current: null }}
+      stopTyping={jest.fn()} onSend={onSend} onFocus={jest.fn()}
+    />));
+    const send = node.querySelector('.send-btn');
+    act(() => textareaRef.current.focus());
+    const press = new MouseEvent('pointerdown', { bubbles: true, cancelable: true });
+    act(() => send.dispatchEvent(press));
+    expect(press.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(textareaRef.current);
+    click(send);
+    expect(onSend).toHaveBeenCalledTimes(1);
+
+    act(() => send.focus());
+    const keyboardFocusPress = new MouseEvent('pointerdown', { bubbles: true, cancelable: true });
+    act(() => send.dispatchEvent(keyboardFocusPress));
+    expect(keyboardFocusPress.defaultPrevented).toBe(false);
+  });
 });

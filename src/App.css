@@ -3808,6 +3808,21 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset;
 }
 .sidebar-top    { position:relative; display:flex; align-items:center; gap:12px; }
+.sidebar-header-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.sidebar-header-profile .avatar-circle.sm { width: 46px; height: 46px; }
+.sidebar-header-profile:focus-visible { outline: 2px solid var(--pulse-page-accent); outline-offset: 3px; }
 .sidebar-header-actions {
   display:flex;
   align-items:center;
@@ -5054,6 +5069,7 @@ html.pulse-keyboard-open .pulse-shared-footer { display: none; }
   border-radius: 17px;
   color: currentColor;
 }
+.sidebar-footer-pulse-icon { display: block; width: 26px; height: 26px; border-radius: 22%; }
 /* De Meer-actie is de primaire toevoegactie in de onderste navigatie en
    gebruikt daarom dezelfde opvallende plusbehandeling als de groepsknop. */
 .sidebar-footer-tab-more .sidebar-footer-tab-icon {
@@ -5281,6 +5297,7 @@ html.pulse-keyboard-open .pulse-shared-footer { display: none; }
   filter:drop-shadow(0 6px 18px rgba(108,99,255,.22));
   animation:float 3s ease-in-out infinite;
 }
+.empty-icon img { display: block; border-radius: 22%; }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
 .empty-title {
   font-family: var(--font-primary); font-size:22px; font-weight:800;
@@ -10224,6 +10241,21 @@ html.pulse-high-contrast .msg-text {
   text-align: center;
 }
 .pulse-confirm-extra { margin: 0 8px 14px; }
+.group-call-picker-menu {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(300px, calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px) - 24px));
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--pulse-page-divider);
+  border-radius: 20px;
+  background: var(--pulse-page-surface);
+  color: var(--pulse-page-text);
+  box-shadow: 0 12px 30px rgba(27, 14, 62, .18);
+}
+.group-call-picker__title { margin: 0 8px 8px; color: var(--pulse-page-text); font-size: 15px; font-weight: 800; }
 .group-call-picker {
   max-height: min(45dvh, 360px);
   overflow-y: auto;
@@ -10247,13 +10279,6 @@ html.pulse-high-contrast .msg-text {
 .group-call-picker__member:focus-visible { outline: 2px solid var(--pulse-page-accent); outline-offset: -2px; }
 .group-call-picker__name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
 .group-call-picker__empty { color: var(--pulse-page-text-muted); text-align: center; }
-@media (prefers-color-scheme: dark) {
-  .group-call-picker-backdrop .pulse-confirm-sheet { background: #211b37; border-color: rgba(235,227,255,.2); }
-  .group-call-picker-backdrop .pulse-confirm-heading h2 { color: #f5f1ff; }
-  .group-call-picker-backdrop .pulse-confirm-description { color: #d3cae5; }
-  .group-call-picker-backdrop .pulse-confirm-handle { background: rgba(235,227,255,.3); }
-  .group-call-picker-backdrop .pulse-confirm-close { background: #342b4c; color: #eee8ff; box-shadow: none; }
-}
 .pulse-confirm-actions {
   overflow: hidden;
   border: 1px solid rgba(122, 96, 199, .12);
@@ -25218,6 +25243,20 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   color: var(--pulse-page-text);
   box-shadow: none;
 }
+.settings-profile-page .contact-profile-nav-btn.settings-header-logout,
+.settings-profile-page .contact-profile-nav-btn.account-header-delete {
+  color: #c2365b;
+  background: #fff0f4;
+  border-color: #f6d9e2;
+}
+@media (prefers-color-scheme: dark) {
+  .settings-profile-page .contact-profile-nav-btn.settings-header-logout,
+  .settings-profile-page .contact-profile-nav-btn.account-header-delete {
+    color: #ff8ead;
+    background: #321d36;
+    border-color: #60334d;
+  }
+}
 .settings-profile-page .contact-profile-close-btn,
 .more-actions-page .contact-profile-close-btn {
   width: 50px;
@@ -25273,6 +25312,31 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
    palette. This deliberately applies to phone and tablet. */
 .settings-profile-page .account-page-section .profile-settings-field-label {
   color: var(--pulse-page-text-muted);
+}
+.account-display-name-section { margin-bottom: 24px; }
+.account-display-name-section .profile-settings-field-label { display: block; }
+.account-display-name-form { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.settings-profile-page .account-display-name-form .form-input { width: auto; min-width: 0; flex: 1 1 0; }
+.account-display-name-action {
+  display: inline-flex;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.account-display-name-action--save { color: #07834c; background: #e4f7ed; }
+.account-display-name-action--cancel { color: #c92750; background: #fff0f4; }
+.account-display-name-action:disabled { opacity: .48; cursor: default; }
+.account-display-name-action:focus-visible { outline: 2px solid var(--pulse-page-accent); outline-offset: 2px; }
+.account-display-name-message { margin: 8px 0 0; color: var(--pulse-page-text-muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .account-display-name-action--save { color: #85e4af; background: #173c2e; }
+  .account-display-name-action--cancel { color: #ff9aaf; background: #442436; }
 }
 .settings-profile-page .account-page-section .form-input {
   min-height: 58px;
@@ -26981,6 +27045,45 @@ html.pulse-keyboard-open .sidebar--settings-open .share-contact-page-list-scroll
 html.pulse-keyboard-open .sidebar--settings-open .parent-dashboard-panel .pd-content--sheet {
   padding-bottom: 16px;
   scroll-padding-bottom: 16px;
+}
+
+/* A landscape tablet stays split when the keyboard reduces the viewport
+   height. The physical screen class avoids treating it as a phone. */
+html.pulse-platform-android.pulse-keyboard-open .app-root:has(.app-screen--tablet-landscape .sidebar--settings-open) {
+  --pulse-android-navigation-right: 0px;
+  --safe-right: env(safe-area-inset-right, 0px);
+  padding-right: 0;
+}
+html.pulse-platform-android.pulse-keyboard-open .app-screen--tablet-landscape:has(.sidebar--settings-open) {
+  --pulse-sidebar-width: clamp(340px, 30%, 400px);
+  --pulse-android-navigation-right: 0px;
+  display: flex;
+  flex-direction: row;
+}
+html.pulse-platform-android.pulse-keyboard-open .app-screen--tablet-landscape:has(.sidebar--settings-open) > .sidebar {
+  position: relative;
+  inset: auto;
+  width: var(--pulse-sidebar-width);
+  min-width: var(--pulse-sidebar-width);
+  max-width: var(--pulse-sidebar-width);
+  flex: 0 0 var(--pulse-sidebar-width);
+  height: 100%;
+  transform: none;
+}
+html.pulse-platform-android.pulse-keyboard-open .app-screen--tablet-landscape:has(.sidebar--settings-open) > .chat-main {
+  position: relative;
+  inset: auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 0;
+  height: 100%;
+  transform: none;
+}
+html.pulse-platform-android.pulse-keyboard-open .app-screen--tablet-landscape .settings-profile-page.profile-page-shell--scroll {
+  right: auto;
+  width: var(--pulse-sidebar-width);
+  max-width: var(--pulse-sidebar-width);
 }
 
 /* In telefoonligstand kan de WebView al onder de statusbalk beginnen.

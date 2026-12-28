@@ -53,4 +53,26 @@ describe('useScrollNewSentMessage', () => {
     render('one', [{ id: 'temp-1', senderId: 'me' }]);
     expect(area.scrollTo).toHaveBeenCalledTimes(1);
   });
+
+  test('realigns after a viewport resize and stops following when the user interacts', () => {
+    jest.useFakeTimers();
+    const listeners = {};
+    area.addEventListener = jest.fn((type, callback) => { listeners[type] = callback; });
+    area.removeEventListener = jest.fn();
+    render('one', []);
+    render('one', [{ id: 'temp-1', senderId: 'me' }]);
+    expect(area.scrollTo).toHaveBeenCalledTimes(1);
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+      jest.advanceTimersByTime(80);
+    });
+    expect(area.scrollTo).toHaveBeenCalledTimes(2);
+    act(() => {
+      listeners.pointerdown();
+      window.dispatchEvent(new Event('resize'));
+      jest.advanceTimersByTime(80);
+    });
+    expect(area.scrollTo).toHaveBeenCalledTimes(2);
+    jest.useRealTimers();
+  });
 });

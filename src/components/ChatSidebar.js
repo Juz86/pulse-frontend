@@ -2,9 +2,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { observeAvailableElements } from './sidebarFooterObserver';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, MagicEdit, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
-import PulseLogo from '../components/PulseLogo';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import UserAvatar from '../components/UserAvatar';
@@ -14,6 +13,8 @@ import { formatConversationListTime, getInitials, HISTORY_RETENTION_OPTIONS, nor
 import { getNativeSystemBarOverlap, resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
 import chatDefaultPattern from '../assets/chatachtergrond.jpeg';
 import usePhoneDisplay from '../hooks/usePhoneDisplay';
+import { revealChatFilter } from './chatFilterScroll';
+import AccountDisplayNameEditor from './AccountDisplayNameEditor';
 
 function SidebarHistorySelect({ ariaLabel, value, options, onChange, disabled = false, style }) {
   const [open, setOpen] = useState(false);
@@ -422,7 +423,6 @@ export default function ChatSidebar({
   const [selectedPrivacyAccountUid, setSelectedPrivacyAccountUid] = useState('parent');
   const [pendingColor, setPendingColor] = useState(null);
   const [pendingPhoto, setPendingPhoto] = useState(null);
-  const [settingsNameEditing, setSettingsNameEditing] = useState(false);
   const [requestsReturnToSettings, setRequestsReturnToSettings] = useState(false);
   const [unblockConfirmContact, setUnblockConfirmContact] = useState(null);
   const [largeTextEnabled, setLargeTextEnabled] = useState(() => localStorage.getItem(`pulse_large_text_${user?.uid || 'guest'}`) === '1');
@@ -575,19 +575,6 @@ export default function ChatSidebar({
   ];
   const settingsDisplayName = user.displayName || user.email?.split('@')[0] || 'Gebruiker';
   const settingsEmail = user.email || '';
-  const settingsNameChanged = Boolean(newName.trim()) && newName.trim() !== settingsDisplayName.trim();
-  useEffect(() => {
-    if (!settingsNameEditing) return undefined;
-    const stopNameEditingOutside = (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('.contact-profile-name-editor, .settings-name-save-header')) return;
-      setNewName?.(settingsDisplayName);
-      setSettingsNameEditing(false);
-    };
-    document.addEventListener('pointerdown', stopNameEditingOutside);
-    return () => document.removeEventListener('pointerdown', stopNameEditingOutside);
-  }, [settingsDisplayName, settingsNameEditing, setNewName]);
   const historySelectStyle = {
     width: '100%',
     minHeight: 48,
@@ -691,49 +678,6 @@ export default function ChatSidebar({
               </div>
             )}
             name={settingsDisplayName}
-            nameEditor={settingsNameEditing ? (
-              <form
-                className="contact-profile-name-editor"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (profileLoading || !settingsNameChanged) return;
-                  saveProfile?.();
-                  setSettingsNameEditing(false);
-                }}
-              >
-                <label className="sr-only" htmlFor="settings-display-name">Weergavenaam</label>
-                <input
-                  id="settings-display-name"
-                  className="form-input contact-profile-name-input"
-                  autoFocus
-                  value={newName}
-                  onChange={(event) => setNewName?.(event.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="contact-profile-name-save"
-                  disabled={profileLoading || !settingsNameChanged}
-                >
-                  Opslaan
-                </button>
-              </form>
-            ) : (
-              <div className="contact-profile-name-row">
-                <div className="contact-profile-name">{settingsDisplayName}</div>
-                <button
-                  type="button"
-                  className="contact-profile-name-edit-trigger"
-                  aria-label="Naam bewerken"
-                  title="Naam bewerken"
-                  onClick={() => {
-                    setNewName?.(settingsDisplayName);
-                    setSettingsNameEditing(true);
-                  }}
-                >
-                  <MagicEdit size={17} aria-hidden="true" />
-                </button>
-              </div>
-            )}
             subtitle={settingsEmail ? <span title={settingsEmail} aria-label={`E-mailadres: ${settingsEmail}`}>{settingsEmail}</span> : null}
             status={(
               <div className="contact-profile-status-row">
@@ -1593,21 +1537,24 @@ export default function ChatSidebar({
       className="chat-side-panel contact-profile-panel settings-profile-page"
       titleId="settings-account-title"
       title="Account"
-      description="Beheer je wachtwoord en je Pulse-account."
+      description="Beheer je weergavenaam, wachtwoord en Pulse-account."
       onBack={() => setProfileTab?.('overview')}
       backLabel="Terug naar instellingen"
-      headerAction={(
-        <button
-          type="button"
-          className="contact-profile-edit-btn contact-profile-close-btn"
-          aria-label="Account sluiten"
-          title="Sluiten"
-          onClick={() => setProfileTab?.('overview')}
-        >
-          <PulseCloseIcon size={22} aria-hidden="true" />
-        </button>
-      )}
+      headerAction={isParent ? (
+        <PulseIconButton
+          Icon={Trash2}
+          className="contact-profile-nav-btn account-header-delete"
+          label="Account verwijderen"
+          title="Account verwijderen"
+          onClick={() => handleDeleteAccount?.()}
+        />
+      ) : null}
     >
+      <AccountDisplayNameEditor
+        currentName={settingsDisplayName}
+        busy={profileLoading}
+        onSave={(name) => saveProfile?.(undefined, { name, includePhoto: false })}
+      />
       {!user.email?.endsWith('@pulse.internal') && (
         <section className="account-page-section">
           <div className="profile-settings-field-label">Wachtwoord wijzigen</div>
@@ -1648,22 +1595,6 @@ export default function ChatSidebar({
             </button>
             {passwordMsg && <div className={`profile-settings-inline-message profile-settings-inline-message--stacked ${passwordMsg.startsWith('Fout') ? 'is-error' : 'is-success'}`}>{passwordMsg}</div>}
           </div>
-        </section>
-      )}
-      {isParent && (
-        <section className="contact-profile-card contact-profile-card-danger account-page-delete-section">
-          <button
-            type="button"
-            className="contact-profile-row-button danger"
-            onClick={() => handleDeleteAccount?.()}
-          >
-            <span className="contact-profile-row-icon" aria-hidden="true"><Trash2 size={18} /></span>
-            <span className="contact-profile-row-copy">
-              <span className="contact-profile-row-title">Account verwijderen</span>
-              <span className="contact-profile-row-subtitle">Verwijder je Pulse-account definitief</span>
-            </span>
-            <ArrowRight size={18} aria-hidden="true" className="contact-profile-row-arrow" />
-          </button>
         </section>
       )}
     </ProfilePageShell>
@@ -3059,6 +2990,7 @@ export default function ChatSidebar({
   const moreFooterActive = moreActionsSheetVisible || addContactSheetVisible || newChatSheetVisible || newGroupSheetVisible;
   const chatsFooterActive = activeTab === 'chats' && !profileFooterActive && !parentFooterActive && !moreFooterActive;
   const callsFooterActive = activeTab === 'calls' && !profileFooterActive && !parentFooterActive && !moreFooterActive;
+  const contactsFooterActive = activeTab === 'contacts' && !profileFooterActive && !parentFooterActive && !moreFooterActive && !requestsFooterActive;
   const chatUnreadCount = Object.values(unreadCounts || {}).reduce((total, count) => total + (Number(count) || 0), 0);
   const contextPanelVisible = contactProfileVisible || groupInfoVisible;
   const closeContextPanel = contactProfileVisible ? onCloseContactProfile : (groupInfoVisible ? onCloseGroupInfo : undefined);
@@ -3073,23 +3005,20 @@ export default function ChatSidebar({
     >
       <button
         type="button"
-        className={`sidebar-footer-tab sidebar-footer-tab-profile${profileFooterActive ? ' active' : ''}`}
-        aria-label={`Open profielinstellingen voor ${user.displayName || user.email?.split('@')[0] || 'gebruiker'}, online`}
+        className={`sidebar-footer-tab${contactsFooterActive ? ' active' : ''}`}
+        aria-label="Contacten"
+        aria-pressed={contactsFooterActive}
         onClick={() => {
-          if (settingsSheetVisible) {
-            setProfileSheetClosing(false);
-            setProfileTab?.('overview');
-            return;
-          }
           closeFooterPanels();
-          onOpenProfile?.();
+          setActiveTab('contacts');
+          if (contextPanelVisible) onShowChatsFromContextPanel?.();
         }}
-        title="Jij"
+        title="Contacten"
       >
-        <span className="sidebar-footer-profile-avatar" aria-hidden="true">
-          <UserAvatar photoURL={photoPreview || user.photoURL} displayName={user.displayName || user.email} className="sm" decorative />
+        <span className="sidebar-footer-tab-icon" aria-hidden="true">
+          <Users size={26} aria-hidden="true" />
         </span>
-        <span className="sidebar-footer-tab-label">Jij</span>
+        <span className="sidebar-footer-tab-label">Contacten</span>
       </button>
 
       <button
@@ -3105,7 +3034,7 @@ export default function ChatSidebar({
       >
         <span className="sidebar-footer-tab-wrap">
           <span className="sidebar-footer-tab-icon" aria-hidden="true">
-            <Message size={26} aria-hidden="true" />
+            <img className="sidebar-footer-pulse-icon" src="/logo192.png" alt="" />
           </span>
           {chatUnreadCount > 0 && <span className="sidebar-footer-tab-count" aria-hidden="true">{chatUnreadCount > 99 ? '99+' : chatUnreadCount}</span>}
         </span>
@@ -3532,28 +3461,16 @@ export default function ChatSidebar({
           {/* Header */}
           <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${sidebarSearchOpen && activeTab === 'contacts' ? ' sidebar-header--contacts-search' : ''}`} ref={sidebarHeaderRef}>
             <div className="sidebar-top">
-              <PulseLogo size={50} textSize={26} color="var(--pulse-home-logo-color, #241b45)" />
+              <button
+                type="button"
+                className="sidebar-header-profile"
+                aria-label={`Open instellingen voor ${user.displayName || user.email?.split('@')[0] || 'gebruiker'}`}
+                title="Instellingen"
+                onClick={() => { closeFooterPanels(); onOpenProfile?.(); }}
+              >
+                <UserAvatar photoURL={photoPreview || user.photoURL} displayName={user.displayName || user.email} className="sm" decorative />
+              </button>
               <div className="sidebar-header-actions">
-                <button
-                  type="button"
-                  className={`sidebar-header-tab${activeTab === 'chats' ? ' active' : ''}`}
-                  aria-label="Chats"
-                  aria-pressed={activeTab === 'chats'}
-                  title="Chats"
-                  onClick={() => { setActiveTab('chats'); setSearchQuery(''); }}
-                >
-                  <Message size={20} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className={`sidebar-header-tab${activeTab === 'contacts' ? ' active' : ''}`}
-                  aria-label="Contacten"
-                  aria-pressed={activeTab === 'contacts'}
-                  title="Contacten"
-                  onClick={() => { setActiveTab('contacts'); setSearchQuery(''); }}
-                >
-                  <Users size={20} aria-hidden="true" />
-                </button>
                 <button
                   type="button"
                   className="sidebar-search-trigger"
@@ -3606,7 +3523,7 @@ export default function ChatSidebar({
                 <button key={f} className={`chat-filter-chip${chatFilter === f ? ' active' : ''}`}
                   type="button"
                   aria-pressed={chatFilter === f}
-                  onClick={() => { setChatFilter(f); setSelectedGroupId(null); }}>
+                  onClick={(event) => { setChatFilter(f); setSelectedGroupId(null); revealChatFilter(event.currentTarget); }}>
                   {f === 'all' ? 'Alles' : f.charAt(0).toUpperCase() + f.slice(1)}
                 </button>
               ))}
@@ -3614,7 +3531,7 @@ export default function ChatSidebar({
                 type="button"
                 className={`chat-filter-chip${chatFilter === 'groepen' ? ' active' : ''}`}
                 aria-pressed={chatFilter === 'groepen'}
-                onClick={() => { setChatFilter('groepen'); setSelectedGroupId(null); }}
+                onClick={(event) => { setChatFilter('groepen'); setSelectedGroupId(null); revealChatFilter(event.currentTarget); }}
               >
                 Groepen {groupConversationCount}
               </button>

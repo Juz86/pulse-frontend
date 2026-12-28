@@ -10,6 +10,7 @@ import usePhoneDisplay from '../hooks/usePhoneDisplay';
 import { getConversationSearchMatches } from '../lib/conversationSearch';
 import useScrollNewSentMessage from '../hooks/useScrollNewSentMessage';
 import ChatHeader from '../components/ChatHeader';
+import GroupCallPicker, { getGroupCallMembers } from '../components/GroupCallPicker';
 import ConversationSearchPanel from '../components/ConversationSearchPanel';
 import AllStarredMessagesPanel from '../components/AllStarredMessagesPanel';
 import PulseAdminPanel from '../components/PulseAdminPanel';
@@ -81,6 +82,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     browserFallback: false,
   });
   const [callLaunchPending, setCallLaunchPending] = useState(false);
+  const [groupCallPicker, setGroupCallPicker] = useState(null);
   const [callHistory, setCallHistory] = useState([]);
   const [callHistoryLoading, setCallHistoryLoading] = useState(false);
   const [callHistoryError, setCallHistoryError] = useState('');
@@ -445,6 +447,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     e2eeV2QaRuntime,
   });
 
+  useEffect(() => { setGroupCallPicker(null); }, [activeConv?.id]);
+
   useEffect(() => {
     if (!activeConv?.id) return undefined;
     const container = chatMainRef.current;
@@ -484,6 +488,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   // foreground view instead of letting Android close the entire activity.
   const nativeBackSurfaceRef = useRef({
     hasConversation: false,
+    groupCallPicker: false,
     inlineSearch: false,
     pulseAdmin: false,
     pulseSystemChat: false,
@@ -494,17 +499,22 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
   useEffect(() => {
     nativeBackSurfaceRef.current = {
       hasConversation: Boolean(activeConv?.id),
+      groupCallPicker: Boolean(groupCallPicker),
       inlineSearch,
       pulseAdmin: showPulseAdmin,
       pulseSystemChat: showPulseSystemChat,
       pulseSystemProfile: showPulseSystemProfile,
     };
-  }, [activeConv?.id, inlineSearch, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
+  }, [activeConv?.id, groupCallPicker, inlineSearch, showPulseAdmin, showPulseSystemChat, showPulseSystemProfile]);
 
   useEffect(() => {
     let mounted = true;
     let listener = null;
     addNativeChatBackListener(() => {
+      if (nativeBackSurfaceRef.current.groupCallPicker) {
+        setGroupCallPicker(null);
+        return;
+      }
       if (nativeBackSurfaceRef.current.inlineSearch) {
         closeConversationSearch();
         return;
@@ -1050,7 +1060,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
       const callTarget = {
         calleeUid,
         displayName: selectedContact ? getContactDisplayName(selectedContact) : getConvName(activeConv),
-        photoURL: selectedContact?.photoURL || getConvPhoto(activeConv),
+        photoURL: selectedContact ? (selectedContact.photoURL || null) : getConvPhoto(activeConv),
       };
       // The capability probe runs asynchronously after this screen mounts. Refresh it
       // at the moment of action so an Android call never falls through to WebRTC.
@@ -1397,6 +1407,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
               videoCallingAvailable={videoCallingAvailable}
               onStartAudioCall={handleStartAudioCall}
               onStartVideoCall={handleStartVideoCall}
+              onSelectGroupCall={(mediaType) => setGroupCallPicker({ mediaType, conversationId: activeConv.id })}
             />
             {pinnedMsgs[activeConv?.id] && (
               <div className="pinned-msg-bar" role="status" aria-live="polite">
@@ -1604,6 +1615,19 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         blockedContacts={blockedContacts} parentBlockedUids={parentBlockedUids} unblockContact={unblockContact}
       />
       </Suspense>
+
+      {groupCallPicker && activeConv?.isGroup && activeConv.id === groupCallPicker.conversationId && (
+        <GroupCallPicker
+          mediaType={groupCallPicker.mediaType}
+          members={getGroupCallMembers(activeConv, user.uid, contacts, getContactDisplayName)}
+          onClose={() => setGroupCallPicker(null)}
+          onSelect={(contact) => {
+            const { mediaType } = groupCallPicker;
+            setGroupCallPicker(null);
+            handleStartCall(contact, mediaType);
+          }}
+        />
+      )}
 
       {deleteConfirm && (
         <PulseConfirmSheet

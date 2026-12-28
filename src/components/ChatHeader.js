@@ -33,6 +33,7 @@ const ChatHeader = React.memo(function ChatHeader({
   videoCallingAvailable = false,
   onStartAudioCall,
   onStartVideoCall,
+  onSelectGroupCall,
   onClearChat,
   onDeleteChat,
 }) {
@@ -127,28 +128,24 @@ const ChatHeader = React.memo(function ChatHeader({
         </div>
 
         <div className="chat-header-actions">
-          {!activeConv.isGroup && (
-            <>
-              <PulseIconButton
-                Icon={Video}
-                variant="primary"
-                className="chat-header-action-btn chat-header-menu-btn"
-                label={`Videobel ${getConvName(activeConv)}`}
-                title="Videobellen"
-                disabled={callLaunchPending || !videoCallingAvailable}
-                onClick={onStartVideoCall}
-              />
-              <PulseIconButton
-                Icon={Phone}
-                variant="primary"
-                className="chat-header-action-btn chat-header-menu-btn"
-                label={`Bel ${getConvName(activeConv)}`}
-                title="Bellen"
-                disabled={callLaunchPending || !audioCallingAvailable}
-                onClick={onStartAudioCall}
-              />
-            </>
-          )}
+          <PulseIconButton
+            Icon={Video}
+            variant="primary"
+            className="chat-header-action-btn chat-header-menu-btn"
+            label={activeConv.isGroup ? 'Videobel een groepslid' : `Videobel ${getConvName(activeConv)}`}
+            title="Videobellen"
+            disabled={callLaunchPending || !videoCallingAvailable}
+            onClick={activeConv.isGroup ? () => onSelectGroupCall?.('video') : onStartVideoCall}
+          />
+          <PulseIconButton
+            Icon={Phone}
+            variant="primary"
+            className="chat-header-action-btn chat-header-menu-btn"
+            label={activeConv.isGroup ? 'Bel een groepslid' : `Bel ${getConvName(activeConv)}`}
+            title="Bellen"
+            disabled={callLaunchPending || !audioCallingAvailable}
+            onClick={activeConv.isGroup ? () => onSelectGroupCall?.('audio') : onStartAudioCall}
+          />
         </div>
       </div>
 

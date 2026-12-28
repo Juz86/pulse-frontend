@@ -24861,6 +24861,21 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   color: var(--pulse-page-text);
 }
 
+.group-info-panel .group-info-name-row,
+.group-info-panel .group-info-name-editor {
+  min-height: 36px;
+}
+.group-info-panel .group-info-name-edit .form-input {
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 0;
+}
+.group-info-panel .group-info-name-save:disabled,
+.group-info-panel .group-info-name-editor .contact-profile-name-save:disabled {
+  opacity: .48;
+  cursor: default;
+}
+
 /* De profiel-footer zweeft met dezelfde marge boven de Android-inset. Zo
    wordt de laatste groepsoptie niet door de balk weggedrukt en ontstaat er
    geen aparte donkere onderzone. */
@@ -25332,6 +25347,9 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   color: var(--pulse-page-accent);
 }
 .settings-profile-page .contact-profile-name-input.form-input {
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 0;
   border: 1px solid var(--pulse-page-divider);
   background: var(--pulse-page-surface-muted);
   color: var(--pulse-page-text);
@@ -25346,6 +25364,14 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   border-color: transparent;
   background: linear-gradient(135deg, #7548f5, #9c69ff);
   color: #fff;
+}
+.settings-profile-page .contact-profile-name-row,
+.settings-profile-page .contact-profile-name-editor {
+  min-height: 36px;
+}
+.settings-profile-page .contact-profile-name-save:disabled {
+  opacity: .48;
+  cursor: default;
 }
 .settings-profile-page .contact-profile-row-button--pulse-admin {
   background: linear-gradient(90deg, #eee8ff, #f7f3ff) !important;
@@ -26090,6 +26116,39 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   box-shadow: none;
 }
 
+/* Houd de naamrij even hoog tijdens het bewerken van een contact. */
+.contact-profile-page-panel .contact-profile-name-row,
+.contact-profile-page-panel .contact-profile-name-editor {
+  min-height: 36px;
+}
+.contact-profile-page-panel .contact-profile-name-input--hero {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: 36px;
+  flex: 1 1 auto;
+  padding: 0 12px;
+  border: 1px solid var(--pulse-page-divider);
+  background: var(--pulse-page-surface-muted);
+  color: var(--pulse-page-text);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: none;
+}
+.contact-profile-page-panel .contact-profile-name-input--hero:focus {
+  border-color: var(--pulse-page-accent);
+  box-shadow: 0 0 0 3px rgba(117,72,245,.16);
+}
+.contact-profile-page-panel .contact-profile-name-save {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7548f5, #9c69ff);
+  color: #fff;
+}
+.contact-profile-page-panel .contact-profile-name-save:disabled {
+  opacity: .48;
+  cursor: default;
+}
+
 .contact-profile-page-panel .contact-profile-row-arrow {
   color: var(--pulse-page-text-muted);
 }
@@ -26570,6 +26629,18 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
   left: 18px;
 }
 
+/* Brede telefoons in ligstand mogen niet de hogere Android-tabletkop erven. */
+@media (orientation: landscape) {
+  html.pulse-platform-android .sidebar--phone > .sidebar-header.sidebar-header--search-open {
+    height: calc(60px + var(--pulse-native-status-top-overlap, 0px));
+    min-height: calc(60px + var(--pulse-native-status-top-overlap, 0px));
+    padding: calc(var(--pulse-native-status-top-overlap, 0px) + 5px) 18px 5px;
+  }
+  html.pulse-platform-android .sidebar--phone .sidebar-header--search-open .sidebar-search-window {
+    inset: calc(var(--pulse-native-status-top-overlap, 0px) + 5px) 18px 5px;
+  }
+}
+
 /* In de contactzoeker loopt de lijst direct onder de kop door. */
 @media (max-width: 767px), (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 520px) {
   .sidebar--light-home > .sidebar-header--contacts-search {
@@ -27022,7 +27093,7 @@ html.pulse-keyboard-open .sidebar--settings-open .parent-dashboard-panel .pd-con
   min-height: 64px;
   box-sizing: border-box;
   padding: 8px max(12px, var(--safe-right)) calc(var(--pulse-chat-navigation-overlap, 0px) + 8px) max(12px, var(--safe-left));
-  background: transparent;
+  background: #f8f7f5;
 }
 .conversation-inline-search__buttons { display: flex; overflow: hidden; flex: 0 0 auto; border: 1px solid rgba(128, 128, 128, .35); border-radius: 999px; background: rgba(251, 250, 255, .86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .conversation-inline-search__buttons button { width: 48px; height: 44px; border: 0; background: transparent; }
@@ -27043,6 +27114,7 @@ html.pulse-keyboard-open .sidebar--settings-open .parent-dashboard-panel .pd-con
 .chat-main--inline-search .inline-search-result--active .msg-contact-card { outline: 2px solid #f59e0b; outline-offset: 2px; }
 html.pulse-keyboard-open .conversation-inline-search__navigation { padding-bottom: 8px; }
 @media (prefers-color-scheme: dark) {
+  .conversation-inline-search__navigation { background: #1c1830; }
   .conversation-inline-search__field,
   .conversation-inline-search__close,
   .conversation-inline-search__buttons { color: #f5f1ff; background: rgba(42, 36, 70, .88); border-color: rgba(235, 227, 255, .20); }

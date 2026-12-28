@@ -3,6 +3,7 @@ import { ChevronDown, Search, XIcon } from './Icons';
 
 export default function InlineConversationSearch({ query, setQuery, index, setIndex, count, hasMore, inputRef, onClose }) {
   const headerRef = useRef(null);
+  const fieldRef = useRef(null);
   const navigationRef = useRef(null);
   const current = count ? Math.min(Math.max(index, 0), count - 1) : 0;
 
@@ -30,25 +31,32 @@ export default function InlineConversationSearch({ query, setQuery, index, setIn
 
   useEffect(() => {
     inputRef.current?.focus();
+    const onPointerDown = (event) => {
+      if (fieldRef.current?.contains(event.target) || navigationRef.current?.contains(event.target)) return;
+      onClose();
+    };
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       onClose();
     };
+    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown, true);
-    return () => document.removeEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
   }, [inputRef, onClose]);
 
   return <>
     <div className="conversation-inline-search__header" ref={headerRef} role="search" aria-label="Zoeken in gesprek">
-      <div className="conversation-inline-search__field">
+      <div className="conversation-inline-search__field" ref={fieldRef}>
         <Search size={22} aria-hidden="true" />
         <input ref={inputRef} type="text" value={query} aria-label="Zoeken in gesprek" aria-controls="chat-messages-log" placeholder="Zoeken" onChange={(event) => { setQuery(event.target.value); setIndex(0); }} onKeyDown={(event) => {
           if (event.key === 'Enter' && count) { event.preventDefault(); setIndex(event.shiftKey ? Math.max(0, current - 1) : Math.min(count - 1, current + 1)); }
         }} />
         {query && <button type="button" className="conversation-inline-search__clear" aria-label="Zoekterm wissen" onClick={() => { setQuery(''); setIndex(0); inputRef.current?.focus(); }}><XIcon size={18} aria-hidden="true" /></button>}
       </div>
-      <button type="button" className="conversation-inline-search__close" aria-label="Zoeken sluiten" onClick={onClose}><XIcon size={24} aria-hidden="true" /></button>
     </div>
     <div className="conversation-inline-search__navigation" ref={navigationRef}>
       <div className="conversation-inline-search__buttons">

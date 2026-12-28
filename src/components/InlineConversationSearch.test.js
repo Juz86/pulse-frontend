@@ -50,9 +50,13 @@ describe('inline conversation search', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  test('the close button returns control to the conversation', () => {
+  test('a tap outside the search controls closes search, while the controls remain usable', () => {
     act(() => root.render(<Harness onClose={onClose} />));
-    click(button('Zoeken sluiten'));
+    expect(button('Zoeken sluiten')).toBeNull();
+    act(() => node.querySelector('input').dispatchEvent(new Event('pointerdown', { bubbles: true })));
+    act(() => button('Ouder resultaat').dispatchEvent(new Event('pointerdown', { bubbles: true })));
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => node.querySelector('.chat-main').dispatchEvent(new Event('pointerdown', { bubbles: true })));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

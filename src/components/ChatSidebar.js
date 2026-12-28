@@ -13,6 +13,7 @@ import ParentDashboard from '../screens/ParentDashboard';
 import { formatConversationListTime, getInitials, HISTORY_RETENTION_OPTIONS, normalizeHistoryRules } from '../utils';
 import { getNativeSystemBarOverlap, resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
 import chatDefaultPattern from '../assets/chatachtergrond.jpeg';
+import usePhoneDisplay from '../hooks/usePhoneDisplay';
 
 function SidebarHistorySelect({ ariaLabel, value, options, onChange, disabled = false, style }) {
   const [open, setOpen] = useState(false);
@@ -383,6 +384,7 @@ export default function ChatSidebar({
   onStartVideoCall,
   onNativeBackAvailabilityChange,
 }) {
+  const isPhoneDisplay = usePhoneDisplay();
   const sidebarRef = useRef(null);
   const sidebarHeaderRef = useRef(null);
   const sidebarFooterRef = useRef(null);
@@ -573,6 +575,7 @@ export default function ChatSidebar({
   ];
   const settingsDisplayName = user.displayName || user.email?.split('@')[0] || 'Gebruiker';
   const settingsEmail = user.email || '';
+  const settingsNameChanged = Boolean(newName.trim()) && newName.trim() !== settingsDisplayName.trim();
   useEffect(() => {
     if (!settingsNameEditing) return undefined;
     const stopNameEditingOutside = (event) => {
@@ -693,6 +696,7 @@ export default function ChatSidebar({
                 className="contact-profile-name-editor"
                 onSubmit={(event) => {
                   event.preventDefault();
+                  if (profileLoading || !settingsNameChanged) return;
                   saveProfile?.();
                   setSettingsNameEditing(false);
                 }}
@@ -701,13 +705,14 @@ export default function ChatSidebar({
                 <input
                   id="settings-display-name"
                   className="form-input contact-profile-name-input"
+                  autoFocus
                   value={newName}
                   onChange={(event) => setNewName?.(event.target.value)}
                 />
                 <button
                   type="submit"
                   className="contact-profile-name-save"
-                  disabled={profileLoading}
+                  disabled={profileLoading || !settingsNameChanged}
                 >
                   Opslaan
                 </button>
@@ -721,7 +726,7 @@ export default function ChatSidebar({
                   aria-label="Naam bewerken"
                   title="Naam bewerken"
                   onClick={() => {
-                    setNewName?.(newName || settingsDisplayName);
+                    setNewName?.(settingsDisplayName);
                     setSettingsNameEditing(true);
                   }}
                 >
@@ -3521,7 +3526,7 @@ export default function ChatSidebar({
             : dismissMoreActionsSheet;
 
   return (
-    <aside className={`sidebar${!isSidebarPageMode ? ' sidebar--light-home' : ''}${chatsFooterActive && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode ? ' sidebar--chats-glass' : ''}${moreActionsMenuOpen ? ' sidebar--more-actions-open' : ''}${isSidebarPageMode ? ' sidebar--settings-open' : ''}`} ref={sidebarRef} onClick={() => { setConvMenu(null); setContactMenu(null); }}>
+    <aside className={`sidebar${isPhoneDisplay ? ' sidebar--phone' : ''}${!isSidebarPageMode ? ' sidebar--light-home' : ''}${chatsFooterActive && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode ? ' sidebar--chats-glass' : ''}${moreActionsMenuOpen ? ' sidebar--more-actions-open' : ''}${isSidebarPageMode ? ' sidebar--settings-open' : ''}`} ref={sidebarRef} onClick={() => { setConvMenu(null); setContactMenu(null); }}>
       {!isSidebarPageMode && (
         <>
           {/* Header */}

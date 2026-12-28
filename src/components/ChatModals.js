@@ -138,6 +138,7 @@ export default function ChatModals({
   const [selectedGroupMemberUids, setSelectedGroupMemberUids] = useState([]);
   const [editingGroupName, setEditingGroupName] = useState(false);
   const [groupNameDraft, setGroupNameDraft] = useState('');
+  const groupNameOriginalRef = useRef('');
   const [showAdminPicker, setShowAdminPicker] = useState(false);
   const [groupMemberAction, setGroupMemberAction] = useState(null);
   const [confirmCheckboxChecked, setConfirmCheckboxChecked] = useState(false);
@@ -196,12 +197,13 @@ export default function ChatModals({
 
   function editOrSaveGroupName() {
     if (!editingGroupName) {
-      setGroupNameDraft(getConvName(activeConv));
+      groupNameOriginalRef.current = getConvName(activeConv) || '';
+      setGroupNameDraft(groupNameOriginalRef.current);
       setEditingGroupName(true);
       return;
     }
-    if (!groupNameDraft.trim()) return;
-    renameGroup?.(groupNameDraft);
+    if (!groupNameDraft.trim() || groupNameDraft.trim() === groupNameOriginalRef.current.trim()) return;
+    renameGroup?.(groupNameDraft.trim());
     setEditingGroupName(false);
   }
   useEffect(() => {
@@ -985,6 +987,7 @@ export default function ChatModals({
         const relationLabel = targetConv?.id ? convLabels[targetConv.id] : targetContact.relation;
         const displayedRelationLabel = pendingProfileRelation === undefined ? relationLabel : pendingProfileRelation;
         const hasPendingProfileChanges = editingContactProfileName || pendingProfileRelation !== undefined;
+        const contactNameChanged = Boolean(renameValue.trim()) && renameValue.trim() !== contactProfileOriginalNameRef.current.trim();
         const saveContactProfileChanges = () => {
           if (editingContactProfileName) {
             const updatedName = renameValue.trim();
@@ -1047,11 +1050,13 @@ export default function ChatModals({
                       className="contact-profile-name-editor"
                       onSubmit={(event) => {
                         event.preventDefault();
+                        if (!contactNameChanged) return;
                         saveContactProfileChanges();
                       }}
                     >
                       <input
                         className="contact-profile-name contact-profile-name-input contact-profile-name-input--hero"
+                        autoFocus
                         value={renameValue}
                         onChange={e => setRenameValue(e.target.value)}
                         aria-label="Naam contactpersoon"
@@ -1059,7 +1064,7 @@ export default function ChatModals({
                       <button
                         type="submit"
                         className="contact-profile-name-save"
-                        disabled={!renameValue.trim()}
+                        disabled={!contactNameChanged}
                       >
                         Opslaan
                       </button>
@@ -1453,6 +1458,7 @@ export default function ChatModals({
                       ? (user.displayName || user.email || memberId)
                       : ((contact ? getContactDisplayName(contact) : null) || contact?.displayName || activeConv.memberNames?.[memberId] || memberId);
                     const email = isMe ? user.email : (contact?.email || activeConv.memberEmails?.[memberId] || '');
+                    const photo = isMe ? (photoPreview || user.photoURL || null) : (contact?.photoURL || null);
                     const isMemberAdmin = isGroupAdmin(activeConv, memberId);
                     const canOpenMemberActions = !isMe;
                     const canManageMember = isGroupInfoAdmin && !isMemberAdmin;
@@ -1472,7 +1478,7 @@ export default function ChatModals({
                         tabIndex={canOpenMemberActions ? 0 : undefined}
                       >
                         <div className="avatar-wrap">
-                          <UserAvatar photoURL={contact?.photoURL || null} displayName={name} className="sm" decorative />
+                          <UserAvatar photoURL={photo} displayName={name} className="sm" decorative />
                         </div>
                         <div>
                           <div className="conv-name">{name}{isMe ? ' (jij)' : ''}{isMemberAdmin && <span className="admin-badge"><AdminIcon size={11} aria-hidden="true" /> Beheerder</span>}</div>
@@ -1681,20 +1687,19 @@ export default function ChatModals({
                   )}
                   <div className="group-info-hero-copy">
                   {editingGroupName ? (
-                    <div className="contact-profile-name-editor group-info-name-editor">
+                    <form className="contact-profile-name-editor group-info-name-editor" onSubmit={(event) => { event.preventDefault(); editOrSaveGroupName(); }}>
                       <label className="group-info-name-edit" htmlFor="group-name-edit">
                         <span className="sr-only">Groepsnaam</span>
-                        <input id="group-name-edit" className="form-input contact-profile-name-input" value={groupNameDraft} onChange={(event) => setGroupNameDraft(event.target.value)} maxLength={50} />
+                        <input id="group-name-edit" className="form-input contact-profile-name-input" autoFocus value={groupNameDraft} onChange={(event) => setGroupNameDraft(event.target.value)} maxLength={50} />
                       </label>
                       <button
-                        type="button"
+                        type="submit"
                         className="contact-profile-name-save"
-                        onClick={editOrSaveGroupName}
-                        disabled={!groupNameDraft.trim()}
+                        disabled={!groupNameDraft.trim() || groupNameDraft.trim() === groupNameOriginalRef.current.trim()}
                       >
                         Opslaan
                       </button>
-                    </div>
+                    </form>
                   ) : (
                     <div className="group-info-name-row">
                       <h2 id="group-info-title" className="group-info-title">{getConvName(activeConv)}</h2>
@@ -1749,7 +1754,7 @@ export default function ChatModals({
                         : ((memberContact ? getContactDisplayName(memberContact) : null) || memberContact?.displayName || activeConv.memberNames?.[memberId] || memberId);
                       const isOnline  = onlineUsers.has(memberId);
                       const isMemberAdmin = isGroupAdmin(activeConv, memberId);
-                      const photo     = memberContact?.photoURL || null;
+                      const photo     = isMe ? (photoPreview || user.photoURL || null) : (memberContact?.photoURL || null);
                       const email     = isMe ? user.email : (memberContact?.email || activeConv.memberEmails?.[memberId] || '');
                       const canOpenMemberActions = !isMe;
                       const canManageMember = isAdmin && !isMemberAdmin;

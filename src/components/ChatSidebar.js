@@ -2,9 +2,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { observeAvailableElements } from './sidebarFooterObserver';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, ChatDots, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
+import PulseLogo from './PulseLogo';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import UserAvatar from '../components/UserAvatar';
 import ConversationList from './ConversationList';
@@ -3034,7 +3035,7 @@ export default function ChatSidebar({
       >
         <span className="sidebar-footer-tab-wrap">
           <span className="sidebar-footer-tab-icon" aria-hidden="true">
-            <img className="sidebar-footer-pulse-icon" src="/logo192.png" alt="" />
+            <ChatDots size={26} aria-hidden="true" />
           </span>
           {chatUnreadCount > 0 && <span className="sidebar-footer-tab-count" aria-hidden="true">{chatUnreadCount > 99 ? '99+' : chatUnreadCount}</span>}
         </span>
@@ -3142,39 +3143,23 @@ export default function ChatSidebar({
       <div className="sidebar-footer-tab-slot" ref={moreActionsMenuRef}>
         <button
           type="button"
-          className={`sidebar-footer-tab sidebar-footer-tab-more${moreFooterActive ? ' active' : ''}`}
-          aria-label="Meer acties"
-          aria-expanded={moreActionsSheetVisible}
+          className={`sidebar-footer-tab sidebar-footer-tab-profile${profileFooterActive ? ' active' : ''}`}
+          aria-label={`Open profielinstellingen voor ${user.displayName || user.email?.split('@')[0] || 'gebruiker'}`}
           onClick={() => {
-            if (moreActionsSheetVisible) {
-              dismissMoreActionsSheet();
-              return;
-            }
-            // Ook de omgekeerde richting is een directe paginawissel. Zo
-            // opent Meer vanuit Ouderportaal altijd Meer opties, zonder een
-            // history-terugstap die de gebruiker op Chats laat belanden.
-            if (parentPortalPageVisible) {
-              setParentPortalSheetClosing(false);
-              setShowParentDashboard?.(false);
-              setParentPortalView('menu');
-              setMoreActionsMenuClosing(false);
-              setMoreActionsMenuOpen(true);
+            if (settingsSheetVisible) {
+              setProfileSheetClosing(false);
+              setProfileTab?.('overview');
               return;
             }
             closeFooterPanels();
-            if (moreActionsCloseTimeoutRef.current) {
-              window.clearTimeout(moreActionsCloseTimeoutRef.current);
-              moreActionsCloseTimeoutRef.current = null;
-            }
-            setMoreActionsMenuClosing(false);
-            setMoreActionsMenuOpen(true);
+            onOpenProfile?.();
           }}
-          title="Meer acties"
+          title="Jij"
         >
-          <span className="sidebar-footer-tab-icon" aria-hidden="true">
-            <Plus size={22} aria-hidden="true" />
+          <span className="sidebar-footer-profile-avatar" aria-hidden="true">
+            <UserAvatar photoURL={photoPreview || user.photoURL} displayName={user.displayName || user.email} className="sm" decorative />
           </span>
-          <span className="sidebar-footer-tab-label">Meer</span>
+          <span className="sidebar-footer-tab-label">Jij</span>
         </button>
       </div>
     </div>
@@ -3461,15 +3446,7 @@ export default function ChatSidebar({
           {/* Header */}
           <div className={`sidebar-header${sidebarSearchOpen ? ' sidebar-header--search-open' : ''}${sidebarSearchOpen && activeTab === 'contacts' ? ' sidebar-header--contacts-search' : ''}`} ref={sidebarHeaderRef}>
             <div className="sidebar-top">
-              <button
-                type="button"
-                className="sidebar-header-profile"
-                aria-label={`Open instellingen voor ${user.displayName || user.email?.split('@')[0] || 'gebruiker'}`}
-                title="Instellingen"
-                onClick={() => { closeFooterPanels(); onOpenProfile?.(); }}
-              >
-                <UserAvatar photoURL={photoPreview || user.photoURL} displayName={user.displayName || user.email} className="sm" decorative />
-              </button>
+              <PulseLogo size={50} textSize={26} color="var(--pulse-home-logo-color, #241b45)" />
               <div className="sidebar-header-actions">
                 <button
                   type="button"
@@ -3483,6 +3460,24 @@ export default function ChatSidebar({
                   onClick={() => setSidebarSearchOpen(true)}
                 >
                   <Search size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="sidebar-header-tab sidebar-header-more active"
+                  aria-label="Meer acties"
+                  aria-expanded={moreActionsSheetVisible}
+                  title="Meer acties"
+                  onClick={() => {
+                    closeFooterPanels();
+                    if (moreActionsCloseTimeoutRef.current) {
+                      window.clearTimeout(moreActionsCloseTimeoutRef.current);
+                      moreActionsCloseTimeoutRef.current = null;
+                    }
+                    setMoreActionsMenuClosing(false);
+                    setMoreActionsMenuOpen(true);
+                  }}
+                >
+                  <Plus size={22} aria-hidden="true" />
                 </button>
               </div>
               {sidebarSearchOpen && (

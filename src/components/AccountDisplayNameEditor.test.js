@@ -51,6 +51,20 @@ describe('weergavenaam op Account', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  test('behoudt de scrollpositie tijdens het openen van het toetsenbord', () => {
+    jest.useFakeTimers();
+    node.className = 'profile-page-scroll-content';
+    node.scrollTop = 90;
+    act(() => node.querySelector('input').focus());
+    node.scrollTop = 145;
+    act(() => jest.advanceTimersByTime(700));
+    expect(node.scrollTop).toBe(90);
+    node.scrollTop = 160;
+    act(() => jest.advanceTimersByTime(700));
+    expect(node.scrollTop).toBe(160);
+    jest.useRealTimers();
+  });
+
   test('laat de invoer staan wanneer opslaan mislukt', async () => {
     onSave.mockResolvedValue(false);
     setInput('Andere naam');

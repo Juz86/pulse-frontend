@@ -17,6 +17,7 @@ export { MdMicOff        as MicOff }        from 'react-icons/md';
 export { MdVolumeUp      as Speaker }       from 'react-icons/md';
 export { MdSearch        as Search }        from 'react-icons/md';
 export { MdChat          as Message }       from 'react-icons/md';
+export { BiMessageRoundedDots as ChatDots } from 'react-icons/bi';
 export { MdGroup         as Users }         from 'react-icons/md';
 export { MdPerson        as User }          from 'react-icons/md';
 export { MdPersonAdd     as UserPlus }      from 'react-icons/md';

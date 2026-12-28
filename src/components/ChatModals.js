@@ -1064,9 +1064,11 @@ export default function ChatModals({
                       <button
                         type="submit"
                         className="contact-profile-name-save"
+                        aria-label="Naam contactpersoon opslaan"
+                        title="Opslaan"
                         disabled={!contactNameChanged}
                       >
-                        Opslaan
+                        <Check size={21} aria-hidden="true" />
                       </button>
                     </form>
                   ) : null}

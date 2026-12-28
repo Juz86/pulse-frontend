@@ -3808,21 +3808,6 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset;
 }
 .sidebar-top    { position:relative; display:flex; align-items:center; gap:12px; }
-.sidebar-header-profile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 50px;
-  width: 50px;
-  height: 50px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-.sidebar-header-profile .avatar-circle.sm { width: 46px; height: 46px; }
-.sidebar-header-profile:focus-visible { outline: 2px solid var(--pulse-page-accent); outline-offset: 3px; }
 .sidebar-header-actions {
   display:flex;
   align-items:center;
@@ -5069,7 +5054,6 @@ html.pulse-keyboard-open .pulse-shared-footer { display: none; }
   border-radius: 17px;
   color: currentColor;
 }
-.sidebar-footer-pulse-icon { display: block; width: 26px; height: 26px; border-radius: 22%; }
 /* De Meer-actie is de primaire toevoegactie in de onderste navigatie en
    gebruikt daarom dezelfde opvallende plusbehandeling als de groepsknop. */
 .sidebar-footer-tab-more .sidebar-footer-tab-icon {
@@ -21839,9 +21823,10 @@ html.pulse-high-contrast .msg-text {
   stroke-width: 2.2;
 }
 
-/* Het gevulde uitlogicoon heeft geen SVG-rand nodig; die tekent anders
+/* Gevulde actie-iconen hebben geen SVG-rand nodig: die tekent anders
    een vierkant rond de transparante achtergrond van het icoon. */
-.settings-profile-page .settings-header-logout svg {
+.settings-profile-page .settings-header-logout svg,
+.settings-profile-page .account-header-delete svg {
   stroke: none;
 }
 
@@ -25355,7 +25340,9 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
 }
 .settings-profile-page .account-page-section .form-input:focus {
   border-color: var(--pulse-page-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pulse-page-accent) 18%, transparent);
+  /* Keep the focus indicator inside the field so the scroll container
+     cannot clip its edge. */
+  box-shadow: inset 0 0 0 2px var(--pulse-page-accent);
 }
 .settings-profile-page .account-page-section .profile-account-password-toggle {
   color: var(--pulse-page-text-muted);
@@ -26234,13 +26221,27 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   box-shadow: 0 0 0 3px rgba(117,72,245,.16);
 }
 .contact-profile-page-panel .contact-profile-name-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
   border-color: transparent;
-  background: linear-gradient(135deg, #7548f5, #9c69ff);
-  color: #fff;
+  background: #e4f7ed;
+  color: #07834c;
 }
 .contact-profile-page-panel .contact-profile-name-save:disabled {
   opacity: .48;
   cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  .contact-profile-page-panel .contact-profile-name-save {
+    background: #173c2e;
+    color: #85e4af;
+  }
 }
 
 .contact-profile-page-panel .contact-profile-row-arrow {

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, XIcon } from './Icons';
 
 export default function AccountDisplayNameEditor({ currentName, busy, onSave }) {
@@ -6,9 +6,45 @@ export default function AccountDisplayNameEditor({ currentName, busy, onSave }) 
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const inputRef = useRef(null);
+  const sectionRef = useRef(null);
+  const focusTimerRef = useRef(null);
+  const restoreFocusScrollRef = useRef(null);
+  const focusScrollPositionRef = useRef(null);
   const normalized = draft.trim();
   const hasChanges = Boolean(normalized) && normalized !== currentName.trim();
   const canSave = hasChanges && !busy && !saving;
+
+  useEffect(() => () => {
+    window.clearTimeout(focusTimerRef.current);
+    window.visualViewport?.removeEventListener('resize', restoreFocusScrollRef.current);
+  }, []);
+
+  const rememberFocusScroll = () => {
+    const scrollArea = sectionRef.current?.closest('.profile-page-scroll-content');
+    focusScrollPositionRef.current = scrollArea ? scrollArea.scrollTop : null;
+  };
+
+  const handleFocus = () => {
+    window.clearTimeout(focusTimerRef.current);
+    window.visualViewport?.removeEventListener('resize', restoreFocusScrollRef.current);
+    const scrollArea = sectionRef.current?.closest('.profile-page-scroll-content');
+    if (!scrollArea) return;
+    const initialScroll = focusScrollPositionRef.current ?? scrollArea.scrollTop;
+    focusScrollPositionRef.current = null;
+    const restoreScroll = () => {
+      if (document.activeElement === inputRef.current) scrollArea.scrollTop = initialScroll;
+    };
+    restoreFocusScrollRef.current = restoreScroll;
+    window.visualViewport?.addEventListener('resize', restoreScroll);
+    restoreScroll();
+    // Keep the existing position while Android animates the keyboard, then
+    // release it so the page remains normally scrollable.
+    focusTimerRef.current = window.setTimeout(() => {
+      restoreScroll();
+      window.visualViewport?.removeEventListener('resize', restoreScroll);
+      restoreFocusScrollRef.current = null;
+    }, 700);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -32,7 +68,7 @@ export default function AccountDisplayNameEditor({ currentName, busy, onSave }) 
   };
 
   return (
-    <section className="account-page-section account-display-name-section">
+    <section ref={sectionRef} className="account-page-section account-display-name-section">
       <label className="profile-settings-field-label" htmlFor="account-display-name">Weergavenaam wijzigen</label>
       <form className="account-display-name-form" onSubmit={submit}>
         <input
@@ -42,6 +78,8 @@ export default function AccountDisplayNameEditor({ currentName, busy, onSave }) 
           type="text"
           placeholder={currentName}
           value={draft}
+          onPointerDown={rememberFocusScroll}
+          onFocus={handleFocus}
           onChange={(event) => { setDraft(event.target.value); setMessage(''); }}
           disabled={busy || saving}
           autoComplete="name"

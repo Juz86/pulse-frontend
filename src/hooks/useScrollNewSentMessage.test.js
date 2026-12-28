@@ -75,4 +75,37 @@ describe('useScrollNewSentMessage', () => {
     expect(area.scrollTo).toHaveBeenCalledTimes(2);
     jest.useRealTimers();
   });
+
+  test('keeps the newest message visible when the keyboard closes later', () => {
+    jest.useFakeTimers();
+    area.clientHeight = 400;
+    area.scrollTop = 550;
+    area.addEventListener = jest.fn();
+    area.removeEventListener = jest.fn();
+    render('one', [{ id: 'existing', senderId: 'me' }]);
+    act(() => jest.advanceTimersByTime(5000));
+    area.clientHeight = 700;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+      jest.advanceTimersByTime(300);
+    });
+    expect(area.scrollTo).toHaveBeenCalledWith({ top: 950, behavior: 'instant' });
+    jest.useRealTimers();
+  });
+
+  test('does not jump to the bottom after the keyboard closes while reading older messages', () => {
+    jest.useFakeTimers();
+    area.clientHeight = 400;
+    area.scrollTop = 100;
+    area.addEventListener = jest.fn();
+    area.removeEventListener = jest.fn();
+    render('one', [{ id: 'existing', senderId: 'me' }]);
+    area.clientHeight = 700;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+      jest.advanceTimersByTime(300);
+    });
+    expect(area.scrollTo).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
 });

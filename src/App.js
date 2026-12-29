@@ -1124,7 +1124,7 @@ function MainApp() {
           </>
         )
         : <>
-            <ChatScreen user={user} socket={realtimeSocket} onlineUsers={onlineUsers} inactiveUsers={inactiveUsers} isParent={userRole === 'parent'} parentActivityBadge={parentActivityBadge} parentToast={parentToast} onDismissParentToast={() => setParentToast(null)} onOpenDashboard={() => setShowParentDashboard(true)} showParentDashboard={showParentDashboard} setShowParentDashboard={setShowParentDashboard} onParentActivitiesViewed={() => setParentActivityBadge(0)} initialConvId={pendingConvId} onConvIdHandled={() => setPendingConvId(null)} openSystemChat={pendingSystemChat} onSystemChatHandled={() => setPendingSystemChat(false)} serviceTransportReady={serviceTransportReady} minimizedNativeCall={minimizedNativeCall} />
+            <ChatScreen user={user} socket={realtimeSocket} onlineUsers={onlineUsers} inactiveUsers={inactiveUsers} isParent={userRole === 'parent'} isChild={userRole === 'child'} parentActivityBadge={parentActivityBadge} parentToast={parentToast} onDismissParentToast={() => setParentToast(null)} onOpenDashboard={() => setShowParentDashboard(true)} showParentDashboard={showParentDashboard} setShowParentDashboard={setShowParentDashboard} onParentActivitiesViewed={() => setParentActivityBadge(0)} initialConvId={pendingConvId} onConvIdHandled={() => setPendingConvId(null)} openSystemChat={pendingSystemChat} onSystemChatHandled={() => setPendingSystemChat(false)} serviceTransportReady={serviceTransportReady} minimizedNativeCall={minimizedNativeCall} />
           </>
       }
     </div>

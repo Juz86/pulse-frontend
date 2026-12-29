@@ -49,7 +49,7 @@ import { clearPulseUserStorage, copyTextToClipboard, readCachedMessages, writeCa
 
 const ChatModals = lazy(() => import('../components/ChatModals'));
 
-export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, openSystemChat = false, onSystemChatHandled, serviceTransportReady = false, minimizedNativeCall = null }) {
+export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, isChild = false, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, openSystemChat = false, onSystemChatHandled, serviceTransportReady = false, minimizedNativeCall = null }) {
   const messageEditingEnabled = useFeatureFlag('message_editing');
   const draftIndicatorsEnabled = useFeatureFlag('draft_indicators');
   const markConversationUnreadEnabled = useFeatureFlag('mark_conversation_unread');
@@ -1165,7 +1165,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         unreadCounts={visibleUnreadCounts} typingByConv={typingByConv} draftPreviews={draftPreviews} photoPreview={photoPreview}
         incomingUnreadCounts={unreadCounts}
         manuallyUnreadConversationIds={manuallyUnreadConversationIds}
-        isParent={isParent} parentActivityBadge={parentActivityBadge}
+        isParent={isParent} isChild={isChild} parentActivityBadge={parentActivityBadge}
         onOpenDashboard={onOpenDashboard}
         showParentDashboard={showParentDashboard}
         setShowParentDashboard={setShowParentDashboard}

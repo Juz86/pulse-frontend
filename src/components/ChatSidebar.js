@@ -18,6 +18,7 @@ import usePhoneDisplay from '../hooks/usePhoneDisplay';
 import { revealChatFilter } from './chatFilterScroll';
 import AccountDisplayNameEditor from './AccountDisplayNameEditor';
 import AvatarBuilder from './AvatarBuilder';
+import SettingsProfileName from './SettingsProfileName';
 
 function SidebarHistorySelect({ ariaLabel, value, options, onChange, disabled = false, style }) {
   const [open, setOpen] = useState(false);
@@ -246,6 +247,7 @@ export default function ChatSidebar({
   photoPreview,
   setPhotoPreview,
   isParent,
+  isChild = false,
   parentActivityBadge,
   onOpenDashboard,
   showParentDashboard = false,
@@ -693,6 +695,7 @@ export default function ChatSidebar({
               </div>
             )}
             name={settingsDisplayName}
+            nameEditor={<SettingsProfileName name={settingsDisplayName} editable={isChild} busy={profileLoading} onSave={(name) => saveProfile?.(undefined, { name, includePhoto: false })} />}
             subtitle={settingsEmail ? <span title={settingsEmail} aria-label={`E-mailadres: ${settingsEmail}`}>{settingsEmail}</span> : null}
           />
         )}
@@ -2987,6 +2990,7 @@ export default function ChatSidebar({
 
   useEffect(() => {
     const onNativeBack = (event) => {
+      if (event.detail?.handled) return;
       if (handleNativeSidebarBack() && event.detail) event.detail.handled = true;
     };
     window.addEventListener('pulse:sidebar-back', onNativeBack);

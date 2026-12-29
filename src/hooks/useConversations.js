@@ -676,6 +676,16 @@ export default function useConversations({
             if (updated) { localStorage.setItem(`pulse_labels_${user.uid}`, JSON.stringify(stored)); setConvLabels(stored); }
           }
           const normalizedConversations = Array.isArray(data) ? data.map(normalizeConversationSummaryRecord) : [];
+          // Een geopend gesprek heeft zijn eigen state. Neem nieuwe ledengegevens
+          // over zodra de server ze aanvult, zonder andere lokale state te wissen.
+          if (Array.isArray(data)) {
+            setActiveConv((current) => {
+              if (!current) return current;
+              const refreshed = data.find((conversation) => conversation.id === current.id);
+              if (!refreshed?.memberEmails) return current;
+              return { ...current, memberEmails: { ...current.memberEmails, ...refreshed.memberEmails } };
+            });
+          }
           // De backend bewaart alleen leesmetadata per gesprek. Laad die bij
           // iedere synchronisatie opnieuw, zodat ongelezen tellers ook na een
           // herstart, reconnect of een gemist socket-event juist blijven.
@@ -1647,9 +1657,10 @@ export default function useConversations({
     if (!socket || !groupName.trim() || groupMembers.length === 0) return;
     const memberUids  = [user.uid, ...groupMembers.map(c => c.uid)];
     const memberNames = Object.fromEntries([[user.uid, user.displayName || user.email], ...groupMembers.map(c => [c.uid, c.displayName])]);
+    const memberEmails = Object.fromEntries([[user.uid, user.email], ...groupMembers.map(c => [c.uid, c.email])].filter(([, email]) => email));
     socket.emit('conversation:create', { members: memberUids, memberNames, isGroup: true, groupName: groupName.trim() }, ({ convId, error }) => {
       if (error) return showErrToast(error);
-      const conv = { id: convId, members: memberUids, memberNames, isGroup: true, groupName: groupName.trim(), creatorId: user.uid, adminIds: [user.uid] };
+      const conv = { id: convId, members: memberUids, memberNames, memberEmails, isGroup: true, groupName: groupName.trim(), creatorId: user.uid, adminIds: [user.uid] };
       setShowNewGroup(false); setGroupName(''); setGroupMembers([]);
       openConversation(conv); loadConversations();
     });
@@ -1715,6 +1726,7 @@ export default function useConversations({
         ...prev,
         members:     [...prev.members, contact.uid],
         memberNames: { ...prev.memberNames, [contact.uid]: contact.displayName },
+        memberEmails: { ...prev.memberEmails, ...(contact.email ? { [contact.uid]: contact.email } : {}) },
       }));
       if (closeAfterAdd) setAddingMember(false);
     });

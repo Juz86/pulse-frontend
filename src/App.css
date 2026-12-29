@@ -26998,9 +26998,11 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
   min-width: 0;
   border-radius: 999px;
 }
-.chat-main .chat-composer-field:focus-within {
-  outline: 2px solid rgba(109,74,255,.55);
-  outline-offset: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .chat-main .chat-textarea:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
 }
 .chat-main .chat-composer-field .chat-textarea {
   width: 100%;
@@ -27014,10 +27016,10 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
 .chat-main .send-btn { color: #251f49; }
 .chat-main .send-btn:disabled { color: #777188; }
 .chat-main:has(.chat-input-area) .messages-area {
-  /* The fade extends 24px above the composer. Reserve that space as real
-     scrollable padding so the final bubble can clear the entire glass. */
-  padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 32px);
-  scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 32px);
+  /* Keep the last message clear of the composer and its fade, with a
+     compact gap rather than an oversized empty strip. */
+  padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+  scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
 }
 .messages-area-end { flex: 0 0 0; }
 @media (prefers-color-scheme: dark) {

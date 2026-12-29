@@ -9,6 +9,7 @@ import PulseLogo from './PulseLogo';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import UserAvatar from '../components/UserAvatar';
 import ConversationList from './ConversationList';
+import ConversationActionFooter from './ConversationActionFooter';
 import ParentDashboard from '../screens/ParentDashboard';
 import { formatConversationListTime, getInitials, HISTORY_RETENTION_OPTIONS, normalizeHistoryRules } from '../utils';
 import { getNativeSystemBarOverlap, resetNativeSystemBars, setNativeSystemBars } from '../services/nativeNavigation';
@@ -16,6 +17,7 @@ import chatDefaultPattern from '../assets/chatachtergrond.jpeg';
 import usePhoneDisplay from '../hooks/usePhoneDisplay';
 import { revealChatFilter } from './chatFilterScroll';
 import AccountDisplayNameEditor from './AccountDisplayNameEditor';
+import AvatarBuilder from './AvatarBuilder';
 
 function SidebarHistorySelect({ ariaLabel, value, options, onChange, disabled = false, style }) {
   const [open, setOpen] = useState(false);
@@ -325,7 +327,10 @@ export default function ChatSidebar({
   handleDeleteAccount,
   photoInputRef,
   bgInputRef,
+  showAvatarBuilder = false,
   setShowAvatarBuilder,
+  avatarOptions,
+  onAvatarSaved,
   onProfileHistoryOpen,
   onRequestSettingsLogout,
   onOpenPulseAdmin,
@@ -395,6 +400,7 @@ export default function ChatSidebar({
   const sidebarSearchWindowRef = useRef(null);
   const [contactMenu, setContactMenu] = useState(null);
   const [convMenu, setConvMenu]       = useState(null); // { conv, otherUid, direction, top, left }
+  const [actionConversationId, setActionConversationId] = useState(null);
   const [convActionsSheet, setConvActionsSheet] = useState(null); // { conv, otherUid }
   const [moreActionsMenuOpen, setMoreActionsMenuOpen] = useState(false);
   const [moreActionsMenuClosing, setMoreActionsMenuClosing] = useState(false);
@@ -662,10 +668,18 @@ export default function ChatSidebar({
             className="contact-profile-hero contact-profile-hero--main"
             avatar={(
               <div className="profile-photo-wrap profile-photo-wrap--account">
-                {photoPreview
-                  ? <img src={photoPreview} alt={settingsDisplayName || 'Profielfoto'} className="profile-avatar-big contact-profile-avatar" style={{ objectFit: 'cover' }} loading="lazy" onError={() => { setPhotoPreview?.(null); localStorage.removeItem(`pulse_photo_${user.uid}`); }} />
-                  : <div className="profile-avatar-big contact-profile-avatar">{getInitials(settingsDisplayName)}</div>
-                }
+                <button
+                  type="button"
+                  className="profile-avatar-builder-trigger"
+                  aria-label="Avatar maken"
+                  title="Avatar maken"
+                  onClick={() => setShowAvatarBuilder?.(true)}
+                >
+                  {photoPreview
+                    ? <img src={photoPreview} alt="" className="profile-avatar-big contact-profile-avatar" style={{ objectFit: 'cover' }} loading="lazy" onError={() => { setPhotoPreview?.(null); localStorage.removeItem(`pulse_photo_${user.uid}`); }} />
+                    : <span className="profile-avatar-big contact-profile-avatar" aria-hidden="true">{getInitials(settingsDisplayName)}</span>
+                  }
+                </button>
                 <button
                   type="button"
                   className="profile-account-avatar-camera"
@@ -680,13 +694,6 @@ export default function ChatSidebar({
             )}
             name={settingsDisplayName}
             subtitle={settingsEmail ? <span title={settingsEmail} aria-label={`E-mailadres: ${settingsEmail}`}>{settingsEmail}</span> : null}
-            status={(
-              <div className="contact-profile-status-row">
-                <button type="button" className="settings-avatar-builder-btn" onClick={() => setShowAvatarBuilder?.(true)}>
-                  🎨 Avatar maken
-                </button>
-              </div>
-            )}
           />
         )}
       >
@@ -2810,6 +2817,7 @@ export default function ChatSidebar({
   }, [profileSheetClosing, settingsSheetVisible]);
 
   function closeFooterPanels() {
+    setShowAvatarBuilder?.(false);
     closeMoreActionsSheet();
     closeAddContactSheet();
     closeNewChatSheet();
@@ -2829,7 +2837,9 @@ export default function ChatSidebar({
   // native plugin listener; a synchronous browser event keeps one native
   // listener authoritative and prevents Android from backgrounding Pulse.
   const sidebarBackSurfaceActive = Boolean(
-    sidebarSearchOpen
+    showAvatarBuilder
+    || actionConversationId
+    || sidebarSearchOpen
     || showCallContacts
     || callHistoryMenuOpen
     || callHistorySelectionMode
@@ -2848,6 +2858,14 @@ export default function ChatSidebar({
   );
 
   const handleNativeSidebarBack = useCallback(() => {
+    if (showAvatarBuilder) {
+      setShowAvatarBuilder?.(false);
+      return true;
+    }
+    if (actionConversationId) {
+      setActionConversationId(null);
+      return true;
+    }
     if (sidebarSearchOpen) {
       setSidebarSearchOpen(false);
       setSearchQuery('');
@@ -2924,6 +2942,9 @@ export default function ChatSidebar({
     }
     return false;
   }, [
+    showAvatarBuilder,
+    setShowAvatarBuilder,
+    actionConversationId,
     addContactSheetVisible,
     callHistoryMenuOpen,
     callHistorySelectionMode,
@@ -2995,6 +3016,22 @@ export default function ChatSidebar({
   const chatUnreadCount = Object.values(unreadCounts || {}).reduce((total, count) => total + (Number(count) || 0), 0);
   const contextPanelVisible = contactProfileVisible || groupInfoVisible;
   const closeContextPanel = contactProfileVisible ? onCloseContactProfile : (groupInfoVisible ? onCloseGroupInfo : undefined);
+  const actionConversation = conversations.find((conv) => conv.id === actionConversationId && !conv.isPulseSystem);
+  const actionPinKey = actionConversation && (actionConversation.isGroup ? `group:${actionConversation.id}` : getOtherUid(actionConversation));
+  const actionUnread = actionConversation && (Number(unreadCounts?.[actionConversation.id] || 0) > 0 || manuallyUnreadConversationIds.includes(actionConversation.id));
+
+  useEffect(() => {
+    if (!actionConversationId) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setActionConversationId(null);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [actionConversationId]);
+
+  useEffect(() => {
+    if (actionConversationId && !actionConversation) setActionConversationId(null);
+  }, [actionConversationId, actionConversation]);
 
   const footerTabbar = (
     <div
@@ -3147,6 +3184,7 @@ export default function ChatSidebar({
           aria-label={`Open profielinstellingen voor ${user.displayName || user.email?.split('@')[0] || 'gebruiker'}`}
           onClick={() => {
             if (settingsSheetVisible) {
+              setShowAvatarBuilder?.(false);
               setProfileSheetClosing(false);
               setProfileTab?.('overview');
               return;
@@ -3420,6 +3458,9 @@ export default function ChatSidebar({
     || addContactSheetVisible
     || newGroupSheetVisible
     || requestsSheetVisible;
+  useEffect(() => {
+    if (activeTab !== 'chats' || isSidebarPageMode || contextPanelVisible || selectionMode) setActionConversationId(null);
+  }, [activeTab, isSidebarPageMode, contextPanelVisible, selectionMode]);
   const isLightFooterCluster = isMoreFooterCluster;
   const useDetachedFooterCluster = true;
   const footerClusterSheetClassName = isLightFooterCluster
@@ -3593,14 +3634,10 @@ export default function ChatSidebar({
                 getConvName={getConvName}
                 getOtherUid={getOtherUid}
                 getConvPhoto={getConvPhoto}
-                onOpen={handleOpenConversation}
+                onOpen={(conv) => { setActionConversationId(null); handleOpenConversation(conv); }}
                 onSwipeMoreActions={openConversationProfile}
-                onMarkRead={onMarkConversationRead}
-                onMarkUnread={onMarkConversationUnread}
-                readAvailable={conversationReadAvailable}
-                onTogglePin={onTogglePin}
-                onClearConversation={onClearConversation}
-                onHardDeleteConversation={onHardDeleteConversation}
+                actionConversationId={actionConversationId}
+                onSelectConversationActions={setActionConversationId}
                 setLabelMenuConvId={setLabelMenuConvId}
               />
             </>
@@ -3939,7 +3976,21 @@ export default function ChatSidebar({
         );
       })()}
 
-      {settingsProfilePageVisible ? renderSettingsOverviewSheet() : null}
+      {settingsProfilePageVisible && !showAvatarBuilder ? renderSettingsOverviewSheet() : null}
+      {showAvatarBuilder && settingsSheetVisible && (
+        <ProfilePageShell
+          panelRef={profilePanelRef}
+          scrollContent
+          className="chat-side-panel contact-profile-panel settings-profile-page avatar-builder-page"
+          titleId="avatar-builder-title"
+          title="Avatar maken"
+          description="Maak en bewerk je profielavatar."
+          onBack={() => setShowAvatarBuilder?.(false)}
+          backLabel="Terug naar instellingen"
+        >
+          <AvatarBuilder uid={user.uid} currentOptions={avatarOptions} onSave={onAvatarSaved} />
+        </ProfilePageShell>
+      )}
       {moreActionsSheetVisible ? renderMoreActionsPage() : null}
       {newChatSheetVisible ? renderNewChatPage() : null}
       {shareContactPageVisible ? renderShareContactPage() : null}
@@ -4618,7 +4669,21 @@ export default function ChatSidebar({
           className={`sidebar-footer pulse-shared-footer${((chatsFooterActive || callsFooterActive) && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode) || (newGroupSheetVisible && !contextPanelVisible && !shareContactPageVisible) ? ' pulse-shared-footer--list-zone' : ''}${chatsFooterActive && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode ? ' pulse-shared-footer--chats-overview' : ''}${mainSurfaceOpen && !contextPanelVisible && !isSidebarPageMode ? ' pulse-shared-footer--chat-open' : ''}`}
           ref={sidebarFooterRef}
         >
-          {footerTabbar}
+          {actionConversation && activeTab === 'chats' && !isSidebarPageMode && !contextPanelVisible ? (
+            <ConversationActionFooter
+              footerRef={sidebarFooterTabbarRef}
+              name={getConvName(actionConversation)}
+              unread={actionUnread}
+              pinned={Boolean(actionPinKey && pinnedContacts.includes(actionPinKey))}
+              canRead={conversationReadAvailable}
+              canPin={Boolean(actionPinKey)}
+              onRead={() => { setActionConversationId(null); if (actionUnread) onMarkConversationRead?.(actionConversation); else onMarkConversationUnread?.(actionConversation); }}
+              onPin={() => { setActionConversationId(null); onTogglePin?.(actionPinKey); }}
+              onClear={() => { setActionConversationId(null); onClearConversation?.(actionConversation); }}
+              onDelete={() => { setActionConversationId(null); onHardDeleteConversation?.(actionConversation); }}
+              onClose={() => setActionConversationId(null)}
+            />
+          ) : footerTabbar}
         </div>,
         footerHost,
       )}

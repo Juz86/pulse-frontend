@@ -17,7 +17,15 @@ export { MdMicOff        as MicOff }        from 'react-icons/md';
 export { MdVolumeUp      as Speaker }       from 'react-icons/md';
 export { MdSearch        as Search }        from 'react-icons/md';
 export { MdChat          as Message }       from 'react-icons/md';
-export { BiMessageRoundedDots as ChatDots } from 'react-icons/bi';
+/* Los Pulse-chatwolkje voor navigatie, zonder de gekleurde logotegel. */
+export const ChatDots = ({ size = 24, ...props }) => (
+  <svg {...props} width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 3.2c-5.35 0-9.5 3.2-9.5 7.7 0 2.85 1.65 5.2 4.3 6.52-.04 1.35-.64 2.66-1.6 3.53 2.33-.22 4.08-1.1 5.26-2.36.5.06 1.01.09 1.54.09 5.35 0 9.5-3.2 9.5-7.78S17.35 3.2 12 3.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="7.8" cy="10.9" r="1.2" fill="currentColor" />
+    <circle cx="12" cy="10.9" r="1.2" fill="currentColor" />
+    <circle cx="16.2" cy="10.9" r="1.2" fill="currentColor" />
+  </svg>
+);
 export { MdGroup         as Users }         from 'react-icons/md';
 export { MdPerson        as User }          from 'react-icons/md';
 export { MdPersonAdd     as UserPlus }      from 'react-icons/md';

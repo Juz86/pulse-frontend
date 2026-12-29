@@ -86,7 +86,7 @@ async function svgToPng(svgString, size = 256) {
   });
 }
 
-export default function AvatarBuilder({ uid, currentOptions, currentPhotoURL, onSave, onClose, darkMode = true }) {
+export default function AvatarBuilder({ uid, currentOptions, onSave }) {
   const [opts, setOpts]     = useState({ ...DEFAULT_OPTS, ...(currentOptions || {}) });
   const [activeCategory, setActiveCategory] = useState('hair');
   const [saving, setSaving] = useState(false);
@@ -135,34 +135,14 @@ export default function AvatarBuilder({ uid, currentOptions, currentPhotoURL, on
 
   const cat = CATEGORIES.find(c => c.id === activeCategory);
 
-  const bg     = darkMode ? '#1e1b3a' : '#ffffff';
-  const surface= darkMode ? '#272450' : '#f4f4f8';
-  const border = darkMode ? 'rgba(255,255,255,0.09)' : '#e0e0e8';
-  const text   = darkMode ? '#f0f0f8' : '#1a1a2e';
-  const text2  = darkMode ? '#9090b0' : '#5a5a7a';
-  const accent = '#6c63ff';
+  const surface = 'var(--pulse-page-surface-muted)';
+  const border = 'var(--pulse-page-divider)';
+  const text = 'var(--pulse-page-text)';
+  const text2 = 'var(--pulse-page-text-muted)';
+  const accent = 'var(--pulse-page-accent)';
 
   return (
-    <div style={{
-      position:'fixed', inset:0, zIndex:9999,
-      background:'rgba(0,0,0,0.7)', display:'flex', alignItems:'center', justifyContent:'center',
-      padding:'max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))',
-    }} onClick={e => e.target === e.currentTarget && onClose()}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="avatar-builder-title"
-        style={{
-        background:bg, borderRadius:20, width:'min(480px, calc(100vw - 32px))',
-        height:'min(680px, calc(100dvh - 24px))', display:'flex', flexDirection:'column',
-        overflow:'hidden', boxShadow:'0 20px 60px rgba(0,0,0,0.5)',
-      }}>
-
-        {/* Header */}
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'18px 20px 14px', borderBottom:`1px solid ${border}`, flexShrink:0 }}>
-          <div id="avatar-builder-title" style={{ fontSize:17, fontWeight:700, color:text }}>Avatar maken</div>
-          <button type="button" onClick={onClose} style={{ background:'none', border:'none', cursor:'pointer', color:text2, fontSize:22, lineHeight:1 }} aria-label="Avatar builder sluiten"><span aria-hidden="true">×</span></button>
-        </div>
+    <div className="avatar-builder-page-content">
 
         {/* Preview */}
         <div style={{ display:'flex', justifyContent:'center', padding:'20px 20px 12px', flexShrink:0 }}>
@@ -174,26 +154,26 @@ export default function AvatarBuilder({ uid, currentOptions, currentPhotoURL, on
         {/* Category tabs */}
         <div style={{ display:'flex', flexWrap:'wrap', gap:6, padding:'0 16px 12px', flexShrink:0 }}>
           {CATEGORIES.map(c => (
-            <button key={c.id} type="button" onClick={() => setActiveCategory(c.id)} style={{
+            <button key={c.id} type="button" aria-pressed={activeCategory === c.id} onClick={() => setActiveCategory(c.id)} style={{
               padding:'6px 13px', borderRadius:20, border:'none', cursor:'pointer',
               fontSize:12, fontWeight:600, transition:'.15s', whiteSpace:'nowrap',
-              background: activeCategory === c.id ? accent : surface,
+              background: activeCategory === c.id ? '#7548f5' : surface,
               color:      activeCategory === c.id ? '#fff'  : text2,
             }}>{c.label}</button>
           ))}
         </div>
 
         {/* Options */}
-        <div style={{ flex:1, overflowY:'auto', padding:'0 16px 16px' }}>
+        <div style={{ padding:'0 16px 16px' }}>
           {cat?.type === 'chip' && (
             <div style={{ display:'flex', flexWrap:'wrap', gap:7 }}>
               {cat.options.map(([val, label]) => {
                 const selected = opts[activeCategory] === val;
                 return (
-                  <button key={val} type="button" onClick={() => setOpts(p => ({ ...p, [activeCategory]: val }))} style={{
+                  <button key={val} type="button" aria-pressed={selected} onClick={() => setOpts(p => ({ ...p, [activeCategory]: val }))} style={{
                     padding:'6px 12px', borderRadius:10,
                     border:`1px solid ${selected ? accent : border}`,
-                    background: selected ? `${accent}22` : surface,
+                    background: selected ? 'var(--pulse-page-icon-bg)' : surface,
                     color: selected ? accent : text2,
                     fontSize:12, fontWeight: selected ? 600 : 400, cursor:'pointer', transition:'.15s',
                   }}>{label}</button>
@@ -207,7 +187,7 @@ export default function AvatarBuilder({ uid, currentOptions, currentPhotoURL, on
                 const selected = opts[activeCategory === 'bgColor' ? 'bgColor' : activeCategory] === hex;
                 return (
                   <button key={hex} type="button" onClick={() => setOpts(p => ({ ...p, [activeCategory === 'bgColor' ? 'bgColor' : activeCategory]: hex }))}
-                    aria-label={`#${hex}`} style={{
+                    aria-label={hex === 'transparent' ? 'Transparant' : `#${hex}`} aria-pressed={selected} style={{
                       width:36, height:36, borderRadius:'50%', cursor:'pointer',
                       border:`3px solid ${selected ? accent : 'transparent'}`,
                       outline: selected ? `2px solid ${accent}` : 'none', outlineOffset:2,
@@ -236,7 +216,6 @@ export default function AvatarBuilder({ uid, currentOptions, currentPhotoURL, on
             fontSize:13, fontWeight:700, cursor: saving ? 'not-allowed' : 'pointer',
           }}>{saving ? 'Opslaan…' : 'Opslaan als profielfoto'}</button>
         </div>
-      </div>
     </div>
   );
 }

@@ -1258,7 +1258,16 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         handleDeleteAccount={handleDeleteAccount}
         photoInputRef={photoInputRef}
         bgInputRef={bgInputRef}
+        showAvatarBuilder={showAvatarBuilder}
         setShowAvatarBuilder={setShowAvatarBuilder}
+        avatarOptions={avatarOptions}
+        onAvatarSaved={(photoURL, opts) => {
+          setAvatarOptions(opts);
+          setPhotoPreview(photoURL);
+          localStorage.setItem(`pulse_photo_${user.uid}`, photoURL);
+          setShowAvatarBuilder(false);
+          setProfileMsg('Avatar opgeslagen!');
+        }}
         onProfileHistoryOpen={loadHistorySettings}
         onRequestSettingsLogout={() => {
           setConfirmDialog({
@@ -1581,11 +1590,8 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
         showNewGroup={showNewGroup} setShowNewGroup={setShowNewGroup}
         groupName={groupName} setGroupName={setGroupName}
         groupMembers={groupMembers} toggleGroupMember={toggleGroupMember} createGroup={createGroup}
-        photoPreview={photoPreview} setPhotoPreview={setPhotoPreview}
+        photoPreview={photoPreview}
         user={user}
-        setProfileMsg={setProfileMsg}
-        avatarOptions={avatarOptions} setAvatarOptions={setAvatarOptions}
-        showAvatarBuilder={showAvatarBuilder} setShowAvatarBuilder={setShowAvatarBuilder}
         showContactProfile={showContactProfile} setShowContactProfile={setShowContactProfile}
         contactProfileContact={contactProfileContact}
         setContactProfileContact={setContactProfileContact}

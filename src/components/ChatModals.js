@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Delete, Trash2, Search, Users, UserPlus, Check, Cancel, Share, Heart, AdminIcon, StarFilled, StarOutline, PulseBackArrow, ArrowRight, Bell, BellOff, Block, InfoIcon, List, Message, Phone, Video, Logout, MagicEdit } from '../components/Icons';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import { getInitials, formatTime } from '../utils';
-import AvatarBuilder from '../components/AvatarBuilder';
 import UserAvatar from '../components/UserAvatar';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
@@ -72,11 +71,8 @@ export default function ChatModals({
   groupMembers, toggleGroupMember, createGroup,
 
   // profile/avatar support
-  photoPreview, setPhotoPreview,
+  photoPreview,
   user,
-  avatarOptions, setAvatarOptions,
-  showAvatarBuilder, setShowAvatarBuilder,
-  setProfileMsg,
 
   // contact profile modal (from chat header)
   showContactProfile, setShowContactProfile,
@@ -311,7 +307,7 @@ export default function ChatModals({
     onDeleteChat?.();
   }
 
-  const anyModalOpen = !!(confirmDialog || showAvatarBuilder);
+  const anyModalOpen = !!confirmDialog;
 
   useEffect(() => {
     if (!anyModalOpen) return;
@@ -2139,23 +2135,6 @@ export default function ChatModals({
         />
       )}
 
-      {/* ── AVATAR BUILDER ── */}
-      {showAvatarBuilder && (
-        <AvatarBuilder
-          uid={user.uid}
-          currentOptions={avatarOptions}
-          currentPhotoURL={photoPreview}
-          darkMode={true}
-          onClose={() => setShowAvatarBuilder(false)}
-          onSave={(photoURL, opts) => {
-            setAvatarOptions(opts);
-            setPhotoPreview(photoURL);
-            localStorage.setItem(`pulse_photo_${user.uid}`, photoURL);
-            setShowAvatarBuilder(false);
-            setProfileMsg('Avatar opgeslagen!');
-          }}
-        />
-      )}
     </>
   );
 }

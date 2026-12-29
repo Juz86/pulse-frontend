@@ -1,8 +1,6 @@
 // src/components/ConversationList.js
 import React, { useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import ConversationItem from './ConversationItem';
-import { CheckDouble, Pin, Delete, Trash2 } from './Icons';
 import { toMs } from '../utils';
 
 const ConversationList = React.memo(function ConversationList({
@@ -32,23 +30,12 @@ const ConversationList = React.memo(function ConversationList({
   getConvPhoto,
   onOpen,
   onSwipeMoreActions,
-  onMarkRead,
-  onMarkUnread,
-  onTogglePin,
-  onClearConversation,
-  onHardDeleteConversation,
-  readAvailable = false,
+  actionConversationId,
+  onSelectConversationActions,
   setLabelMenuConvId,
 }) {
   const [swipedConvId, setSwipedConvId] = React.useState(null);
-  const [actionConvId, setActionConvId] = React.useState(null);
   const listRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!actionConvId) return undefined;
-    const closeOnEscape = (event) => { if (event.key === 'Escape') setActionConvId(null); };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [actionConvId]);
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const pinnedUidSet = useMemo(() => new Set(pinnedContacts), [pinnedContacts]);
   const manuallyUnreadConversationIdSet = useMemo(
@@ -155,6 +142,7 @@ const ConversationList = React.memo(function ConversationList({
             key={conv.id}
             conv={conv}
             isActive={activeConv?.id === conv.id}
+            actionSelected={actionConversationId === conv.id}
             otherUid={otherUid}
             isOnline={isOnline}
             isInactive={isInactive}
@@ -172,7 +160,7 @@ const ConversationList = React.memo(function ConversationList({
             onRequestSwipeClose={() => setSwipedConvId((prev) => (prev === conv.id ? null : prev))}
             onToggleSelect={onToggleSelectConversation}
             onOpen={() => onOpen(conv)}
-            onLongPress={() => setActionConvId(conv.id)}
+            onLongPress={() => onSelectConversationActions?.(conv.id)}
             onCallBack={(mediaType) => onCallBack?.(conv, otherUid, mediaType)}
             onSwipeMoreActions={() => {
               setSwipedConvId(null);
@@ -181,25 +169,6 @@ const ConversationList = React.memo(function ConversationList({
           />
         );
       })}
-      {actionConvId && (() => {
-        const conv = conversations.find((item) => item.id === actionConvId);
-        if (!conv || conv.isPulseSystem) return null;
-        const pinKey = conv.isGroup ? `group:${conv.id}` : getOtherUid(conv);
-        const pinned = pinKey && pinnedUidSet.has(pinKey);
-        const isUnread = Number(unreadCounts[conv.id] || 0) > 0 || manuallyUnreadConversationIdSet.has(conv.id);
-        const run = (action) => { setActionConvId(null); action?.(); };
-        return createPortal(
-          <div className="conv-longpress-backdrop" onClick={() => setActionConvId(null)}>
-            <div className="conv-longpress-menu" role="dialog" aria-modal="true" aria-label={`Acties voor ${getConvName(conv)}`} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === 'Escape') setActionConvId(null); }}>
-              <button type="button" disabled={isUnread && !readAvailable} onClick={() => run(() => isUnread ? onMarkRead?.(conv) : onMarkUnread?.(conv))}><CheckDouble className="conv-longpress-icon" size={14} aria-hidden="true" />{isUnread ? 'Gelezen' : 'Ongelezen'}</button>
-              <button type="button" autoFocus disabled={!pinKey} onClick={() => run(() => onTogglePin?.(pinKey))}><Pin className="conv-longpress-icon" size={14} aria-hidden="true" />{pinned ? 'Maak los' : 'Maak vast'}</button>
-              <div className="msg-ctx-divider" role="separator" />
-              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onClearConversation?.(conv))}><Delete className="conv-longpress-icon" size={14} aria-hidden="true" />Chat wissen</button>
-              <button type="button" className="conv-longpress-danger" onClick={() => run(() => onHardDeleteConversation?.(conv))}><Trash2 className="conv-longpress-icon" size={14} aria-hidden="true" />Chat verwijderen</button>
-            </div>
-          </div>, document.body
-        );
-      })()}
     </div>
   );
 });

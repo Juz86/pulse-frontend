@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 export default function useScrollNewSentMessage({ conversationId, messages, currentUserId, areaRef }) {
   const previous = useRef({ conversationId: null, key: null });
   const stopFollowing = useRef(() => {});
+  const followingBottom = useRef(false);
 
   useEffect(() => () => stopFollowing.current(), [conversationId]);
 
@@ -12,7 +13,7 @@ export default function useScrollNewSentMessage({ conversationId, messages, curr
     if (!area || typeof area.clientHeight !== 'number') return undefined;
 
     let lastHeight = area.clientHeight;
-    let followingBottom = area.scrollHeight - area.scrollTop - lastHeight <= 64;
+    followingBottom.current = area.scrollHeight - area.scrollTop - lastHeight <= 64;
     let pending = [];
     const clearPending = () => {
       pending.forEach(window.clearTimeout);
@@ -21,26 +22,30 @@ export default function useScrollNewSentMessage({ conversationId, messages, curr
     const trackScroll = () => {
       // A resize can change scrollTop before its observer runs. Preserve the
       // previous position until the height change has been processed.
-      if (area.clientHeight !== lastHeight) return;
-      followingBottom = area.scrollHeight - area.scrollTop - area.clientHeight <= 64;
+      if (area.clientHeight !== lastHeight || pending.length) return;
+      followingBottom.current = area.scrollHeight - area.scrollTop - area.clientHeight <= 64;
     };
     const handleResize = () => {
       const height = area.clientHeight;
       if (height === lastHeight) return;
       const grew = height > lastHeight;
       lastHeight = height;
-      if (!grew || !followingBottom) return;
+      if (!grew) {
+        clearPending();
+        return;
+      }
+      if (!followingBottom.current) return;
       clearPending();
       const align = () => {
-        if (!followingBottom) return;
+        if (!followingBottom.current) return;
         area.scrollTo({ top: area.scrollHeight, behavior: 'instant' });
       };
       // Android can update the viewport and composer in separate frames.
-      pending = [window.setTimeout(align, 80), window.setTimeout(align, 300)];
+      pending = [window.setTimeout(align, 80), window.setTimeout(() => { align(); pending = []; }, 300)];
     };
     const stopPendingForUser = () => {
       clearPending();
-      followingBottom = false;
+      followingBottom.current = false;
     };
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
     observer?.observe(area);
@@ -75,6 +80,7 @@ export default function useScrollNewSentMessage({ conversationId, messages, curr
     const composer = container?.querySelector('.chat-input-area');
     const align = () => {
       if (composer) container.style.setProperty('--chat-floating-composer-height', `${composer.getBoundingClientRect().height}px`);
+      followingBottom.current = true;
       area.scrollTo({ top: area.scrollHeight, behavior: 'instant' });
     };
     align();

@@ -5020,6 +5020,30 @@ html.pulse-keyboard-open .pulse-shared-footer { display: none; }
 .sidebar-footer-tab:hover {
   background: rgba(108, 79, 220, .08);
 }
+.conversation-action-footer .conversation-action-footer__button--danger {
+  color: #c72b55;
+}
+.conversation-action-footer .conversation-action-footer__button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+.conversation-action-footer .sidebar-footer-tab-label {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+.conv-list--chats .conv-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.conv-list--chats .conv-item.conv-item--action-selected {
+  background: rgba(117, 72, 245, .12);
+}
+@media (prefers-color-scheme: dark) {
+  .conversation-action-footer .conversation-action-footer__button--danger { color: #ff91a9; }
+  .conv-list--chats .conv-item.conv-item--action-selected { background: rgba(170, 140, 255, .18); }
+}
 .sidebar-footer-tab:active {
   transform: scale(0.98);
 }
@@ -7055,6 +7079,18 @@ html.pulse-platform-android .chat-message-selection-bar {
 .profile-photo-wrap--account {
   cursor:default;
 }
+.profile-avatar-builder-trigger {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.profile-avatar-builder-trigger:focus-visible {
+  outline: 2px solid var(--pulse-page-accent, #7548f5);
+  outline-offset: 3px;
+}
 .profile-account-avatar-camera {
   position:absolute;
   right:-2px;
@@ -8773,19 +8809,6 @@ html.pulse-high-contrast .msg-text {
   align-items:center;
   gap:10px;
   margin-top:8px;
-}
-.settings-avatar-builder-btn {
-  min-height:36px;
-  padding:0 14px;
-  border:1px solid rgba(255,255,255,.20);
-  border-radius:16px;
-  background:linear-gradient(135deg, #7c6fff, #a855f7);
-  color:#fff;
-  font:inherit;
-  font-size:12px;
-  font-weight:800;
-  cursor:pointer;
-  box-shadow:0 6px 18px rgba(108,99,255,.38);
 }
 .contact-profile-hero--main .contact-profile-status {
   margin-top:0;
@@ -20945,12 +20968,6 @@ html.pulse-high-contrast .msg-text {
     white-space: nowrap;
   }
 
-  .settings-profile-overview-page .settings-avatar-builder-btn {
-    min-height: 34px;
-    padding: 0 10px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
 }
 
 /* Tablet/laptop calls: één compacte WhatsApp-achtige contactavatar voor
@@ -26946,13 +26963,12 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
 .chat-main .send-btn { color: #251f49; }
 .chat-main .send-btn:disabled { color: #777188; }
 .chat-main:has(.chat-input-area) .messages-area {
-  padding-bottom: 16px;
-  scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+  /* The fade extends 24px above the composer. Reserve that space as real
+     scrollable padding so the final bubble can clear the entire glass. */
+  padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 32px);
+  scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 32px);
 }
 .messages-area-end { flex: 0 0 0; }
-.chat-main:has(.chat-input-area) .messages-area-end {
-  flex-basis: var(--chat-floating-composer-height, 80px);
-}
 @media (prefers-color-scheme: dark) {
   .chat-main .chat-input-area { background: rgba(23,19,45,.18); }
   .chat-main .composer-emoji-btn,

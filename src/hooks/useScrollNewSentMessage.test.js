@@ -108,4 +108,41 @@ describe('useScrollNewSentMessage', () => {
     expect(area.scrollTo).not.toHaveBeenCalled();
     jest.useRealTimers();
   });
+
+  test('ignores a layout scroll event while the keyboard-close alignment is pending', () => {
+    jest.useFakeTimers();
+    const listeners = {};
+    area.clientHeight = 400;
+    area.scrollTop = 550;
+    area.addEventListener = jest.fn((type, callback) => { listeners[type] = callback; });
+    area.removeEventListener = jest.fn();
+    render('one', [{ id: 'existing', senderId: 'me' }]);
+    area.clientHeight = 700;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+      area.scrollTop = 0;
+      listeners.scroll();
+      jest.advanceTimersByTime(300);
+    });
+    expect(area.scrollTo).toHaveBeenCalledWith({ top: 950, behavior: 'instant' });
+    jest.useRealTimers();
+  });
+
+  test('does not override a user gesture during keyboard-close alignment', () => {
+    jest.useFakeTimers();
+    const listeners = {};
+    area.clientHeight = 400;
+    area.scrollTop = 550;
+    area.addEventListener = jest.fn((type, callback) => { listeners[type] = callback; });
+    area.removeEventListener = jest.fn();
+    render('one', [{ id: 'existing', senderId: 'me' }]);
+    area.clientHeight = 700;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+      listeners.pointerdown();
+      jest.advanceTimersByTime(300);
+    });
+    expect(area.scrollTo).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
 });

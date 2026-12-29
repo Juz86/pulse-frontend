@@ -8,6 +8,7 @@ import { formatConversationListTime } from '../utils';
 function ConversationItemBase({
   conv,
   isActive,
+  actionSelected,
   otherUid,
   isOnline,
   isInactive,
@@ -197,10 +198,10 @@ function ConversationItemBase({
         </button>
       </div>
       <div
-      className={`conv-item ${isActive ? 'active' : ''}`}
+      className={`conv-item ${isActive ? 'active' : ''}${actionSelected ? ' conv-item--action-selected' : ''}`}
       role="button"
       tabIndex={0}
-      aria-pressed={isActive}
+      aria-pressed={isActive || actionSelected}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

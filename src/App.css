@@ -4948,6 +4948,12 @@ html.pulse-platform-android .sidebar-bottom-cluster-backdrop {
   .pulse-shared-footer { --sidebar-footer-inline: 12px; }
 }
 html.pulse-keyboard-open .pulse-shared-footer { display: none; }
+/* Een geopende zoekweergave houdt de navigatie verborgen, ook wanneer het
+   toetsenbord wordt gesloten. Visibility behoudt de gemeten footerpositie. */
+.app-screen:has([role="search"]) .pulse-shared-footer {
+  visibility: hidden;
+  pointer-events: none;
+}
 @media (max-width: 767px), (min-width: 768px) and (max-width: 1280px) and (orientation: portrait), (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   .pulse-shared-footer--chat-open { display: none; }
 }

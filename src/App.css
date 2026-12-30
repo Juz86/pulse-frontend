@@ -11297,13 +11297,21 @@ html.pulse-high-contrast .msg-text {
 }
 .group-member-directory-search input::placeholder { color: #aaa5cc; opacity: 1; }
 .group-member-directory-list {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
-  max-height: calc(100% - 72px);
+  max-height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  padding-bottom: calc(var(--pulse-footer-viewport-clearance, 96px) + 8px);
+  scroll-padding-bottom: calc(var(--pulse-footer-viewport-clearance, 96px) + 8px);
+}
+/* Bij een geopend toetsenbord is de footer verborgen en is de oude reserve
+   niet nodig. Laat de lijst de resterende, kleinere viewport benutten. */
+html.pulse-keyboard-open .group-member-directory-list {
+  padding-bottom: 8px;
+  scroll-padding-bottom: 8px;
 }
 .group-member-directory-list::-webkit-scrollbar { display: none; }
 .group-member-directory-row {
@@ -27379,6 +27387,40 @@ html.pulse-keyboard-open .conversation-inline-search__navigation { padding-botto
  .group-member-directory-page-panel .group-member-directory-row{min-height:54px;padding-block:6px;border-radius:14px}
  .group-member-directory-page-panel .group-member-directory-row + .group-member-directory-row::before{content:none}
  .group-member-directory-page-panel .admin-badge{background:var(--pulse-page-accent-soft);color:var(--pulse-page-text)}
+
+/* Dit vaste paneel ligt buiten de sidebar. Volg daarom de gemeten breedte
+   van de sidebar en blijf binnen een eventueel overlappende Android-rail. */
+.contact-profile-panel.group-member-directory-page-panel {
+  right: auto;
+  width: min(var(--pulse-shared-footer-width, var(--pulse-sidebar-width, 360px)), calc(100vw - var(--pulse-native-navigation-right-overlap, 0px)));
+  max-width: 100%;
+}
+
+/* In ligstand blijft boven het toetsenbord weinig hoogte over. De vaste
+   zoekkop wordt dan compacter, zodat de scrollbare deelnemers zichtbaar zijn. */
+@media (orientation: landscape) {
+  html.pulse-keyboard-open .group-member-directory-page-panel:has(.new-chat-header-search) {
+    padding-bottom: 4px;
+  }
+  html.pulse-keyboard-open .group-member-directory-page-panel:has(.new-chat-header-search) .contact-profile-topbar {
+    flex: 0 0 44px;
+    min-height: 44px;
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+  }
+  html.pulse-keyboard-open .group-member-directory-page-panel:has(.new-chat-header-search) :is(.contact-profile-nav-btn, .contact-profile-close-btn, .new-chat-header-search-close) {
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    flex-basis: 40px;
+  }
+  html.pulse-keyboard-open .group-member-directory-page-panel .new-chat-header-search {
+    padding-bottom: 4px;
+  }
+  html.pulse-keyboard-open .group-member-directory-page-panel .new-chat-header-search input {
+    height: 40px;
+  }
+}
 
  .sidebar--light-home > .conv-list .conv-item{border-inline:8px solid transparent;padding-inline:10px;background-clip:padding-box!important;border-radius:22px / 14px}
 

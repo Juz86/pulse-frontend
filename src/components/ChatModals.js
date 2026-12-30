@@ -1,6 +1,6 @@
 // src/components/ChatModals.js
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Delete, Trash2, Search, Users, UserPlus, Check, Cancel, Share, Heart, AdminIcon, StarFilled, StarOutline, PulseBackArrow, ArrowRight, Bell, BellOff, Block, InfoIcon, List, Message, Phone, Video, Logout, MagicEdit } from '../components/Icons';
+import { Camera, Delete, Trash2, Search, Users, UserPlus, Check, Cancel, Share, Heart, AdminIcon, StarFilled, StarOutline, PulseBackArrow, ArrowRight, Bell, BellOff, Block, InfoIcon, List, Message, Phone, Video, Logout } from '../components/Icons';
 import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShell';
 import { getInitials, formatTime } from '../utils';
 import UserAvatar from '../components/UserAvatar';
@@ -322,29 +322,14 @@ export default function ChatModals({
   }, [anyModalOpen]);
 
   const normalizedNewChatQuery = searchEmail.trim().toLowerCase();
-  const [editingContactProfileName, setEditingContactProfileName] = useState(false);
   const [pendingProfileRelation, setPendingProfileRelation] = useState(undefined);
-  const contactProfileOriginalNameRef = useRef('');
 
   useEffect(() => {
     if (!showContactProfile) {
-      setEditingContactProfileName(false);
       setPendingProfileRelation(undefined);
     }
   }, [showContactProfile]);
 
-  useEffect(() => {
-    if (!editingContactProfileName) return undefined;
-    const stopEditingOutside = (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('.contact-profile-name-editor, .contact-profile-name-save-header')) return;
-      setRenameValue(contactProfileOriginalNameRef.current);
-      setEditingContactProfileName(false);
-    };
-    document.addEventListener('pointerdown', stopEditingOutside);
-    return () => document.removeEventListener('pointerdown', stopEditingOutside);
-  }, [editingContactProfileName, setRenameValue]);
   const filteredNewChatContacts = normalizedNewChatQuery
     ? contacts.filter(c => {
         const displayName = (getContactDisplayName(c) || c.displayName || '').toLowerCase();
@@ -969,19 +954,11 @@ export default function ChatModals({
         const photo     = targetContact.photoURL || null;
         const relationLabel = targetConv?.id ? convLabels[targetConv.id] : targetContact.relation;
         const displayedRelationLabel = pendingProfileRelation === undefined ? relationLabel : pendingProfileRelation;
-        const hasPendingProfileChanges = editingContactProfileName || pendingProfileRelation !== undefined;
-        const contactNameChanged = Boolean(renameValue.trim()) && renameValue.trim() !== contactProfileOriginalNameRef.current.trim();
+        const hasPendingProfileChanges = pendingProfileRelation !== undefined;
         const saveContactProfileChanges = () => {
-          if (editingContactProfileName) {
-            const updatedName = renameValue.trim();
-            if (!updatedName) return;
-            saveContactNickname(uid, updatedName);
-            setContacts(prev => [...prev]);
-          }
           if (pendingProfileRelation !== undefined && targetConv?.id) {
             setConvLabel(targetConv.id, pendingProfileRelation);
           }
-          setEditingContactProfileName(false);
           setPendingProfileRelation(undefined);
         };
         return (
@@ -991,9 +968,9 @@ export default function ChatModals({
               titleId="contact-profile-title"
               title="Profiel"
               description={`Bekijk en bewerk de profielgegevens van ${name}.`}
-              onBack={() => { setEditingContactProfileName(false); setShowContactProfile(false); setContactProfileContact?.(null); }}
+              onBack={() => { setShowContactProfile(false); setContactProfileContact?.(null); }}
               backLabel="Profiel sluiten"
-              headerAction={hasPendingProfileChanges && !editingContactProfileName ? (
+              headerAction={hasPendingProfileChanges ? (
                 <button
                   type="button"
                   className="contact-profile-edit-btn contact-profile-name-save-header"
@@ -1010,51 +987,13 @@ export default function ChatModals({
                     ? <img src={photo} alt={name || 'Profielfoto'} className="profile-avatar-big contact-profile-avatar" style={{ objectFit: 'cover' }} loading="lazy" />
                     : <div className="profile-avatar-big contact-profile-avatar">{getInitials(name)}</div>
                   }
-                  name={editingContactProfileName ? null : (
-                    <div className="contact-profile-name-row">
-                      <span className="contact-profile-name">{name}</span>
-                      <button
-                        type="button"
-                        className="contact-profile-name-edit-trigger"
-                        aria-label={`Bewerk ${name}`}
-                        title="Bewerken"
-                        onClick={() => {
-                          contactProfileOriginalNameRef.current = name;
-                          setRenameValue(name);
-                          setEditingContactProfileName(true);
-                        }}
-                      >
-                        <MagicEdit size={18} aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                  nameEditor={editingContactProfileName ? (
-                    <form
-                      className="contact-profile-name-editor"
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        if (!contactNameChanged) return;
-                        saveContactProfileChanges();
-                      }}
-                    >
-                      <input
-                        className="contact-profile-name contact-profile-name-input contact-profile-name-input--hero"
-                        autoFocus
-                        value={renameValue}
-                        onChange={e => setRenameValue(e.target.value)}
-                        aria-label="Naam contactpersoon"
-                      />
-                      <button
-                        type="submit"
-                        className="contact-profile-name-save"
-                        aria-label="Naam contactpersoon opslaan"
-                        title="Opslaan"
-                        disabled={!contactNameChanged}
-                      >
-                        <Check size={21} aria-hidden="true" />
-                      </button>
-                    </form>
-                  ) : null}
+                  name={name}
+                  nameEditor={<SettingsProfileName name={name} editable onSave={async (nextName) => {
+                    await saveContactNickname(uid, nextName);
+                    setContacts(prev => [...prev]);
+                    saveContactProfileChanges();
+                    return true;
+                  }} />}
                   subtitle={email || null}
                   belowSubtitle={(
                     <div className="label-chip-row contact-profile-chip-row contact-profile-chip-row--profile contact-profile-relation-options">

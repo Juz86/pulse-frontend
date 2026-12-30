@@ -5054,9 +5054,14 @@ html.pulse-keyboard-open .pulse-shared-footer { display: none; }
   z-index: 51;
   border-radius: 14px;
 }
+.pulse-shared-footer .sidebar-footer-tabbar.conversation-action-footer {
+  /* The action bar stays clear above the dimmed conversation list. */
+  background: #fbfaff;
+}
 @media (prefers-color-scheme: dark) {
   .conversation-action-footer .conversation-action-footer__button--danger { color: #ff91a9; }
   .conv-list--chats .conv-item.conv-item--action-selected { background: #29233d; }
+  .pulse-shared-footer .sidebar-footer-tabbar.conversation-action-footer { background: #211b32; }
 }
 .sidebar-footer-tab:active {
   transform: scale(0.98);
@@ -27471,3 +27476,41 @@ html.pulse-keyboard-open .conversation-inline-search__navigation { padding-botto
      .sidebar--light-home .conv-item > label > input[type=checkbox]:checked{border-color:#9b7cff;background:linear-gradient(135deg,#7257e3,#a154e8)}
    }
 .message-focus-dim{padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Profiel en Groepsinfo delen dezelfde gecentreerde hero-opbouw. */
+.contact-profile-page-panel .contact-profile-hero--main,
+.group-info-panel .group-info-hero {
+  --pulse-profile-hero-avatar-size: 100px;
+}
+.contact-profile-page-panel .contact-profile-hero--main :is(.contact-profile-avatar-shell, .contact-profile-avatar) {
+  width: var(--pulse-profile-hero-avatar-size);
+  height: var(--pulse-profile-hero-avatar-size);
+}
+.group-info-panel .group-info-hero {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  padding: 22px;
+}
+.group-info-panel .group-info-photo-control {
+  width: var(--pulse-profile-hero-avatar-size);
+  height: var(--pulse-profile-hero-avatar-size);
+  flex: 0 0 auto;
+  transform: translateX(10px);
+}
+.group-info-panel .group-info-photo {
+  width: var(--pulse-profile-hero-avatar-size);
+  height: var(--pulse-profile-hero-avatar-size);
+}
+.group-info-panel .group-info-hero-copy {
+  flex: 0 1 220px;
+  width: 220px;
+  max-width: calc(100% - 130px);
+  transform: translateX(-10px);
+}
+.group-info-panel .group-info-hero-actions {
+  max-width: 100%;
+  flex-wrap: wrap;
+}

@@ -324,6 +324,7 @@ const ConversationItem = React.memo(ConversationItemBase, (prev, next) =>
   prev.conv.lastReactionReactorId === next.conv.lastReactionReactorId &&
   prev.conv.photoURL    === next.conv.photoURL     &&
   prev.isActive         === next.isActive          &&
+  prev.actionSelected   === next.actionSelected    &&
   prev.isOnline         === next.isOnline          &&
   prev.isInactive       === next.isInactive        &&
   prev.unread           === next.unread            &&

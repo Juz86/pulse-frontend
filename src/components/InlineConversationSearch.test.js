@@ -56,7 +56,26 @@ describe('inline conversation search', () => {
     act(() => node.querySelector('input').dispatchEvent(new Event('pointerdown', { bubbles: true })));
     act(() => button('Ouder resultaat').dispatchEvent(new Event('pointerdown', { bubbles: true })));
     expect(onClose).not.toHaveBeenCalled();
-    act(() => node.querySelector('.chat-main').dispatchEvent(new Event('pointerdown', { bubbles: true })));
+    act(() => {
+      node.querySelector('.chat-main').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 20, clientY: 20 }));
+      node.querySelector('.chat-main').dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 20, clientY: 20 }));
+    });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test('scrolling or a cancelled gesture keeps the search and query open', () => {
+    act(() => root.render(<Harness onClose={onClose} />));
+    const target = node.querySelector('.chat-main');
+    act(() => {
+      target.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 30, clientY: 100 }));
+      target.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 30, clientY: 45 }));
+      target.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 30, clientY: 45 }));
+      target.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 30, clientY: 100 }));
+      target.dispatchEvent(new Event('pointercancel', { bubbles: true }));
+      target.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 30, clientY: 100 }));
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(node.querySelector('input').value).toBe('Hallo');
+    expect(node.querySelector('[role="status"]').textContent).toBe('1 van 3 resultaten');
   });
 });

@@ -399,7 +399,6 @@ export default function ChatSidebar({
   const sidebarFooterRef = useRef(null);
   const [footerHost, setFooterHost] = useState(null);
   const sidebarFooterTabbarRef = useRef(null);
-  const sidebarSearchWindowRef = useRef(null);
   const [contactMenu, setContactMenu] = useState(null);
   const [convMenu, setConvMenu]       = useState(null); // { conv, otherUid, direction, top, left }
   const [actionConversationId, setActionConversationId] = useState(null);
@@ -484,19 +483,6 @@ export default function ChatSidebar({
       setCallHistoryConfirm(null);
     }
   }, [activeTab]);
-
-  useEffect(() => {
-    if (!sidebarSearchOpen) return undefined;
-
-    const closeSearchOnOutsidePress = (event) => {
-      if (sidebarSearchWindowRef.current?.contains(event.target)) return;
-      setSearchQuery('');
-      setSidebarSearchOpen(false);
-    };
-
-    document.addEventListener('pointerdown', closeSearchOnOutsidePress, true);
-    return () => document.removeEventListener('pointerdown', closeSearchOnOutsidePress, true);
-  }, [setSearchQuery, sidebarSearchOpen]);
 
   const normalizedNewGroupContactSearch = newGroupContactSearch.trim().toLowerCase();
   const filteredNewGroupContacts = contacts.filter((contact) => {
@@ -783,6 +769,18 @@ export default function ChatSidebar({
     );
   };
 
+  function openNewCallFromMore() {
+    closeProfileOverviewSheet();
+    closeAddContactSheet();
+    closeNewChatSheet();
+    closeNewGroupSheet();
+    closeMoreActionsSheet();
+    setSearchQuery('');
+    setSidebarSearchOpen(false);
+    setActiveTab('calls');
+    setShowCallContacts(true);
+  }
+
   const renderMoreActionsPage = () => {
     const rowActions = [
       {
@@ -797,6 +795,13 @@ export default function ChatSidebar({
           closeMoreActionsSheet();
           setShowNewChat?.(true);
         },
+      },
+      {
+        id: 'new-call',
+        icon: <Phone size={18} aria-hidden="true" />,
+        label: 'Nieuwe oproep',
+        description: 'Kies een contact om te bellen.',
+        onClick: openNewCallFromMore,
       },
       {
         id: 'new-contact',
@@ -3486,6 +3491,9 @@ export default function ChatSidebar({
 
   return (
     <aside className={`sidebar${isPhoneDisplay ? ' sidebar--phone' : ''}${!isSidebarPageMode ? ' sidebar--light-home' : ''}${chatsFooterActive && !isSidebarPageMode && !contextPanelVisible && !footerClusterMode ? ' sidebar--chats-glass' : ''}${moreActionsMenuOpen ? ' sidebar--more-actions-open' : ''}${isSidebarPageMode ? ' sidebar--settings-open' : ''}`} ref={sidebarRef} onClick={() => { setConvMenu(null); setContactMenu(null); }}>
+      {actionConversation && activeTab === 'chats' && !isSidebarPageMode && !contextPanelVisible && (
+        <div className="conversation-action-backdrop" aria-hidden="true" onClick={() => setActionConversationId(null)} />
+      )}
       {!isSidebarPageMode && (
         <>
           {/* Header */}
@@ -3526,7 +3534,7 @@ export default function ChatSidebar({
                 </button>
               </div>
               {sidebarSearchOpen && (
-                <div className="sidebar-search-window" role="search" ref={sidebarSearchWindowRef}>
+                <div className="sidebar-search-window" role="search">
                   <Search size={19} aria-hidden="true" />
                   <input
                     autoFocus
@@ -4627,6 +4635,12 @@ export default function ChatSidebar({
                     icon: <Message size={18} aria-hidden="true" />,
                     label: 'Nieuwe chat',
                     onClick: () => { closeProfileOverviewSheet(); closeAddContactSheet(); closeNewGroupSheet(); closeMoreActionsSheet(); setShowNewChat?.(true); },
+                  },
+                  {
+                    key: 'new-call',
+                    icon: <Phone size={18} aria-hidden="true" />,
+                    label: 'Nieuwe oproep',
+                    onClick: openNewCallFromMore,
                   },
                   {
                     key: 'new-contact',

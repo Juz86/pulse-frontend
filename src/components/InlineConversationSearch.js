@@ -31,19 +31,38 @@ export default function InlineConversationSearch({ query, setQuery, index, setIn
 
   useEffect(() => {
     inputRef.current?.focus();
+    let outsidePress = null;
     const onPointerDown = (event) => {
-      if (fieldRef.current?.contains(event.target) || navigationRef.current?.contains(event.target)) return;
-      onClose();
+      outsidePress = null;
+      if (fieldRef.current?.contains(event.target) || navigationRef.current?.contains(event.target) || event.isPrimary === false) return;
+      outsidePress = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     };
+    const onPointerMove = (event) => {
+      if (!outsidePress || outsidePress.id !== event.pointerId) return;
+      if (Math.hypot(event.clientX - outsidePress.x, event.clientY - outsidePress.y) > 10) outsidePress.moved = true;
+    };
+    const onPointerUp = (event) => {
+      if (!outsidePress || outsidePress.id !== event.pointerId) return;
+      const { x, y, moved } = outsidePress;
+      outsidePress = null;
+      if (!moved && Math.hypot(event.clientX - x, event.clientY - y) <= 10) onClose();
+    };
+    const onPointerCancel = () => { outsidePress = null; };
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       onClose();
     };
     document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerCancel);
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', onPointerCancel);
       document.removeEventListener('keydown', onKeyDown, true);
     };
   }, [inputRef, onClose]);

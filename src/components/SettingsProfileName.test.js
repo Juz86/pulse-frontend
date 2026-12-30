@@ -37,6 +37,8 @@ describe('weergavenaam op de instellingenkaart', () => {
     act(() => node.querySelector('[aria-label="Weergavenaam wijzigen"]').click());
     expect(document.querySelector('[role="dialog"]').getAttribute('aria-labelledby')).toBe('settings-name-dialog-title');
     expect(document.activeElement).toBe(document.querySelector('.settings-name-dialog input'));
+    expect(document.querySelector('.settings-name-dialog input').value).toBe('');
+    expect(document.querySelector('.settings-name-dialog input').placeholder).toBe('Kamilah');
     expect(document.querySelector('[aria-label="Weergavenaam opslaan"]').disabled).toBe(true);
     setInput('  Nieuwe naam  ');
     expect(document.querySelector('[aria-label="Weergavenaam opslaan"]').disabled).toBe(false);

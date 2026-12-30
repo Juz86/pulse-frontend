@@ -125,7 +125,7 @@ function ConversationItemBase({
 
   return (
     <div
-      className="conv-item-swipe-shell"
+      className={`conv-item-swipe-shell${actionSelected ? ' conv-item-swipe-shell--action-selected' : ''}`}
     >
       <div
       className={`conv-item ${isActive ? 'active' : ''}${actionSelected ? ' conv-item--action-selected' : ''}`}

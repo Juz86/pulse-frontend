@@ -5038,11 +5038,23 @@ html.pulse-keyboard-open .pulse-shared-footer { display: none; }
   -webkit-touch-callout: none;
 }
 .conv-list--chats .conv-item.conv-item--action-selected {
-  background: rgba(117, 72, 245, .12);
+  background: #fbfaff;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(18, 11, 42, .18);
+}
+.conversation-action-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(18, 11, 42, .46);
+}
+.conv-list--chats .conv-item-swipe-shell--action-selected {
+  z-index: 51;
+  border-radius: 14px;
 }
 @media (prefers-color-scheme: dark) {
   .conversation-action-footer .conversation-action-footer__button--danger { color: #ff91a9; }
-  .conv-list--chats .conv-item.conv-item--action-selected { background: rgba(170, 140, 255, .18); }
+  .conv-list--chats .conv-item.conv-item--action-selected { background: #29233d; }
 }
 .sidebar-footer-tab:active {
   transform: scale(0.98);
@@ -25470,25 +25482,30 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   height: var(--vvh, 100dvh);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: rgba(18, 11, 42, .46);
+  backdrop-filter: blur(9px) saturate(.78);
+  -webkit-backdrop-filter: blur(9px) saturate(.78);
+  animation: pulse-navigation-backdrop-in .22s var(--pulse-navigation-ease) both;
 }
 .settings-name-dialog {
   position: relative;
   box-sizing: border-box;
-  width: min(100%, 480px);
+  width: min(100%, 560px);
   max-height: 100%;
   overflow: auto;
-  padding: 54px 20px 24px;
+  padding: 10px 20px 24px;
   border: 1px solid var(--pulse-page-divider);
-  border-radius: 28px;
-  background: var(--pulse-page-surface);
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(250,248,255,.98), rgba(242,236,255,.98));
   color: var(--pulse-page-text);
   box-shadow: 0 18px 48px rgba(27, 14, 62, .2);
+  animation: pulse-navigation-dialog-in .22s var(--pulse-navigation-ease) both;
 }
-.settings-name-dialog h2 { margin: 0 0 18px; font-size: 20px; line-height: 1.25; text-align: center; }
+.settings-name-dialog__handle { width: 44px; height: 5px; margin: 4px auto 16px; border-radius: 999px; background: rgba(53, 38, 103, .22); }
+.settings-name-dialog h2 { margin: 0 48px 20px; font-size: 20px; line-height: 1.25; text-align: center; }
 .settings-name-dialog__close,
 .settings-name-dialog__save {
   display: inline-flex;
@@ -25502,13 +25519,17 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   border-radius: 50%;
   cursor: pointer;
 }
-.settings-name-dialog__close { position: absolute; top: 10px; right: 12px; background: var(--pulse-page-icon-bg); color: var(--pulse-page-accent); }
+.settings-name-dialog__close { position: absolute; top: 22px; right: 12px; background: var(--pulse-page-icon-bg); color: var(--pulse-page-accent); }
 .settings-name-dialog__form { display: flex; align-items: center; gap: 10px; }
 .settings-name-dialog__form .settings-name-dialog__input { flex: 1 1 auto; min-width: 0; min-height: 52px; border: 1px solid var(--pulse-page-divider); border-radius: 16px; background: var(--pulse-page-surface-muted); color: var(--pulse-page-text); box-shadow: none; }
 .settings-name-dialog__form .settings-name-dialog__input:focus { border-color: var(--pulse-page-accent); box-shadow: inset 0 0 0 1px var(--pulse-page-accent); }
 .settings-name-dialog__save { background: #7548f5; color: #fff; }
 .settings-name-dialog__save:disabled, .settings-name-dialog__close:disabled { opacity: .48; cursor: default; }
 .settings-name-dialog__save:focus-visible, .settings-name-dialog__close:focus-visible { outline: 2px solid var(--pulse-page-accent); outline-offset: 3px; }
+@media (prefers-color-scheme: dark) {
+  .settings-name-dialog { background: var(--pulse-page-surface); }
+  .settings-name-dialog__handle { background: rgba(255,255,255,.3); }
+}
 .settings-profile-page .contact-profile-name-save {
   border-color: transparent;
   background: linear-gradient(135deg, #7548f5, #9c69ff);
@@ -27016,12 +27037,15 @@ html.pulse-platform-android .sidebar--settings-open .share-contact-page-panel .s
 .chat-main .send-btn { color: #251f49; }
 .chat-main .send-btn:disabled { color: #777188; }
 .chat-main:has(.chat-input-area) .messages-area {
-  /* Keep the last message clear of the composer and its fade, with a
-     compact gap rather than an oversized empty strip. */
-  padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
+  /* The real spacer below is part of the scrollable flex content, including
+     in Android WebView when the keyboard or composer changes size. */
+  padding-bottom: 0;
   scroll-padding-bottom: calc(var(--chat-floating-composer-height, 80px) + 16px);
 }
 .messages-area-end { flex: 0 0 0; }
+.chat-main:has(.chat-input-area) .messages-area-end {
+  flex: 0 0 calc(var(--chat-floating-composer-height, 80px) + 16px);
+}
 @media (prefers-color-scheme: dark) {
   .chat-main .chat-input-area { background: rgba(23,19,45,.18); }
   .chat-main .composer-emoji-btn,

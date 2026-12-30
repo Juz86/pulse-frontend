@@ -75,4 +75,35 @@ describe('weergavenaam op de instellingenkaart', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(node.textContent).toBe('Kamilah');
   });
+
+  test('een groepsbeheerder wijzigt de groepsnaam in dezelfde melding', async () => {
+    act(() => root.render(<SettingsProfileName variant="group" name="Familie" editable onSave={save} />));
+    act(() => node.querySelector('[aria-label="Groepsnaam wijzigen"]').click());
+    const input = document.querySelector('[aria-label="Groepsnaam"]');
+    expect(input.value).toBe('');
+    expect(input.placeholder).toBe('Familie');
+    expect(input.maxLength).toBe(50);
+    expect(document.querySelector('[aria-label="Groepsnaam opslaan"]').disabled).toBe(true);
+    setInput('Nieuwe groep');
+    await act(async () => { document.querySelector('[aria-label="Groepsnaam opslaan"]').click(); });
+    expect(save).toHaveBeenCalledWith('Nieuwe groep');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  test('een groepslid zonder beheerdersrechten ziet geen wijzigknop', () => {
+    act(() => root.render(<SettingsProfileName variant="group" name="Familie" editable={false} onSave={save} />));
+    expect(node.querySelector('#group-info-title').textContent).toBe('Familie');
+    expect(node.querySelector('[aria-label="Groepsnaam wijzigen"]')).toBeNull();
+  });
+
+  test('bij een mislukte groepsnaamwijziging blijft de invoer beschikbaar', async () => {
+    save.mockResolvedValue(false);
+    act(() => root.render(<SettingsProfileName variant="group" name="Familie" editable onSave={save} />));
+    act(() => node.querySelector('[aria-label="Groepsnaam wijzigen"]').click());
+    setInput('Nieuwe groep');
+    await act(async () => { document.querySelector('[aria-label="Groepsnaam opslaan"]').click(); });
+    expect(document.querySelector('[aria-label="Groepsnaam"]').value).toBe('Nieuwe groep');
+    expect(document.querySelector('[role="alert"]').textContent).toContain('niet gelukt');
+    expect(node.querySelector('#group-info-title').textContent).toBe('Familie');
+  });
 });

@@ -1669,13 +1669,20 @@ export default function useConversations({
   function renameGroup(nextGroupName) {
     const socket = getSocket();
     const groupNameValue = String(nextGroupName || '').trim();
-    if (!socket || !activeConv?.isGroup || !groupNameValue) return;
-    socket.emit('conversation:rename', { convId: activeConv.id, groupName: groupNameValue }, (res = {}) => {
-      if (res.error) return showErrToast(res.error);
-      const conversation = res.conversation;
-      if (!conversation?.id) return;
-      setConversations(prev => prev.map(conv => conv.id === conversation.id ? { ...conv, ...conversation } : conv));
-      setActiveConv(prev => prev?.id === conversation.id ? { ...prev, ...conversation } : prev);
+    if (!socket || !activeConv?.isGroup || !groupNameValue) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      const timeout = window.setTimeout(() => { settled = true; resolve(false); }, 10000);
+      socket.emit('conversation:rename', { convId: activeConv.id, groupName: groupNameValue }, (res = {}) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeout);
+        const conversation = res.conversation;
+        if (res.error || !conversation?.id) { resolve(false); return; }
+        setConversations(prev => prev.map(conv => conv.id === conversation.id ? { ...conv, ...conversation } : conv));
+        setActiveConv(prev => prev?.id === conversation.id ? { ...prev, ...conversation } : prev);
+        resolve(true);
+      });
     });
   }
 

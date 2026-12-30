@@ -2,12 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, MagicEdit, PulseCloseIcon } from './Icons';
 
-export default function SettingsProfileName({ name, editable, busy, onSave }) {
+export default function SettingsProfileName({ name, editable, busy, onSave, variant = 'profile' }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const triggerRef = useRef(null);
+  const isGroup = variant === 'group';
+  const fieldLabel = isGroup ? 'Groepsnaam' : 'Weergavenaam';
+  const title = `${fieldLabel} wijzigen`;
   const changed = Boolean(draft.trim()) && draft.trim() !== name.trim();
 
   useEffect(() => {
@@ -50,13 +53,16 @@ export default function SettingsProfileName({ name, editable, busy, onSave }) {
     }
   };
 
-  if (!editable) return <div className="contact-profile-name">{name}</div>;
+  const nameElement = isGroup
+    ? <h2 id="group-info-title" className="group-info-title">{name}</h2>
+    : <div className="contact-profile-name">{name}</div>;
+  if (!editable) return isGroup ? <div className="group-info-name-row">{nameElement}</div> : nameElement;
 
   return (
-    <div className="settings-child-name">
-      <div className="contact-profile-name-row">
-        <div className="contact-profile-name">{name}</div>
-        <button ref={triggerRef} type="button" className="contact-profile-name-edit-trigger" aria-label="Weergavenaam wijzigen" title="Weergavenaam wijzigen" onClick={() => { setDraft(''); setError(''); setEditing(true); }}>
+    <div className={isGroup ? 'settings-group-name' : 'settings-child-name'}>
+      <div className={isGroup ? 'group-info-name-row' : 'contact-profile-name-row'}>
+        {nameElement}
+        <button ref={triggerRef} type="button" className="contact-profile-name-edit-trigger" aria-label={title} title={title} onClick={() => { setDraft(''); setError(''); setEditing(true); }}>
           <MagicEdit size={17} aria-hidden="true" />
         </button>
       </div>
@@ -73,10 +79,10 @@ export default function SettingsProfileName({ name, editable, busy, onSave }) {
           }}>
             <div className="settings-name-dialog__handle" aria-hidden="true" />
             <button type="button" className="settings-name-dialog__close" aria-label="Sluiten" title="Sluiten" disabled={busy || saving} onClick={closeEditor}><PulseCloseIcon size={22} aria-hidden="true" /></button>
-            <h2 id="settings-name-dialog-title">Weergavenaam wijzigen</h2>
+            <h2 id="settings-name-dialog-title">{title}</h2>
             <form className="settings-name-dialog__form" onSubmit={submit}>
-              <input autoFocus className="form-input settings-name-dialog__input" aria-label="Weergavenaam" placeholder={name} value={draft} disabled={busy || saving} onChange={(event) => { setDraft(event.target.value); setError(''); }} />
-              <button type="submit" className="settings-name-dialog__save" aria-label="Weergavenaam opslaan" title="Opslaan" disabled={!changed || busy || saving} aria-busy={saving}><Check size={23} aria-hidden="true" /></button>
+              <input autoFocus className="form-input settings-name-dialog__input" aria-label={fieldLabel} placeholder={name} value={draft} maxLength={isGroup ? 50 : undefined} disabled={busy || saving} onChange={(event) => { setDraft(event.target.value); setError(''); }} />
+              <button type="submit" className="settings-name-dialog__save" aria-label={`${fieldLabel} opslaan`} title="Opslaan" disabled={!changed || busy || saving} aria-busy={saving}><Check size={23} aria-hidden="true" /></button>
             </form>
             {error && <p className="settings-child-name__error" role="alert">{error}</p>}
           </section>

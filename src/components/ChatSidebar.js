@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { observeAvailableElements } from './sidebarFooterObserver';
-import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, ChatDots, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, User, ParentAndChild, Accessibility } from '../components/Icons';
+import { Phone, PhoneCall, PhoneOutgoing, PhoneMissed, PhoneEnd, Video, Search, Message, ChatDots, Users, Bell, BellOff, Shield, Logout, Pin, MoreHoriz, Plus, XIcon, PulseCloseIcon, PulseBackArrow, Trash2, StarOutline, Clock, Palette, Heart, Check, Camera, EyeOn, EyeOff, ImageIcon, ColorCircle, LayoutTemplate, ArrowRight, Block, List, Checklist, User, ParentAndChild, Accessibility } from '../components/Icons';
 import PulseIconButton from '../components/PulseIconButton';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
 import PulseLogo from './PulseLogo';
@@ -785,7 +785,7 @@ export default function ChatSidebar({
     const rowActions = [
       {
         id: 'new-chat',
-        icon: <Message size={18} aria-hidden="true" />,
+        icon: <ChatDots size={18} aria-hidden="true" />,
         label: 'Nieuwe chat',
         description: 'Start een nieuw gesprek.',
         onClick: () => {
@@ -850,7 +850,7 @@ export default function ChatSidebar({
       },
       ...(!selectionMode ? [{
         id: 'selection',
-        icon: <Message size={18} aria-hidden="true" />,
+        icon: <Checklist size={18} aria-hidden="true" />,
         label: 'Chats selecteren',
         description: 'Selecteer meerdere gesprekken tegelijk.',
         onClick: () => {
@@ -4632,7 +4632,7 @@ export default function ChatSidebar({
                 renderSimpleSidebarActionList([
                   {
                     key: 'new-chat',
-                    icon: <Message size={18} aria-hidden="true" />,
+                    icon: <ChatDots size={18} aria-hidden="true" />,
                     label: 'Nieuwe chat',
                     onClick: () => { closeProfileOverviewSheet(); closeAddContactSheet(); closeNewGroupSheet(); closeMoreActionsSheet(); setShowNewChat?.(true); },
                   },
@@ -4665,7 +4665,7 @@ export default function ChatSidebar({
                   },
                   ...(!selectionMode ? [{
                     key: 'selection',
-                    icon: <Message size={18} aria-hidden="true" />,
+                    icon: <Checklist size={18} aria-hidden="true" />,
                     label: 'Chats selecteren',
                     onClick: () => { closeMoreActionsSheet(); setActiveTab('chats'); onEnterConversationSelection?.(); },
                   }] : []),

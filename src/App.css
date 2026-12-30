@@ -25471,6 +25471,7 @@ html.pulse-platform-android .group-member-add-page-panel .new-group-header-searc
   outline: none;
 }
 .settings-child-name { width: 100%; min-width: 0; max-width: 100%; }
+.settings-group-name { min-width: 0; max-width: 100%; }
 .settings-child-name .contact-profile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-child-name__error { margin: 6px 0 0; color: #c2365b; font-size: 12px; }
 .settings-name-dialog-backdrop {

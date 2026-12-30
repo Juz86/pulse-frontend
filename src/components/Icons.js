@@ -119,6 +119,7 @@ export const PulseCloseIcon = ({ size = 24, style, ...props }) => (
 );
 export { MdChevronRight    as ChevronRight } from 'react-icons/md';
 export { MdFormatListBulleted as List }      from 'react-icons/md';
+export { MdChecklist as Checklist }         from 'react-icons/md';
 export { MdAlternateEmail  as AtSign }       from 'react-icons/md';
 export { MdSmartphone      as Smartphone }   from 'react-icons/md';
 export { MdOutlinePhone as PhoneOutline } from 'react-icons/md';

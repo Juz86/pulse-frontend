@@ -5,6 +5,7 @@ import { ProfilePageHero, ProfilePageShell } from '../components/ProfilePageShel
 import { getInitials, formatTime } from '../utils';
 import UserAvatar from '../components/UserAvatar';
 import PulseConfirmSheet from '../components/PulseConfirmSheet';
+import SettingsProfileName from './SettingsProfileName';
 import { getMessageDisplayText } from '../lib/e2ee/messageModel';
 import useSwipeBack from '../hooks/useSwipeBack';
 import { isPhoneDisplay } from '../hooks/usePhoneDisplay';
@@ -133,9 +134,6 @@ export default function ChatModals({
   const [allGroupMembersSearch, setAllGroupMembersSearch] = useState('');
   const [showAllGroupMembers, setShowAllGroupMembers] = useState(false);
   const [selectedGroupMemberUids, setSelectedGroupMemberUids] = useState([]);
-  const [editingGroupName, setEditingGroupName] = useState(false);
-  const [groupNameDraft, setGroupNameDraft] = useState('');
-  const groupNameOriginalRef = useRef('');
   const [showAdminPicker, setShowAdminPicker] = useState(false);
   const [groupMemberAction, setGroupMemberAction] = useState(null);
   const [confirmCheckboxChecked, setConfirmCheckboxChecked] = useState(false);
@@ -177,8 +175,6 @@ export default function ChatModals({
   const hasPromotableGroupMember = activeConv?.members?.some((memberId) => memberId !== user?.uid && !isGroupAdmin(activeConv, memberId));
 
   function closeGroupInfo() {
-    setEditingGroupName(false);
-    setGroupNameDraft('');
     setShowAdminPicker(false);
     setGroupMemberAction(null);
     setShowAllGroupMembers(false);
@@ -193,28 +189,6 @@ export default function ChatModals({
   );
 
 
-  useEffect(() => {
-    if (!editingGroupName) return;
-    const cancelOutside = event => {
-      if (event.target.closest?.('.group-info-name-editor')) return;
-      setGroupNameDraft(groupNameOriginalRef.current);
-      setEditingGroupName(false);
-    };
-    document.addEventListener('pointerdown', cancelOutside, true);
-    return () => document.removeEventListener('pointerdown', cancelOutside, true);
-  }, [editingGroupName]);
-
-  function editOrSaveGroupName() {
-    if (!editingGroupName) {
-      groupNameOriginalRef.current = getConvName(activeConv) || '';
-      setGroupNameDraft(groupNameOriginalRef.current);
-      setEditingGroupName(true);
-      return;
-    }
-    if (!groupNameDraft.trim() || groupNameDraft.trim() === groupNameOriginalRef.current.trim()) return;
-    renameGroup?.(groupNameDraft.trim());
-    setEditingGroupName(false);
-  }
   useEffect(() => {
     if (!confirmDialog) {
       setConfirmCheckboxChecked(false);
@@ -1721,36 +1695,7 @@ export default function ChatModals({
                     </p>
                   )}
                   <div className="group-info-hero-copy">
-                  {editingGroupName ? (
-                    <form className="contact-profile-name-editor group-info-name-editor" onSubmit={(event) => { event.preventDefault(); editOrSaveGroupName(); }}>
-                      <label className="group-info-name-edit" htmlFor="group-name-edit">
-                        <span className="sr-only">Groepsnaam</span>
-                        <input id="group-name-edit" className="form-input contact-profile-name-input" autoFocus value={groupNameDraft} onChange={(event) => setGroupNameDraft(event.target.value)} maxLength={50} />
-                      </label>
-                      <button
-                        type="submit"
-                        className="contact-profile-name-save"
-                        disabled={!groupNameDraft.trim() || groupNameDraft.trim() === groupNameOriginalRef.current.trim()}
-                      >
-                        Opslaan
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="group-info-name-row">
-                      <h2 id="group-info-title" className="group-info-title">{getConvName(activeConv)}</h2>
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          className="contact-profile-name-edit-trigger"
-                          aria-label={`Bewerk ${getConvName(activeConv)}`}
-                          title="Bewerken"
-                          onClick={editOrSaveGroupName}
-                        >
-                          <MagicEdit size={18} aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <SettingsProfileName variant="group" name={getConvName(activeConv) || ''} editable={isAdmin} onSave={renameGroup} />
                   <p id="group-info-description" className="group-info-subtitle">{activeConv.members.length} deelnemers</p>
                   <div className="group-info-hero-actions" aria-label="Snelle groepsacties">
                     <button

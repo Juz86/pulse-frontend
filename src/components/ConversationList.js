@@ -29,12 +29,10 @@ const ConversationList = React.memo(function ConversationList({
   getOtherUid,
   getConvPhoto,
   onOpen,
-  onSwipeMoreActions,
   actionConversationId,
   onSelectConversationActions,
   setLabelMenuConvId,
 }) {
-  const [swipedConvId, setSwipedConvId] = React.useState(null);
   const listRef = React.useRef(null);
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const pinnedUidSet = useMemo(() => new Set(pinnedContacts), [pinnedContacts]);
@@ -43,20 +41,6 @@ const ConversationList = React.memo(function ConversationList({
     [manuallyUnreadConversationIds],
   );
 
-  React.useEffect(() => {
-    if (!swipedConvId) return undefined;
-    const handlePointerDownOutside = (event) => {
-      const root = listRef.current;
-      if (!root) return;
-      const target = event.target;
-      const openRow = root.querySelector('.conv-item-swipe-shell.swiped-open');
-      if (!openRow) return;
-      if (openRow.contains(target)) return;
-      setSwipedConvId(null);
-    };
-    document.addEventListener('pointerdown', handlePointerDownOutside, true);
-    return () => document.removeEventListener('pointerdown', handlePointerDownOutside, true);
-  }, [swipedConvId]);
 
   // Een ander filter begint altijd bovenaan binnen dezelfde vaste lijstzone.
   // Daarmee blijft de positie onder de filters visueel stabiel.
@@ -155,17 +139,10 @@ const ConversationList = React.memo(function ConversationList({
             currentUid={currentUid}
             selectionMode={selectionMode}
             isSelected={selectedConversationIds?.includes(conv.id)}
-            isSwipedOpen={swipedConvId === conv.id}
-            onRequestSwipeOpen={() => setSwipedConvId(conv.id)}
-            onRequestSwipeClose={() => setSwipedConvId((prev) => (prev === conv.id ? null : prev))}
             onToggleSelect={onToggleSelectConversation}
             onOpen={() => onOpen(conv)}
             onLongPress={() => onSelectConversationActions?.(conv.id)}
             onCallBack={(mediaType) => onCallBack?.(conv, otherUid, mediaType)}
-            onSwipeMoreActions={() => {
-              setSwipedConvId(null);
-              onSwipeMoreActions?.(conv, otherUid);
-            }}
           />
         );
       })}

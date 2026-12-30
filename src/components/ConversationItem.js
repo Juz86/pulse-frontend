@@ -1,6 +1,6 @@
 // src/components/ConversationItem.js
 import React from 'react';
-import { Campaign, Check, ErrorIcon, Lightbulb, Message, Pin, MoreHoriz, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Sparkles, Video } from '../components/Icons';
+import { Campaign, Check, ErrorIcon, Lightbulb, Message, Pin, Phone, PhoneEnd, PhoneMissed, PhoneOutgoing, Shield, Sparkles, Video } from '../components/Icons';
 import { buildConversationPreviewPresentation } from '../lib/e2ee/conversationSummaries';
 import UserAvatar from '../components/UserAvatar';
 import { formatConversationListTime } from '../utils';
@@ -21,19 +21,12 @@ function ConversationItemBase({
   currentUid,
   selectionMode,
   isSelected,
-  isSwipedOpen,
-  onRequestSwipeOpen,
-  onRequestSwipeClose,
   onToggleSelect,
   onOpen,
   onCallBack,
-  onSwipeMoreActions,
+
   onLongPress,
 }) {
-  const SWIPE_ACTION_WIDTH = 92;
-  const SWIPE_OPEN_THRESHOLD = 42;
-  const SWIPE_CLOSE_THRESHOLD = 28;
-  const [swipeOffset, setSwipeOffset] = React.useState(0);
   const longPressTimer = React.useRef(null);
   React.useEffect(() => () => clearTimeout(longPressTimer.current), []);
   const pointerStateRef = React.useRef({
@@ -41,9 +34,6 @@ function ConversationItemBase({
     pointerId: null,
     startX: 0,
     startY: 0,
-    startOffset: 0,
-    dragging: false,
-    lockAxis: null,
     moved: false,
   });
   const conversationPreview = buildConversationPreviewPresentation(conv, { currentUid });
@@ -65,24 +55,12 @@ function ConversationItemBase({
       pointerStateRef.current.moved = false;
       return;
     }
-    if (isSwipedOpen) {
-      onRequestSwipeClose?.();
-      return;
-    }
     if (selectionMode) {
       onToggleSelect?.(conv.id);
       return;
     }
     onOpen();
   };
-
-  React.useEffect(() => {
-    if (selectionMode && isSwipedOpen) onRequestSwipeClose?.();
-  }, [selectionMode, isSwipedOpen, onRequestSwipeClose]);
-
-  React.useEffect(() => {
-    setSwipeOffset(isSwipedOpen ? -SWIPE_ACTION_WIDTH : 0);
-  }, [isSwipedOpen]);
 
   const onPointerDown = (event) => {
     if (selectionMode || event.target.closest('button, input, a')) return;
@@ -92,16 +70,12 @@ function ConversationItemBase({
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      startOffset: swipeOffset,
-      dragging: false,
-      lockAxis: null,
       moved: false,
     };
-    if (event.pointerType !== 'mouse') longPressTimer.current = setTimeout(() => {
+    if (event.pointerType !== 'mouse' || event.button === 0) longPressTimer.current = setTimeout(() => {
       if (!pointerStateRef.current.active) return;
       pointerStateRef.current.moved = true;
       pointerStateRef.current.active = false;
-      onRequestSwipeClose?.();
       onLongPress?.();
     }, 500);
   };
@@ -111,45 +85,16 @@ function ConversationItemBase({
     if (!state.active || state.pointerId !== event.pointerId) return;
     const dx = event.clientX - state.startX;
     const dy = event.clientY - state.startY;
-    if (!state.lockAxis) {
-      const absX = Math.abs(dx);
-      const absY = Math.abs(dy);
-      if (absX < 8 && absY < 8) return;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
       clearTimeout(longPressTimer.current);
-      state.lockAxis = absX > absY ? 'x' : 'y';
+      state.moved = true;
     }
-    if (state.lockAxis !== 'x') return;
-    state.dragging = true;
-    state.moved = true;
-    const next = Math.max(-SWIPE_ACTION_WIDTH, Math.min(0, state.startOffset + dx));
-    setSwipeOffset(next);
-  };
-
-  const closeSwipe = () => {
-    onRequestSwipeClose?.();
   };
 
   const onPointerUp = (event) => {
+    if (pointerStateRef.current.pointerId !== event.pointerId) return;
     clearTimeout(longPressTimer.current);
-    const state = pointerStateRef.current;
-    if (!state.active || state.pointerId !== event.pointerId) return;
     pointerStateRef.current.active = false;
-    if (!state.dragging) return;
-    const shouldOpen = swipeOffset <= -SWIPE_OPEN_THRESHOLD || (isSwipedOpen && swipeOffset <= -SWIPE_CLOSE_THRESHOLD);
-    if (shouldOpen) {
-      onRequestSwipeOpen?.();
-    } else {
-      closeSwipe();
-    }
-    pointerStateRef.current.moved = true;
-  };
-
-  const onPointerCancel = (event) => {
-    clearTimeout(longPressTimer.current);
-    const state = pointerStateRef.current;
-    if (!state.active || state.pointerId !== event.pointerId) return;
-    pointerStateRef.current.active = false;
-    if (!isSwipedOpen) setSwipeOffset(0);
   };
 
   if (isPulseSystem) {
@@ -180,23 +125,8 @@ function ConversationItemBase({
 
   return (
     <div
-      className={`conv-item-swipe-shell ${isSwipedOpen ? 'swiped-open' : ''}`}
+      className="conv-item-swipe-shell"
     >
-      <div className="conv-item-swipe-actions" aria-hidden={!isSwipedOpen}>
-        <button
-          type="button"
-          className="conv-swipe-action-btn conv-swipe-more-btn"
-          aria-label={`Meer acties voor ${conv.name}`}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            closeSwipe();
-            onSwipeMoreActions?.();
-          }}
-        >
-          <MoreHoriz size={20} aria-hidden="true" />
-        </button>
-      </div>
       <div
       className={`conv-item ${isActive ? 'active' : ''}${actionSelected ? ' conv-item--action-selected' : ''}`}
       role="button"
@@ -205,10 +135,10 @@ function ConversationItemBase({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerCancel}
+      onPointerCancel={onPointerUp}
+      onPointerLeave={onPointerUp}
       onClick={handleOpen}
       onKeyDown={handleKeyDown}
-      style={{ transform: `translateX(${swipeOffset}px)` }}
     >
       {selectionMode && (
         <label
@@ -403,7 +333,6 @@ const ConversationItem = React.memo(ConversationItemBase, (prev, next) =>
   prev.isPinned         === next.isPinned          &&
   prev.activeNativeCall?.sessionId === next.activeNativeCall?.sessionId &&
   prev.currentUid       === next.currentUid        &&
-  prev.isSwipedOpen     === next.isSwipedOpen      &&
   prev.selectionMode    === next.selectionMode     &&
   prev.isSelected       === next.isSelected
 );

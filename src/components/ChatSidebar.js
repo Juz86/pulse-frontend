@@ -3582,26 +3582,21 @@ export default function ChatSidebar({
           {activeTab === 'chats' && (
             <>
               {selectionMode && (
-                <div style={{ padding: '0 18px 12px' }}>
-                  <div className="chat-selection-bar" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 12px' }}>
-                    <div className="chat-selection-count" style={{ fontSize: 12, color: 'var(--text2)' }}>
-                      {`${selectedConversationIds.length} geselecteerd`}
-                    </div>
-                    <button type="button" className="btn-danger chat-selection-delete-btn" aria-label="Geselecteerde chats verwijderen" title="Verwijderen" disabled={selectedConversationIds.length === 0} onClick={onDeleteSelectedConversations}>
-                      <Trash2 size={15} aria-hidden="true" />
+                <div className="calls-history-heading"><div className="calls-history-selection-bar" role="status" aria-live="polite">
+                    <button type="button" className="calls-history-selection-close" onClick={onCancelConversationSelection} aria-label="Selectie sluiten">
+                      <XIcon size={23} aria-hidden="true" />
                     </button>
+                    <strong>{selectedConversationIds.length} geselecteerd</strong>
                     <button
                       type="button"
-                      className="icon-btn chat-selection-close-btn"
-                      aria-label="Selectie sluiten"
-                      title="Sluiten"
-                      style={{ width: 30, height: 30, flexShrink: 0 }}
-                      onClick={onCancelConversationSelection}
+                      className="calls-history-selection-delete"
+                      onClick={onDeleteSelectedConversations}
+                      disabled={selectedConversationIds.length === 0}
+                      aria-label="Geselecteerde chats verwijderen"
                     >
-                      <XIcon size={16} aria-hidden="true" />
+                      <Trash2 size={21} aria-hidden="true" />
                     </button>
-                  </div>
-                </div>
+                  </div></div>
               )}
               <ConversationList
                 conversations={conversations}
@@ -3639,7 +3634,6 @@ export default function ChatSidebar({
                 getOtherUid={getOtherUid}
                 getConvPhoto={getConvPhoto}
                 onOpen={(conv) => { setActionConversationId(null); handleOpenConversation(conv); }}
-                onSwipeMoreActions={openConversationProfile}
                 actionConversationId={actionConversationId}
                 onSelectConversationActions={setActionConversationId}
                 setLabelMenuConvId={setLabelMenuConvId}
@@ -4685,7 +4679,7 @@ export default function ChatSidebar({
               onPin={() => { setActionConversationId(null); onTogglePin?.(actionPinKey); }}
               onClear={() => { setActionConversationId(null); onClearConversation?.(actionConversation); }}
               onDelete={() => { setActionConversationId(null); onHardDeleteConversation?.(actionConversation); }}
-              onClose={() => setActionConversationId(null)}
+              onDismiss={() => setActionConversationId(null)} photoURL={getConvPhoto(actionConversation)} onProfile={() => { setActionConversationId(null); openConversationProfile(actionConversation, getOtherUid?.(actionConversation)); }}
             />
           ) : footerTabbar}
         </div>,

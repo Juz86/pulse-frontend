@@ -27326,3 +27326,79 @@ html.pulse-keyboard-open .conversation-inline-search__navigation { padding-botto
   .conversation-inline-search__buttons button { color: #f5f1ff; }
   .conversation-inline-search__count { color: #e4dcef; }
 }
+
+/* Chat and participant lists */
+.sidebar--light-home > .contacts-conv-list .sidebar-contact-card,
+ .sidebar--light-home > .calls-contact-list .sidebar-contact-card{margin-inline:8px}
+ .sidebar--light-home > .conv-list.contacts-conv-list .sidebar-contact-row{padding-inline:10px}
+ .calls-history-list .calls-history-rows{padding-inline:8px}
+ .calls-history-list .calls-history-row{padding-inline:10px}
+ .app-screen :is(.sidebar-contact-row,.calls-history-row,.friend-request-row,.new-chat-sheet-result,
+ .new-group-sheet-result,.share-contact-page-row,.group-info-member-row,.group-info-add-row,
+ .group-member-directory-row,.forward-message-row,.coparent-contact-option,.contact-profile-row-button,
+ .profile-settings-item,.profile-settings-menu-item,.group-member-action-list button,.search-result):not(.settings-profile-page *):hover{
+   border-radius:14px!important
+ }
+ .group-member-directory-page-panel .contact-profile-close-btn{
+   width:50px;height:50px;padding:0;border-radius:50%;box-shadow:none;display:grid;place-items:center
+ }
+ .group-member-directory-page-panel .contact-profile-topbar{position:relative;padding-bottom:14px;border-bottom:1px solid var(--pulse-page-divider)}
+ .contact-profile-panel.group-member-directory-page-panel{
+   background:var(--pulse-page-bg);color:var(--pulse-page-text);border-color:var(--pulse-page-divider)
+ }
+ .group-member-directory-page-panel :is(.contact-profile-heading,.conv-name){color:var(--pulse-page-text)}
+ .group-member-directory-page-panel :is(.contact-profile-nav-btn,.contact-profile-close-btn){
+   background:var(--pulse-page-surface-muted);border-color:var(--pulse-page-divider);color:var(--pulse-page-text)
+ }
+ .group-member-directory-page-panel :is(.conv-preview,.group-member-directory-row-arrow,.group-member-directory-empty){color:var(--pulse-page-text-muted)}
+ .group-member-directory-page-panel .group-member-directory-row{min-height:54px;padding-block:6px;border-radius:14px}
+ .group-member-directory-page-panel .group-member-directory-row + .group-member-directory-row::before{content:none}
+ .group-member-directory-page-panel .admin-badge{background:var(--pulse-page-accent-soft);color:var(--pulse-page-text)}
+
+ .sidebar--light-home > .conv-list .conv-item{border-inline:8px solid transparent;padding-inline:10px;background-clip:padding-box!important;border-radius:22px / 14px}
+
+ .group-info-name-editor .contact-profile-name-save{
+   display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;
+   border-radius:50%;border-color:transparent;background:#e4f7ed;color:#07834c;font-size:0;line-height:0
+ }
+ .group-info-name-editor .contact-profile-name-save::before{
+   content:"";width:21px;height:21px;background:currentColor;
+   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z'/%3E%3C/svg%3E") center/contain no-repeat
+ }
+ @media(prefers-color-scheme:dark){
+   .group-info-name-editor .contact-profile-name-save{background:#173c2e;color:#85e4af}
+ }
+ .message-focus-original{opacity:0!important;transition:none!important}
+ .message-focus-dim{position:fixed;inset:0;background:rgba(21,16,40,.44);pointer-events:none;z-index:210}
+ .msg-group.message-focus-lift{display:block;position:fixed;z-index:211;overflow:auto;overscroll-behavior:contain;margin:0;padding:0;max-width:none;filter:drop-shadow(0 6px 12px #100a2938);animation:none}
+ .message-focus-lift .msg-bubble{width:100%;box-sizing:border-box;pointer-events:none}
+ .msg-ctx-menu.message-focus-options{top:var(--focus-y)!important;left:var(--focus-x)!important;max-height:var(--focus-height)!important;translate:none!important;overflow-y:auto}
+ .message-focus-options>*{flex-shrink:0}
+ .group-call-picker-menu .group-call-picker__member { min-height: 44px; padding-block: 3px; }
+ @media (max-width: 767px) and (orientation: portrait) {
+   .app-screen.chat-open .chat-main { flex: 0 0 100%; width: 100%; }
+ }
+ @media (max-width: 768px) {
+   .chat-main .chat-header:has(.group-call-picker-menu) { container-type: inline-size; }
+   .chat-main .chat-header-actions:has(.group-call-picker-menu) { overflow: visible !important; }
+   .chat-header-actions .group-call-picker-menu { width: min(300px, 100cqi); }
+ }
+ .conversation-action-footer .conversation-action-footer__button{flex:1 0 max-content;padding-inline:1px;min-width:40px}.conversation-action-footer .sidebar-footer-tab-label{white-space:nowrap}.conversation-action-footer .action-profile-avatar{width:26px;height:26px;min-width:26px;border-radius:50%;font-size:11px;display:grid;place-items:center;overflow:hidden}
+.chat-filters + .calls-history-heading{min-height:48px;padding:0 11px 0 3.5px}
+   .calls-history-list > .calls-history-heading:has(.calls-history-selection-bar){padding-left:9px;padding-right:10.765625px}
+   .calls-history-row .calls-history-select-toggle{border-radius:50%}
+   .conv-item > label > input[type=checkbox]{
+     appearance:none;box-sizing:border-box;width:24px;height:24px;margin:0 -5.5px;
+     flex:none;display:grid;place-items:center;cursor:pointer;
+     border:2px solid #827a91;border-radius:50%;background:#fff
+   }
+   .conv-item > label > input[type=checkbox]:checked{border-color:#6f56dd;background:#6f56dd}
+   .conv-item > label > input[type=checkbox]:checked::after{
+     content:"";width:16px;height:16px;
+     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z'/%3E%3C/svg%3E") center/contain no-repeat
+   }
+   @media(prefers-color-scheme:dark){
+     .sidebar--light-home .conv-item > label > input[type=checkbox]{border-color:#8f849f;background:#211d28}
+     .sidebar--light-home .conv-item > label > input[type=checkbox]:checked{border-color:#9b7cff;background:linear-gradient(135deg,#7257e3,#a154e8)}
+   }
+.message-focus-dim{padding-bottom:env(safe-area-inset-bottom,0px)}

@@ -1,3 +1,4 @@
+import useMessageFocus from '../hooks/useMessageFocus';
 // src/screens/ChatScreen.js
 import React, { useState, useEffect, useRef, lazy, Suspense, useCallback, useMemo } from 'react';
 import { signOut } from 'firebase/auth';
@@ -50,6 +51,7 @@ import { clearPulseUserStorage, copyTextToClipboard, readCachedMessages, writeCa
 const ChatModals = lazy(() => import('../components/ChatModals'));
 
 export default function ChatScreen({ user, socket = null, onlineUsers = new Set(), inactiveUsers = new Set(), isParent, isChild = false, parentActivityBadge = 0, parentToast = null, onDismissParentToast, onOpenDashboard, showParentDashboard = false, setShowParentDashboard, onParentActivitiesViewed, initialConvId = null, onConvIdHandled, openSystemChat = false, onSystemChatHandled, serviceTransportReady = false, minimizedNativeCall = null }) {
+  useMessageFocus();
   const messageEditingEnabled = useFeatureFlag('message_editing');
   const draftIndicatorsEnabled = useFeatureFlag('draft_indicators');
   const markConversationUnreadEnabled = useFeatureFlag('mark_conversation_unread');

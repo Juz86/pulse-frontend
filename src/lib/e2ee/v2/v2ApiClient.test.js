@@ -19,7 +19,7 @@ function registration() {
     signalDeviceId: 1,
     deviceLabel: 'Tablet',
     platform: 'android',
-    capabilities: { messageEncryption: true, hardwareBackedKeystore: true },
+    capabilities: { messageEncryption: true, hardwareBackedKeystore: true, structuredMessageContentV1: true },
     registrationId: 42,
     identityKey: KEY,
     signedPreKey: { keyId: 7, publicKey: KEY, signature: KEY },

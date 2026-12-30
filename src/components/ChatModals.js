@@ -129,6 +129,7 @@ export default function ChatModals({
   const [requestsTab,     setRequestsTab]     = useState('ontvangen');
   const [groupMemberSearch, setGroupMemberSearch] = useState('');
   const [groupMemberSearchOpen, setGroupMemberSearchOpen] = useState(false);
+  const [memberSearchOpen,setMemberSearchOpen] = useState(false);
   const [allGroupMembersSearch, setAllGroupMembersSearch] = useState('');
   const [showAllGroupMembers, setShowAllGroupMembers] = useState(false);
   const [selectedGroupMemberUids, setSelectedGroupMemberUids] = useState([]);
@@ -190,6 +191,18 @@ export default function ChatModals({
     closeGroupInfo,
     Boolean(showGroupInfo && !addingMember && !showAllGroupMembers),
   );
+
+
+  useEffect(() => {
+    if (!editingGroupName) return;
+    const cancelOutside = event => {
+      if (event.target.closest?.('.group-info-name-editor')) return;
+      setGroupNameDraft(groupNameOriginalRef.current);
+      setEditingGroupName(false);
+    };
+    document.addEventListener('pointerdown', cancelOutside, true);
+    return () => document.removeEventListener('pointerdown', cancelOutside, true);
+  }, [editingGroupName]);
 
   function editOrSaveGroupName() {
     if (!editingGroupName) {
@@ -1432,23 +1445,47 @@ export default function ChatModals({
               backLabel="Terug naar groepsinfo"
               panelProps={{ onClick: (event) => event.stopPropagation() }}
               headerAction={(
-                <button type="button" className="contact-profile-edit-btn contact-profile-close-btn" aria-label="Terug naar groepsinfo" title="Terug naar groepsinfo" onClick={() => { setShowAllGroupMembers(false); setAllGroupMembersSearch(''); }}>
-                  <Cancel size={20} aria-hidden="true" />
-                </button>
-              )}
-            >
-              <section className="group-member-directory-content" aria-label="Groepsleden">
-                <div className="group-member-directory-search" role="search">
-                  <Search size={20} aria-hidden="true" />
-                  <input
-                    type="search"
-                    value={allGroupMembersSearch}
-                    onChange={(event) => setAllGroupMembersSearch(event.target.value)}
-                    placeholder="Zoek op naam of e-mailadres"
-                    aria-label="Zoek groepsleden"
-                  />
-                </div>
-                <div role="list" className="group-member-directory-list">
+        <>
+          <button
+            type="button"
+            className="contact-profile-edit-btn contact-profile-close-btn new-chat-header-search-trigger"
+            aria-label="Deelnemers zoeken"
+            aria-expanded={memberSearchOpen}
+            title="Zoeken"
+            onClick={() => setMemberSearchOpen(true)}
+          >
+            <Search size={22} aria-hidden="true" />
+          </button>
+          {memberSearchOpen && (
+            <div className="new-chat-header-search" role="search">
+              <Search size={19} aria-hidden="true" />
+              <input
+                autoFocus
+                aria-label="Naam of e-mailadres zoeken"
+                placeholder="Zoeken"
+                value={allGroupMembersSearch}
+                onChange={(event) => setAllGroupMembersSearch(event.target.value)}
+                onKeyDown={(event) => event.key === 'Escape' && (setAllGroupMembersSearch(''), setMemberSearchOpen(false))}
+              />
+              <button
+                type="button"
+                className="new-chat-header-search-close"
+                aria-label="Zoeken sluiten"
+                title="Zoeken sluiten"
+                onClick={() => {
+                  setAllGroupMembersSearch('');
+                  setMemberSearchOpen(false);
+                }}
+              >
+                <Cancel size={20} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </>
+      )}
+ >
+<section className="group-member-directory-content" aria-label="Groepsleden">
+<div role="list" className="group-member-directory-list">
                   {members.length === 0 ? <p className="group-member-directory-empty">Geen deelnemers gevonden.</p> : members.map((memberId) => {
                     const isMe = memberId === user.uid;
                     const contact = contacts.find((item) => item.uid === memberId);
@@ -1809,7 +1846,7 @@ export default function ChatModals({
                       );
                     })}
                     {activeConv.members.length > 4 && (
-                      <button type="button" className="group-info-member-row group-info-all-members-row" onClick={() => setShowAllGroupMembers(true)}>
+                      <button type="button" className="group-info-member-row group-info-all-members-row" onClick={() => {setMemberSearchOpen(false); setShowAllGroupMembers(true)}}>
                         <span className="group-info-all-members-icon"><Users size={20} aria-hidden="true" /></span>
                         <span>Alle deelnemers</span>
                         <ArrowRight className="group-info-quick-arrow" size={20} aria-hidden="true" />

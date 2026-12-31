@@ -88,6 +88,17 @@ final class PulseE2eeMessageHistory {
         return removed;
     }
 
+    synchronized boolean remove(String userId, String conversationId, String messageId)
+        throws GeneralSecurityException {
+        PulseE2eeRecordKey.requireId(messageId, "e2ee_message_id_invalid");
+        List<HistoryEntry> entries = loadIndex(userId, conversationId);
+        if (entries.stream().noneMatch(entry -> entry.messageId.equals(messageId))) return false;
+        boolean removed = storage.remove(userId, RECORD_TYPE, messageId);
+        entries.removeIf(entry -> entry.messageId.equals(messageId));
+        storage.put(userId, INDEX_RECORD_TYPE, conversationId, encodeIndex(entries));
+        return removed;
+    }
+
     private List<HistoryEntry> loadIndex(String userId, String conversationId)
         throws GeneralSecurityException {
         PulseE2eeRecordKey.requireId(userId, "e2ee_user_id_invalid");

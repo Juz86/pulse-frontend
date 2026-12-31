@@ -19,6 +19,7 @@ import {
   clearNativeE2eeV2UserState,
   clearNativeE2eeV2TextMessageHistory,
   listNativeE2eeV2TextMessages,
+  removeNativeE2eeV2TextMessage,
   storeNativeE2eeV2TextMessage,
 } from './nativeAndroidProvider';
 import { createV2ApiClient } from './v2ApiClient';
@@ -175,6 +176,7 @@ export async function startAndroidE2eeV2QaRuntime({
   sendGroupMessage = sendAndroidGroupText,
   clearStoredMessages = clearNativeE2eeV2TextMessageHistory,
   listStoredMessages = listNativeE2eeV2TextMessages,
+  removeStoredMessage = removeNativeE2eeV2TextMessage,
   storeMessage = storeNativeE2eeV2TextMessage,
   bindingNamespace = 'qa',
 } = {}) {
@@ -288,8 +290,8 @@ export async function startAndroidE2eeV2QaRuntime({
     })
   );
 
-  const receiveGroupTextMessage = ({ conversationId, messageId }) => (
-    receiveGroupMessage({
+  const receiveGroupTextMessage = ({ conversationId, messageId }) => {
+    const operation = receiveQueue.then(() => receiveGroupMessage({
       user,
       localDeviceId: registration.deviceId,
       localSignalDeviceId: registration.signalDeviceId,
@@ -303,8 +305,10 @@ export async function startAndroidE2eeV2QaRuntime({
         senderDeviceId: message.senderDeviceId,
         createdAt: message.createdAt || new Date().toISOString(),
       }),
-    })
-  );
+    }));
+    receiveQueue = operation.catch(() => {});
+    return operation;
+  };
 
   const claimGroupTargets = async ({ conversationId, memberUserIds }) => {
     const recipients = [...new Set(memberUserIds || [])]
@@ -350,6 +354,15 @@ export async function startAndroidE2eeV2QaRuntime({
         if (key.startsWith(`${conversationId}\u0000`)) receivedMessages.delete(key);
       }
       return result;
+    },
+    async removeTextMessage({ conversationId, messageId }) {
+      const operation = receiveQueue.then(async () => {
+        const result = await removeStoredMessage({ userId: user.uid, conversationId, messageId });
+        receivedMessages.delete(messageKey(conversationId, messageId));
+        return result;
+      });
+      receiveQueue = operation.catch(() => {});
+      return operation;
     },
     async sendText({ conversationId, recipientUserId, plaintext, clientMessageId, contentVersion }) {
       const stableClientMessageId = clientMessageId || requireUuid(randomUuid);

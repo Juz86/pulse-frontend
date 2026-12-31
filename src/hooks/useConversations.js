@@ -288,6 +288,31 @@ export default function useConversations({
     syncConversationCache(convId);
   }
 
+  const removeRetainedMessages = useCallback(async (convId, ids) => {
+    if (!convId || !Array.isArray(ids) || !ids.length) return;
+    const removed = new Set(ids);
+    const keep = (entry) => !removed.has(entry?.id);
+    // Native history must also be cleaned; otherwise reopening the chat can
+    // restore a message which has already expired on the server.
+    if (isV2QaEnabled && e2eeV2QaRuntime?.ready) {
+      for (const messageId of removed) {
+        try { await e2eeV2QaRuntime.removeTextMessage({ conversationId: convId, messageId }); }
+        catch (error) { console.warn('[Pulse] Lokaal bericht opruimen mislukt:', error?.message || error); }
+      }
+    }
+    if (Array.isArray(msgCache.current[convId])) msgCache.current[convId] = msgCache.current[convId].filter(keep);
+    const session = sessionConversationStateRef.current?.[convId];
+    if (Array.isArray(session)) {
+      const nextState = { ...sessionConversationStateRef.current };
+      const remaining = session.filter(keep);
+      if (remaining.length) nextState[convId] = remaining;
+      else delete nextState[convId];
+      persistSessionConversationState(nextState);
+    }
+    if (!isV2QaEnabled) writeCachedMessages(user.uid, convId, readCachedMessages(user.uid, convId).filter(keep));
+    setMessages((previous) => activeConvRef.current?.id === convId ? previous.filter(keep) : previous);
+  }, [activeConvRef, e2eeV2QaRuntime, isV2QaEnabled, msgCache, persistSessionConversationState, user.uid]);
+
   const removeDeletedChildConversations = useCallback((childUid) => {
     if (!childUid) return [];
 
@@ -1825,5 +1850,6 @@ export default function useConversations({
     forwardToConv, deleteMessage,
     toggleGroupMember, createGroup, renameGroup, promoteGroupAdmin, relinquishGroupAdmin, addMemberToGroup, removeMemberFromGroup, leaveGroup, dissolveGroup,
     storeTransientConversationMessage, removeDeletedChildConversations,
+    removeRetainedMessages,
   };
 }

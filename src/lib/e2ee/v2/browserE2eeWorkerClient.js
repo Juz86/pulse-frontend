@@ -172,6 +172,10 @@ export function createBrowserE2eeWorkerClient({
       return runWithSingleRecovery('listReceivedMessages', { payload });
     },
 
+    removeReceivedMessage(payload) {
+      return runWithSingleRecovery('removeReceivedMessage', { payload });
+    },
+
     clearReceivedMessages(payload) {
       return runWithSingleRecovery('clearReceivedMessages', { payload });
     },

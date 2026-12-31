@@ -18,6 +18,7 @@ const ALLOWED_COMMANDS = new Set([
   'removeOutbox',
   'storeReceivedMessage',
   'listReceivedMessages',
+  'removeReceivedMessage',
   'clearReceivedMessages',
   'encrypt',
   'decrypt',
@@ -85,7 +86,7 @@ export function createBrowserE2eeWorkerHandler({
         return state.runtime.listSessionDevices(message.payload);
       }
       if (['saveOutbox', 'listOutbox', 'removeOutbox', 'storeReceivedMessage',
-        'listReceivedMessages', 'clearReceivedMessages'].includes(command)) {
+        'listReceivedMessages', 'removeReceivedMessage', 'clearReceivedMessages'].includes(command)) {
         return state.runtime[command](message.payload);
       }
       if (command === 'revoke') {

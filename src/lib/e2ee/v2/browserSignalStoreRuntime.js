@@ -508,6 +508,21 @@ export function createBrowserSignalStoreRuntime({ api, secureStore, binding } = 
       };
     },
 
+    async removeReceivedMessage({ conversationId, messageId } = {}) {
+      const normalizedConversationId = requireId(conversationId, 'e2ee_browser_conversation_id_invalid');
+      const normalizedMessageId = requireId(messageId, 'e2ee_browser_message_id_invalid');
+      const records = await readRecordList(secureStore, binding, INBOX_TYPE);
+      const target = records.find(({ recordId, value }) => recordId === normalizedMessageId && value.conversationId === normalizedConversationId);
+      if (!target) return { removed: false };
+      await secureStore.commitOperation({
+        binding,
+        operationId: `history-remove:${normalizedConversationId}:${normalizedMessageId}`,
+        operationKind: 'history_remove',
+        deleteRecords: [{ recordType: INBOX_TYPE, recordId: normalizedMessageId }],
+      });
+      return { removed: true };
+    },
+
     async clearReceivedMessages({ conversationId } = {}) {
       const normalizedConversationId = requireId(
         conversationId,

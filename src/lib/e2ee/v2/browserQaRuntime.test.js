@@ -13,6 +13,7 @@ function setup() {
   const client = {
     initialize: jest.fn().mockResolvedValue({ bootstrapped: false }),
     storeReceivedMessage: jest.fn().mockResolvedValue({ stored: true }),
+    removeReceivedMessage: jest.fn().mockResolvedValue({ removed: true }),
     close: jest.fn(),
   };
   const api = {
@@ -124,5 +125,13 @@ describe('browser E2EE v2 QA runtime', () => {
       reason: 'device_revoked',
     });
     expect(options.bindSocketDevice).toHaveBeenLastCalledWith(null);
+  });
+
+  test('removes one expired message from browser history', async () => {
+    const { client, options } = setup();
+    const runtime = await startBrowserE2eeV2QaRuntime(options);
+    await expect(runtime.removeTextMessage({ conversationId: 'conversation-1', messageId: 'message-1' }))
+      .resolves.toEqual({ removed: true });
+    expect(client.removeReceivedMessage).toHaveBeenCalledWith({ conversationId: 'conversation-1', messageId: 'message-1' });
   });
 });

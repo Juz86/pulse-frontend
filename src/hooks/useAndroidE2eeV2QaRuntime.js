@@ -266,6 +266,13 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
     return state.binding.clearTextMessages(payload);
   }, [state]);
 
+  const removeTextMessage = useCallback((payload) => {
+    if (state.status !== 'ready' || !state.binding?.removeTextMessage) {
+      throw state.error || new Error('v2_qa_runtime_not_ready');
+    }
+    return state.binding.removeTextMessage(payload);
+  }, [state]);
+
   const callGroupRuntime = useCallback((method, payload) => {
     if (!groupsEnabled || state.status !== 'ready' || !state.binding?.[method]) {
       throw state.error || new Error('group_e2ee_runtime_not_ready');
@@ -347,6 +354,7 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
     groupsEnabled,
     handleSecurityEvent: state.binding?.handleSecurityEvent || null,
     clearTextMessages,
+    removeTextMessage,
     fetchTextMessages,
     invalidateLocalDevice,
     recoverLocalBinding,
@@ -360,6 +368,7 @@ export default function useAndroidE2eeV2QaRuntime({ user } = {}) {
   }), [
     callGroupRuntime,
     clearTextMessages,
+    removeTextMessage,
     fetchTextMessages,
     invalidateLocalDevice,
     recoverLocalBinding,

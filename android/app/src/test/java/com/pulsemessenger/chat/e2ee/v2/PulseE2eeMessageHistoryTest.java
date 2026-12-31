@@ -12,6 +12,19 @@ import org.junit.Test;
 
 public class PulseE2eeMessageHistoryTest {
     @Test
+    public void removesOnlyTheRequestedMessageFromTheCorrectConversation() throws Exception {
+        MemoryRecordStorage storage = new MemoryRecordStorage();
+        PulseE2eeMessageHistory history = new PulseE2eeMessageHistory(storage);
+        history.store("alice", message("conversation-1", "message-1", "One", "2026-10-19T12:00:00.000Z"));
+        history.store("alice", message("conversation-1", "message-2", "Two", "2026-10-19T12:01:00.000Z"));
+        assertEquals(false, history.remove("alice", "other-conversation", "message-1"));
+        assertEquals(true, history.remove("alice", "conversation-1", "message-1"));
+        assertEquals(false, history.remove("alice", "conversation-1", "message-1"));
+        List<PulseE2eeMessageHistory.TextMessage> remaining = new PulseE2eeMessageHistory(storage).list("alice", "conversation-1", 50, 0);
+        assertEquals(1, remaining.size());
+        assertEquals("message-2", remaining.get(0).messageId);
+    }
+    @Test
     public void restoresMessagesAcrossHistoryInstancesAndReplacesDuplicateIds() throws Exception {
         MemoryRecordStorage storage = new MemoryRecordStorage();
         PulseE2eeMessageHistory first = new PulseE2eeMessageHistory(storage);

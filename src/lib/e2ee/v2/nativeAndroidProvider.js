@@ -118,6 +118,11 @@ export async function clearNativeE2eeV2TextMessageHistory(options) {
   return PulseE2eeV2.clearTextMessageHistory(options);
 }
 
+export async function removeNativeE2eeV2TextMessage(options) {
+  requireAndroidProvider();
+  return PulseE2eeV2.removeTextMessage(options);
+}
+
 export async function clearNativeE2eeV2UserState(userId) {
   requireAndroidProvider();
   return PulseE2eeV2.clearUserState({ userId });

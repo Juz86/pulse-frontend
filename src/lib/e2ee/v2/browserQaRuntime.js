@@ -154,6 +154,9 @@ export async function startBrowserE2eeV2QaRuntime({
     clearTextMessages({ conversationId }) {
       return messages.clearReceivedMessages({ conversationId });
     },
+    removeTextMessage({ conversationId, messageId }) {
+      return client.removeReceivedMessage({ conversationId, messageId });
+    },
     handleSecurityEvent(options) {
       return handleSecurityEvent({ ...options, client });
     },

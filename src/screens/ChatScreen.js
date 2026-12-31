@@ -29,6 +29,7 @@ import useChat from '../hooks/useChat';
 import useProfile from '../hooks/useProfile';
 import useContacts from '../hooks/useContacts';
 import useRealtimeSync from '../hooks/useRealtimeSync';
+import useMessageExistenceSync from '../hooks/useMessageExistenceSync';
 import useBrowserCall from '../hooks/useBrowserCall';
 import useAndroidE2eeV2QaRuntime from '../hooks/useAndroidE2eeV2QaRuntime';
 import useSwipeBack from '../hooks/useSwipeBack';
@@ -434,7 +435,7 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     sendContactCardToConversation,
     forwardToConv, deleteMessage,
     toggleGroupMember, createGroup, renameGroup, promoteGroupAdmin, relinquishGroupAdmin, addMemberToGroup, removeMemberFromGroup, leaveGroup, dissolveGroup,
-    storeTransientConversationMessage, removeDeletedChildConversations,
+    storeTransientConversationMessage, removeDeletedChildConversations, removeRetainedMessages,
   } = useConversations({
     user, text, setText, setActiveTab, setShowChatSearch, setChatSearch,
     replyTo, setReplyTo, editingMsg, setEditingMsg, editSubmitting, setEditSubmitting,
@@ -760,6 +761,10 @@ export default function ChatScreen({ user, socket = null, onlineUsers = new Set(
     loadContacts,
     loadFriendRequests,
     loadBlockedContacts,
+  });
+
+  useMessageExistenceSync({
+    user, socket, conversationId: activeConv?.id, messages, removeMessages: removeRetainedMessages,
   });
 
   useEffect(() => {

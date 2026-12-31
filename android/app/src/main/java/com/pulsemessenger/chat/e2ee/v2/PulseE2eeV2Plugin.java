@@ -518,6 +518,23 @@ public final class PulseE2eeV2Plugin extends Plugin {
     }
 
     @PluginMethod
+    public void removeTextMessage(PluginCall call) {
+        try {
+            requireProviderAvailable();
+            boolean removed = messageHistory.remove(
+                requiredString(call, "userId", "e2ee_user_id_required"),
+                requiredString(call, "conversationId", "e2ee_conversation_id_required"),
+                requiredString(call, "messageId", "e2ee_message_id_required")
+            );
+            JSObject response = protocolResponse();
+            response.put("removed", removed);
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("e2ee_history_remove_failed", safeMessage(error), error);
+        }
+    }
+
+    @PluginMethod
     public void clearTextMessageHistory(PluginCall call) {
         try {
             requireProviderAvailable();

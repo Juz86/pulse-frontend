@@ -109,6 +109,19 @@ function setup() {
 }
 
 describe('browser Signal store runtime', () => {
+  test('removes only a message belonging to the requested conversation', async () => {
+    const { api, secureStore } = setup();
+    secureStore.listRecords = jest.fn().mockImplementation(async () => [
+      { recordId: 'message-1', value: new TextEncoder().encode(JSON.stringify({ conversationId: 'conversation-1' })) },
+      { recordId: 'message-2', value: new TextEncoder().encode(JSON.stringify({ conversationId: 'conversation-2' })) },
+    ]);
+    secureStore.commitOperation = jest.fn().mockResolvedValue({ committed: true });
+    const runtime = createBrowserSignalStoreRuntime({ api, secureStore, binding: BINDING });
+    await expect(runtime.removeReceivedMessage({ conversationId: 'conversation-1', messageId: 'message-2' })).resolves.toEqual({ removed: false });
+    expect(secureStore.commitOperation).not.toHaveBeenCalled();
+    await expect(runtime.removeReceivedMessage({ conversationId: 'conversation-1', messageId: 'message-1' })).resolves.toEqual({ removed: true });
+    expect(secureStore.commitOperation).toHaveBeenCalledWith(expect.objectContaining({ deleteRecords: [expect.objectContaining({ recordId: 'message-1' })] }));
+  });
   test('atomically persists bootstrap records and returns only public registration data', async () => {
     const { api, generated, records, secureStore } = setup();
     const runtime = createBrowserSignalStoreRuntime({ api, secureStore, binding: BINDING });

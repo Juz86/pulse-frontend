@@ -234,6 +234,21 @@ describe('Android E2EE v2 QA runtime', () => {
     expect(api.acknowledgeMessage).toHaveBeenCalledTimes(1);
   });
 
+  test('removes one expired message from native history', async () => {
+    const removeStoredMessage = jest.fn().mockResolvedValue({ removed: true });
+    const runtime = await startAndroidE2eeV2QaRuntime({
+      user: { uid: 'user-a' }, backendUrl: 'https://e2ee-qa.example.test',
+      runtimeBackendUrl: 'https://e2ee-qa.example.test',
+      api: { listDevices: jest.fn().mockResolvedValue([]) },
+      registerDevice: jest.fn().mockResolvedValue({ deviceId: 'qa-device-a', signalDeviceId: 1 }),
+      storage: createStorage(), randomUuid: () => '123e4567-e89b-42d3-a456-426614174000',
+      bindSocketDevice: jest.fn(), assertConfiguration: jest.fn(), removeStoredMessage,
+    });
+    await expect(runtime.removeTextMessage({ conversationId: 'conversation-1', messageId: 'message-1' }))
+      .resolves.toEqual({ removed: true });
+    expect(removeStoredMessage).toHaveBeenCalledWith({ userId: 'user-a', conversationId: 'conversation-1', messageId: 'message-1' });
+  });
+
   test('restores encrypted native history without decrypting it again', async () => {
     const user = { uid: 'user-a' };
     const storedMessage = {
